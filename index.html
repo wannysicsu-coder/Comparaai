@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lista de Compras Brusque (v30)</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#16a34a">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --border: #334155;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 110px; line-height: 1.4; }
+    header { background: #0b1120; padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+    header h1 { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    .badge-v { font-size: 0.7rem; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; }
+    .controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    input[type="text"], select {
+      flex: 1; min-width: 140px; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.9rem;
+    }
+    .btn {
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .filters { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .filters .btn { white-space: nowrap; font-size: 0.76rem; padding: 6px 10px; }
+    main { padding: 12px 14px; max-width: 960px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px; transition: border-color 0.15s;
+    }
+    .card.checked { border-color: var(--accent); background: #13221d; }
+    .card-top { display: flex; align-items: flex-start; gap: 10px; }
+    .chk { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; cursor: pointer; flex-shrink: 0; }
+    .item-info { flex: 1; }
+    .item-title { font-weight: 700; font-size: 0.98rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .item-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .qty-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .qty-box { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #0f172a; }
+    .qty-box button { width: 30px; height: 28px; border: none; background: transparent; color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .qty-box span { min-width: 28px; text-align: center; font-size: 0.88rem; font-weight: 700; }
+    .real-price { font-size: 0.92rem; font-weight: 700; color: #4ade80; margin-left: auto; }
+    .offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 6px; margin-top: 8px; }
+    .offer-btn {
+      text-align: left; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.78rem; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    }
+    .offer-btn.selected { border-color: var(--accent); background: #052e16; }
+    .offer-store { font-weight: 700; font-size: 0.74rem; color: var(--info); display: flex; justify-content: space-between; }
+    .offer-tag { font-size: 0.65rem; background: var(--accent); color: #fff; padding: 1px 5px; border-radius: 4px; }
+    .offer-val { font-weight: 700; font-size: 0.86rem; }
+    .offer-note { font-size: 0.69rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; background: var(--card); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #0b1120; color: var(--muted); font-weight: 600; }
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #0b1120;
+      border-top: 2px solid var(--accent); padding: 10px 16px; display: flex;
+      justify-content: space-between; align-items: center; z-index: 50;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.45);
+    }
+    .bb-label { font-size: 0.74rem; color: var(--muted); }
+    .bb-total { font-size: 1.25rem; font-weight: 800; color: #4ade80; }
+    .bb-count { font-size: 0.84rem; font-weight: 700; color: var(--text); text-align: right; }
+    .fab-calc {
+      position: fixed; bottom: 72px; right: 14px; width: 48px; height: 48px;
+      border-radius: 50%; background: var(--info); color: #0b1120; border: none;
+      font-size: 1.3rem; font-weight: 800; cursor: pointer; z-index: 55;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      z-index: 60; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 360px; padding: 16px;
+    }
+    .modal h2 { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .calc-disp {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: #4ade80; font-size: 1.2rem; text-align: right; margin-bottom: 8px;
+    }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .calc-grid button { padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .comp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .comp-row input { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); }
+    .comp-res { font-size: 0.86rem; background: #052e16; border: 1px solid var(--accent); border-radius: 8px; padding: 8px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      <span>🛒 Lista de Compras Brusque</span>
+      <span class="badge-v">v30</span>
+    </h1>
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Buscar produto...">
+      <button class="btn active" id="btnChecklist" onclick="setView('checklist')">Checklist</button>
+      <button class="btn" id="btnTable" onclick="setView('table')">Tabela</button>
+    </div>
+    <div class="filters">
+      <button class="btn active" data-f="all" onclick="setFilter('all', this)">Todos (28)</button>
+      <button class="btn" data-f="checked" onclick="setFilter('checked', this)">Marcados</button>
+      <button class="btn" data-f="pending" onclick="setFilter('pending', this)">Pendentes</button>
+      <button class="btn" data-f="nooffer" onclick="setFilter('nooffer', this)">Sem oferta</button>
+    </div>
+  </header>
+
+  <main id="appContainer"></main>
+
+  <button class="fab-calc" onclick="toggleCalc(true)" title="Calculadora">🧮</button>
+
+  <div class="bottom-bar">
+    <div>
+      <div class="bb-label">Total Real (Marcados)</div>
+      <div class="bb-total" id="bbTotal">R$ 0,00</div>
+    </div>
+    <div class="bb-count">
+      <div id="bbCount">0 / 28 marcados</div>
+      <div class="bb-label" id="bbRef">Ref. lista: R$ 0,00</div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="calcModal">
+    <div class="modal">
+      <h2>
+        <span>Calculadora Integrada</span>
+        <button class="btn" onclick="toggleCalc(false)">✕</button>
+      </h2>
+      <div class="tabs">
+        <button class="btn active" id="tabStd" onclick="setCalcTab('std')">Padrão</button>
+        <button class="btn" id="tabComp" onclick="setCalcTab('comp')">Comparar Peso/Vol</button>
+      </div>
+      <div id="calcStd">
+        <input type="text" class="calc-disp" id="calcDisp" readonly value="0">
+        <div class="calc-grid">
+          <button onclick="cPress('C')">C</button><button onclick="cPress('(')">(</button><button onclick="cPress(')')">)</button><button onclick="cPress('/')">÷</button>
+          <button onclick="cPress('7')">7</button><button onclick="cPress('8')">8</button><button onclick="cPress('9')">9</button><button onclick="cPress('*')">×</button>
+          <button onclick="cPress('4')">4</button><button onclick="cPress('5')">5</button><button onclick="cPress('6')">6</button><button onclick="cPress('-')">−</button>
+          <button onclick="cPress('1')">1</button><button onclick="cPress('2')">2</button><button onclick="cPress('3')">3</button><button onclick="cPress('+')">+</button>
+          <button onclick="cPress('0')">0</button><button onclick="cPress('.')">.</button><button onclick="cPress('BS')">⌫</button><button style="background:#16a34a;color:#fff" onclick="cPress('=')">=</button>
+        </div>
+      </div>
+      <div id="calcComp" style="display:none;">
+        <div class="comp-row">
+          <input type="number" step="0.01" id="pA" placeholder="Preço A (R$)" oninput="calcCompare()">
+          <input type="number" step="0.01" id="qA" placeholder="Peso/Vol A (g/ml)" oninput="calcCompare()">
+        </div>
+        <div class="comp-row">
+          <input type="number" step="0.01" id="pB" placeholder="Preço B (R$)" oninput="calcCompare()">
+          <input type="number" step="0.01" id="qB" placeholder="Peso/Vol B (g/ml)" oninput="calcCompare()">
+        </div>
+        <div class="comp-res" id="compRes">Preencha os dois produtos para comparar o valor por kg/L.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lista_compras_brusque_v30';
+    const USER_STATE_KEY = 'lista_compras_brusque_user_state';
+    const OLD_KEYS = [
+      'lista_compras_brusque_user_state','lista_compras_brusque_v29','lista_compras_brusque_v28',
+      'lista_compras_brusque_v27','lista_compras_brusque_v26','lista_compras_brusque_v25',
+      'lista_compras_brusque_v24','lista_compras_brusque_v23','lista_compras_brusque_v22',
+      'lista_compras_brusque_v21','lista_compras_brusque_v20'
+    ];
+
+    const ITEMS = [
+      { id: 1, name: "Arroz (5kg)", aprox: 26.00, offers: [
+        { id: "komp_kika_clube", store: "Komprão (Clube K)", price: 12.99, note: "Kika 5kg (límite 6)", rec: true },
+        { id: "komp_kika", store: "Komprão", price: 14.99, note: "Kika 5kg (regular)" },
+        { id: "stock", store: "Stock Archer", price: 16.99, note: "5kg" },
+        { id: "archer", store: "Archer", price: 17.79, note: "5kg" },
+        { id: "fort", store: "Fort Atacadista", price: 19.90, note: "5kg" }
+      ]},
+      { id: 2, name: "Macarrão (500g)", aprox: 5.00, offers: [
+        { id: "stock", store: "Stock Archer", price: 2.79, note: "500g", rec: true },
+        { id: "archer", store: "Archer", price: 2.99, note: "400g" },
+        { id: "fort", store: "Fort Atacadista", price: 3.59, note: "500g" },
+        { id: "komp", store: "Komprão", price: 3.69, note: "500g" }
+      ]},
+      { id: 3, name: "Sabonete (unid.)", aprox: 3.50, offers: [
+        { id: "fort_pack6", store: "Fort Atacadista", price: 10.75, note: "Lux pack c/6 (R$ 1,79/un.)", rec: true },
+        { id: "archer", store: "Archer", price: 4.49, note: "unid." }
+      ]},
+      { id: 4, name: "Coxinha de frango (kg)", aprox: 15.00, offers: [
+        { id: "fort_2kg", store: "Fort Atacadista", price: 22.98, note: "2kg (R$ 11,49/kg)", rec: true },
+        { id: "komp_700", store: "Komprão", price: 8.99, note: "700g (R$ 12,84/kg)" },
+        { id: "stock_700", store: "Stock Archer", price: 9.98, note: "700g (R$ 14,26/kg)" },
+        { id: "archer_1kg", store: "Archer", price: 13.90, note: "1kg" }
+      ]},
+      { id: 5, name: "Sabão líquido para lavar louça (500ml)", aprox: 3.00, offers: [
+        { id: "fort", store: "Fort Atacadista", price: 2.89, note: "Ypê Coco 500ml", rec: true }
+      ]},
+      { id: 6, name: "Pasta de dente (90g)", aprox: 5.50, offers: [
+        { id: "fort_70", store: "Fort Atacadista", price: 2.99, note: "Closeup 70g", rec: true },
+        { id: "fort_c4", store: "Fort Atacadista", price: 16.90, note: "Pack c/4 90g (R$ 4,23/un.)" }
+      ]},
+      { id: 7, name: "Óleo (900ml)", aprox: 7.50, offers: [] },
+      { id: 8, name: "Linguiça toscana (kg)", aprox: 21.00, offers: [
+        { id: "fort_5kg", store: "Fort Atacadista", price: 78.90, note: "5kg (R$ 15,78/kg)", rec: true },
+        { id: "archer_600", store: "Archer", price: 9.99, note: "600g (R$ 16,65/kg)" },
+        { id: "stock_500", store: "Stock Archer", price: 10.98, note: "500g (R$ 21,96/kg)" }
+      ]},
+      { id: 9, name: "Calabresa (kg)", aprox: 27.00, offers: [
+        { id: "fort_sp", store: "Fort Atacadista", price: 45.48, note: "São Pedro 2,5kg (R$ 18,19/kg)", rec: true },
+        { id: "fort_au", store: "Fort Atacadista", price: 47.90, note: "Aurora 2,5kg (R$ 19,16/kg)" },
+        { id: "stock", store: "Stock Archer", price: 49.90, note: "2,5kg (R$ 19,96/kg)" }
+      ]},
+      { id: 10, name: "Salsicha (500g)", aprox: 8.00, offers: [
+        { id: "fort", store: "Fort Atacadista", price: 8.98, note: "500g", rec: true }
+      ]},
+      { id: 11, name: "Salsicha (5kg)", aprox: 65.00, offers: [
+        { id: "fort_seara", store: "Fort Atacadista", price: 44.90, note: "Seara 5kg (R$ 8,98/kg)", rec: true },
+        { id: "komp", store: "Komprão", price: 44.99, note: "5kg (R$ 9,00/kg)" }
+      ]},
+      { id: 12, name: "Salsicha (3kg)", aprox: 40.00, offers: [
+        { id: "fort", store: "Fort Atacadista", price: 19.95, note: "3kg (R$ 6,65/kg)", rec: true }
+      ]},
+      { id: 13, name: "Margarina (500g / 1kg)", aprox: 8.50, offers: [
+        { id: "komp", store: "Komprão", price: 5.99, note: "500g", rec: true },
+        { id: "fort_500", store: "Fort Atacadista", price: 6.98, note: "Vigor 500g (R$ 13,96/kg)" },
+        { id: "stock", store: "Stock Archer", price: 6.99, note: "500g" },
+        { id: "fort_1kg", store: "Fort Atacadista", price: 11.98, note: "Vigor 1kg Econ. (R$ 11,98/kg)" }
+      ]},
+      { id: 14, name: "Uvas passas (200g)", aprox: 7.50, offers: [
+        { id: "fort", store: "Fort Atacadista", price: 4.98, note: "100g", rec: true }
+      ]},
+      { id: 15, name: "Vinagre (750ml)", aprox: 4.00, offers: [] },
+      { id: 16, name: "Esponja (unid.)", aprox: 2.50, offers: [
+        { id: "stock", store: "Stock Archer", price: 3.99, note: "pack c/3", rec: true }
+      ]},
+      { id: 17, name: "Tapioca (500g)", aprox: 6.50, offers: [] },
+      { id: 18, name: "Café em grão (250g)", aprox: 38.00, offers: [
+        { id: "fort_brazu", store: "Fort Atacadista", price: 31.90, note: "Brazucafé Choc. Belga 250g", rec: true },
+        { id: "fort_3c", store: "Fort Atacadista", price: 34.98, wholesalePrice: 33.98, wholesaleMin: 2, note: "3 Corações Rituais 250g (2+: R$ 33,98)" },
+        { id: "fort_sm", store: "Fort Atacadista", price: 39.98, wholesalePrice: 38.98, wholesaleMin: 2, note: "Santa Monica 250g (2+: R$ 38,98)" }
+      ]},
+      { id: 19, name: "Lava roupas líquido Brilhante", aprox: 46.00, offers: [
+        { id: "komp_24_clube", store: "Komprão (Clube K)", price: 17.99, note: "Sachê 2,4kg (R$ 7,50/kg)", rec: true },
+        { id: "komp_24", store: "Komprão", price: 18.99, note: "Sachê 2,4kg (R$ 7,91/kg)" },
+        { id: "fort_5l", store: "Fort Atacadista", price: 45.99, wholesalePrice: 43.69, wholesaleMin: 2, note: "5L (2+: R$ 43,69)" },
+        { id: "fort_3l", store: "Fort Atacadista", price: 32.99, note: "3L" }
+      ]},
+      { id: 20, name: "Papel Higiênico", aprox: 24.00, offers: [
+        { id: "komp_sirius", store: "Komprão", price: 23.99, note: "Sirius 30m LV32 PG30", rec: true }
+      ]},
+      { id: 21, name: "Açúcar Extra Fino (5kg)", aprox: 18.00, offers: [
+        { id: "komp_clube", store: "Komprão (Clube K)", price: 13.99, note: "DoceSucar 5kg", rec: true },
+        { id: "komp", store: "Komprão", price: 14.99, note: "DoceSucar 5kg" }
+      ]},
+      { id: 22, name: "Farinha de Trigo (5kg)", aprox: 16.00, offers: [
+        { id: "komp_clube", store: "Komprão (Clube K)", price: 12.99, note: "Anniela 5kg", rec: true },
+        { id: "komp", store: "Komprão", price: 13.99, note: "Anniela 5kg" }
+      ]},
+      { id: 23, name: "Leite Condensado (395g)", aprox: 7.00, offers: [
+        { id: "komp", store: "Komprão", price: 5.79, note: "Piracanjuba 395g", rec: true }
+      ]},
+      { id: 24, name: "Molho de Tomate (300g)", aprox: 2.00, offers: [
+        { id: "komp_clube", store: "Komprão (Clube K)", price: 0.89, note: "Paladori 300g", rec: true },
+        { id: "komp", store: "Komprão", price: 0.99, note: "Paladori 300g" }
+      ]},
+      { id: 25, name: "Creme Culinário (200g)", aprox: 3.00, offers: [
+        { id: "komp", store: "Komprão", price: 1.59, note: "Triângulo Mineiro 200g", rec: true }
+      ]},
+      { id: 26, name: "Requeijão Cremoso Frutap (380g)", aprox: 15.00, offers: [
+        { id: "fort", store: "Fort Atacadista", price: 11.98, note: "Tradicional 380g (R$ 31,53/kg)", rec: true }
+      ]},
+      { id: 27, name: "Tender Pamplona Presunto (0,904kg)", aprox: 45.00, offers: [
+        { id: "fort", store: "Fort Atacadista", price: 36.14, note: "Peça 0,904kg (R$ 39,98/kg)", rec: true }
+      ]},
+      { id: 28, name: "Ovos Brancos (bandeja c/30)", aprox: 16.00, offers: [
+        { id: "komp", store: "Komprão", price: 12.99, note: "Bandeja c/30", rec: true }
+      ]}
+    ];
+
+    let state = {};
+    let currentView = 'checklist';
+    let currentFilter = 'all';
+
+    function loadState() {
+      let loaded = null;
+      try {
+        if (location.hash && location.hash.startsWith('#state=')) {
+          loaded = JSON.parse(decodeURIComponent(location.hash.slice(7)));
+        }
+      } catch(e){}
+      if (!loaded) {
+        try {
+          if (window.name && window.name.startsWith('LCB_STATE:')) {
+            loaded = JSON.parse(window.name.slice(10));
+          }
+        } catch(e){}
+      }
+      if (!loaded) {
+        for (const k of [STORAGE_KEY, ...OLD_KEYS]) {
+          try {
+            const raw = localStorage.getItem(k);
+            if (raw) { loaded = JSON.parse(raw); break; }
+          } catch(e){}
+        }
+      }
+      state = loaded || {};
+      ITEMS.forEach(it => {
+        if (!state[it.id]) {
+          const rec = it.offers.find(o => o.rec) || it.offers[0];
+          state[it.id] = { checked: false, qty: 1, offerId: rec ? rec.id : null };
+        }
+      });
+    }
+
+    function saveState() {
+      const json = JSON.stringify(state);
+      try { localStorage.setItem(STORAGE_KEY, json); } catch(e){}
+      try { localStorage.setItem(USER_STATE_KEY, json); } catch(e){}
+      try { window.name = 'LCB_STATE:' + json; } catch(e){}
+      try { history.replaceState(null, '', '#state=' + encodeURIComponent(json)); } catch(e){}
+    }
+
+    function fmt(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
+
+    function getUnitPrice(item, st) {
+      if (!item.offers || item.offers.length === 0) return item.aprox;
+      const off = item.offers.find(o => o.id === st.offerId) || item.offers[0];
+      if (off.wholesaleMin && st.qty >= off.wholesaleMin) return off.wholesalePrice;
+      return off.price;
+    }
+
+    function render() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const filtered = ITEMS.filter(it => {
+        const matchQ = it.name.toLowerCase().includes(q) || it.offers.some(o => (o.store + ' ' + o.note).toLowerCase().includes(q));
+        if (!matchQ) return false;
+        const st = state[it.id];
+        if (currentFilter === 'checked') return st.checked;
+        if (currentFilter === 'pending') return !st.checked;
+        if (currentFilter === 'nooffer') return it.offers.length === 0;
+        return true;
+      });
+
+      let totalChecked = 0, countChecked = 0, totalRef = 0;
+      ITEMS.forEach(it => {
+        const st = state[it.id];
+        const line = getUnitPrice(it, st) * st.qty;
+        totalRef += line;
+        if (st.checked) { totalChecked += line; countChecked++; }
+      });
+
+      document.getElementById('bbTotal').textContent = fmt(totalChecked);
+      document.getElementById('bbCount').textContent = countChecked + ' / ' + ITEMS.length + ' marcados';
+      document.getElementById('bbRef').textContent = 'Ref. lista: ' + fmt(totalRef);
+
+      const container = document.getElementById('appContainer');
+      if (currentView === 'checklist') {
+        container.innerHTML = filtered.map(it => {
+          const st = state[it.id];
+          const unit = getUnitPrice(it, st);
+          const line = unit * st.qty;
+          const offersHtml = it.offers.length ? `
+            <div class="offers">
+              ${it.offers.map(o => {
+                const isSel = st.offerId === o.id;
+                const activeP = (o.wholesaleMin && st.qty >= o.wholesaleMin) ? o.wholesalePrice : o.price;
+                return `<button class="offer-btn ${isSel ? 'selected' : ''}" onclick="selectOffer(${it.id}, '${o.id}')">
+                  <span class="offer-store"><span>${o.store}</span>${o.rec ? '<span class="offer-tag">Melhor</span>' : ''}</span>
+                  <span class="offer-val">${fmt(activeP)}${(o.wholesaleMin && st.qty >= o.wholesaleMin) ? ' (Atacado)' : ''}</span>
+                  <span class="offer-note">${o.note}</span>
+                </button>`;
+              }).join('')}
+            </div>` : `<div class="item-sub" style="margin-top:6px;">Sem oferta cadastrada (aprox.: ${fmt(it.aprox)})</div>`;
+          return `
+            <div class="card ${st.checked ? 'checked' : ''}">
+              <div class="card-top">
+                <input type="checkbox" class="chk" ${st.checked ? 'checked' : ''} onchange="toggleCheck(${it.id})">
+                <div class="item-info">
+                  <div class="item-title">
+                    <span>${it.id}. ${it.name}</span>
+                  </div>
+                  <div class="qty-row">
+                    <div class="qty-box">
+                      <button onclick="chgQty(${it.id}, -1)">−</button>
+                      <span>${st.qty}</span>
+                      <button onclick="chgQty(${it.id}, 1)">+</button>
+                    </div>
+                    <span class="item-sub">Unit.: ${fmt(unit)}</span>
+                    <span class="real-price">${fmt(line)}</span>
+                  </div>
+                  ${offersHtml}
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      } else {
+        container.innerHTML = `<table><thead><tr><th>OK</th><th>Produto</th><th>Qtd</th><th>Mercado</th><th>Total</th></tr></thead><tbody>` +
+          filtered.map(it => {
+            const st = state[it.id];
+            const off = it.offers.find(o => o.id === st.offerId);
+            const line = getUnitPrice(it, st) * st.qty;
+            return `<tr style="${st.checked ? 'background:#13221d;' : ''}">
+              <td><input type="checkbox" class="chk" ${st.checked ? 'checked' : ''} onchange="toggleCheck(${it.id})"></td>
+              <td><b>${it.id}.</b> ${it.name}</td>
+              <td>${st.qty}</td>
+              <td>${off ? off.store : 'Aprox.'}</td>
+              <td style="color:#4ade80;font-weight:700;">${fmt(line)}</td>
+            </tr>`;
+          }).join('') + `</tbody></table>`;
+      }
+    }
+
+    function toggleCheck(id) { state[id].checked = !state[id].checked; saveState(); render(); }
+    function chgQty(id, d) { state[id].qty = Math.max(1, state[id].qty + d); saveState(); render(); }
+    function selectOffer(id, offId) { state[id].offerId = offId; saveState(); render(); }
+    function setView(v) {
+      currentView = v;
+      document.getElementById('btnChecklist').classList.toggle('active', v === 'checklist');
+      document.getElementById('btnTable').classList.toggle('active', v === 'table');
+      render();
+    }
+    function setFilter(f, el) {
+      currentFilter = f;
+      document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+    function toggleCalc(open) { document.getElementById('calcModal').classList.toggle('open', open); }
+    function setCalcTab(t) {
+      document.getElementById('calcStd').style.display = t === 'std' ? 'block' : 'none';
+      document.getElementById('calcComp').style.display = t === 'comp' ? 'block' : 'none';
+      document.getElementById('tabStd').classList.toggle('active', t === 'std');
+      document.getElementById('tabComp').classList.toggle('active', t === 'comp');
+    }
+    function cPress(k) {
+      const d = document.getElementById('calcDisp');
+      if (k === 'C') d.value = '0';
+      else if (k === 'BS') d.value = d.value.length > 1 ? d.value.slice(0, -1) : '0';
+      else if (k === '=') { try { d.value = Function('"use strict";return (' + d.value + ')')(); } catch(e) { d.value = 'Erro'; } }
+      else { d.value = (d.value === '0' || d.value === 'Erro') ? k : d.value + k; }
+    }
+    function calcCompare() {
+      const pA = parseFloat(document.getElementById('pA').value);
+      const qA = parseFloat(document.getElementById('qA').value);
+      const pB = parseFloat(document.getElementById('pB').value);
+      const qB = parseFloat(document.getElementById('qB').value);
+      const out = document.getElementById('compRes');
+      if (!pA || !qA || !pB || !qB) { out.textContent = 'Preencha os dois produtos para comparar o valor por kg/L.'; return; }
+      const uA = (pA / qA) * 1000;
+      const uB = (pB / qB) * 1000;
+      const win = uA < uB ? 'Produto A é mais barato!' : (uB < uA ? 'Produto B é mais barato!' : 'Mesmo preço por unidade.');
+      out.innerHTML = `A: <b>${fmt(uA)}/kg ou L</b><br>B: <b>${fmt(uB)}/kg ou L</b><br><span style="color:#4ade80;font-weight:700;">${win}</span>`;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    loadState();
+    render();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

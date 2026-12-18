@@ -1,0 +1,23 @@
+{
+  "name": "Lista de Compras Brusque",
+  "short_name": "Compras Brusque",
+  "description": "Organize suas compras e economize no mercado! Compare preços de diferentes lojas lado a lado, calcule descontos de atacado por quantidade automaticamente e acompanhe o total real dos itens marcados em uma barra fixa.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#16a34a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
