@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Lista de Compras Brusque (v43)</title>
+  <title>Lista de Compras Brusque (v44)</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#16a34a">
   <style>
@@ -23,20 +23,43 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 110px; line-height: 1.4; }
     header { background: #0b1120; padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
-    header h1 { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
-    .badge-v { font-size: 0.7rem; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; }
+    header h1 { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .header-right { display: flex; align-items: center; gap: 6px; }
+    .badge-v { font-size: 0.7rem; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .btn-update {
+      padding: 4px 9px; border-radius: 999px; border: 1px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; font-size: 0.72rem;
+      font-weight: 700; cursor: pointer;
+    }
+    .update-banner {
+      display: none; margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: #082f49; border: 1px solid #38bdf8; color: #e0f2fe;
+      font-size: 0.8rem; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .update-banner.show { display: flex; }
     .controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    input[type="text"], select {
-      flex: 1; min-width: 140px; padding: 9px 12px; border-radius: 8px;
+    input[type="text"], input[type="number"], select {
+      padding: 9px 12px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.9rem;
     }
+    .controls input[type="text"] { flex: 1; min-width: 140px; }
     .btn {
       padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--card); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer;
     }
     .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .filters { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; }
     .filters .btn { white-space: nowrap; font-size: 0.76rem; padding: 6px 10px; }
+    .cat-filters { display: flex; gap: 6px; margin-top: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .cat-filters .btn { white-space: nowrap; font-size: 0.72rem; padding: 5px 9px; border-color: #475569; }
+    .cat-filters .btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .bulk-actions {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-warn { background: #451a03; border-color: #d97706; color: #fde68a; }
+    .btn-danger { background: #450a0a; border-color: #dc2626; color: #fca5a5; }
     main { padding: 12px 14px; max-width: 960px; margin: 0 auto; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -45,27 +68,80 @@
     .card.checked { border-color: var(--accent); background: #13221d; }
     .card-top { display: flex; align-items: flex-start; gap: 10px; }
     .chk { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; cursor: pointer; flex-shrink: 0; }
-    .item-info { flex: 1; }
-    .item-title { font-weight: 700; font-size: 0.98rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-weight: 700; font-size: 0.98rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .item-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; align-items: center; }
+    .meta-chip {
+      font-size: 0.67rem; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.3); color: #cbd5e1;
+    }
+    .meta-chip.cat { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc; }
+    .meta-chip.unit { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.35); color: #fde047; }
     .item-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
     .qty-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
     .qty-box { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #0f172a; }
     .qty-box button { width: 30px; height: 28px; border: none; background: transparent; color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer; }
-    .qty-box span { min-width: 28px; text-align: center; font-size: 0.88rem; font-weight: 700; }
-    .real-price { font-size: 0.92rem; font-weight: 700; color: #4ade80; margin-left: auto; }
+    .qty-box span { min-width: 34px; text-align: center; font-size: 0.86rem; font-weight: 700; padding: 0 4px; }
+    .real-price-wrap { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+    .real-price-btn {
+      background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #4ade80; font-size: 0.9rem; font-weight: 700; padding: 3px 8px;
+      border-radius: 7px; cursor: pointer;
+    }
+    .clear-custom-btn {
+      background: #1e293b; border: 1px solid var(--border); color: var(--muted);
+      font-size: 0.7rem; padding: 3px 6px; border-radius: 6px; cursor: pointer;
+    }
+    .store-badge-chip {
+      font-size: 0.7rem; font-weight: 700; color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .btn-edit-item {
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc;
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; cursor: pointer;
+    }
+    .btn-del-item {
+      background: transparent; border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5;
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; cursor: pointer;
+    }
     .offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 6px; margin-top: 8px; }
     .offer-btn {
       text-align: left; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
       background: #0f172a; color: var(--text); font-size: 0.78rem; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
     }
     .offer-btn.selected { border-color: var(--accent); background: #052e16; }
-    .offer-store { font-weight: 700; font-size: 0.74rem; color: var(--info); display: flex; justify-content: space-between; }
+    .offer-store { font-weight: 700; font-size: 0.74rem; color: var(--info); display: flex; justify-content: space-between; gap: 4px; }
     .offer-tag { font-size: 0.65rem; background: var(--accent); color: #fff; padding: 1px 5px; border-radius: 4px; }
     .offer-val { font-weight: 700; font-size: 0.86rem; }
     .offer-note { font-size: 0.69rem; color: var(--muted); }
     table { width: 100%; border-collapse: collapse; font-size: 0.78rem; background: var(--card); border-radius: 10px; overflow: hidden; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #0b1120; color: var(--muted); font-weight: 600; }
+    .store-summary {
+      background: #0b1120; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .store-summary-title {
+      font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;
+    }
+    .store-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 6px;
+    }
+    .store-pill {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 8px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .store-pill.best { border-color: var(--accent); background: #052e16; }
+    .store-pill-name { font-size: 0.72rem; color: var(--info); font-weight: 700; display: flex; justify-content: space-between; }
+    .store-pill-val { font-size: 0.9rem; font-weight: 800; color: #4ade80; }
+    .store-pill-sub { font-size: 0.66rem; color: var(--muted); }
+    .summary-total-only {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    }
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0; background: #0b1120;
       border-top: 2px solid var(--accent); padding: 10px 16px; display: flex;
@@ -82,16 +158,19 @@
       box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     }
     .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
       z-index: 60; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-bg.open { display: flex; }
     .modal {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      width: 100%; max-width: 360px; padding: 16px;
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 16px;
     }
     .modal h2 { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .field { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.88rem; margin-bottom: 8px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .calc-disp {
       width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
       background: #0f172a; color: #4ade80; font-size: 1.2rem; text-align: right; margin-bottom: 8px;
@@ -101,163 +180,34 @@
     .comp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .comp-row input { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); }
     .comp-res { font-size: 0.86rem; background: #052e16; border: 1px solid var(--accent); border-radius: 8px; padding: 8px; margin-top: 8px; }
-    .real-price-wrap { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
-    .real-price-btn {
-      background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.45);
-      color: #4ade80; font-size: 0.9rem; font-weight: 700; padding: 3px 8px;
-      border-radius: 7px; cursor: pointer;
-    }
-    .clear-custom-btn {
-      background: #1e293b; border: 1px solid var(--border); color: var(--muted);
-      font-size: 0.7rem; padding: 3px 6px; border-radius: 6px; cursor: pointer;
-    }
-    .btn-ocr { background: #0f766e; border-color: #14b8a6; color: #fff; }
-    .ocr-modal { max-width: 520px; max-height: 86vh; overflow-y: auto; }
-    .ocr-field { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.88rem; margin-bottom: 8px; }
-    .ocr-status { font-size: 0.8rem; color: var(--info); margin-bottom: 8px; }
-    .ocr-preview { width: 100%; max-height: 180px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; margin-bottom: 8px; display: none; }
-    .ocr-match { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
-    .ocr-match-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .ocr-match-title { font-weight: 700; font-size: 0.88rem; color: #4ade80; }
-    .ocr-match-row { display: grid; grid-template-columns: 1fr 110px auto; gap: 6px; align-items: center; }
-    .ocr-match-row input, .ocr-match-row select { padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border); background: #1e293b; color: var(--text); font-size: 0.82rem; min-width: 0; }
-    .ocr-raw { width: 100%; min-height: 76px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; color: var(--muted); font-size: 0.76rem; margin-top: 6px; }
-    .ocr-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .store-summary {
-      background: #0b1120; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 12px;
-    }
-    .store-summary-title {
-      font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .store-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 6px;
-    }
-    .store-pill {
-      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 8px; display: flex; flex-direction: column; gap: 2px;
-    }
-    .store-pill.best { border-color: var(--accent); background: #052e16; }
-    .store-pill-name { font-size: 0.72rem; color: var(--info); font-weight: 700; display: flex; justify-content: space-between; }
-    .store-pill-val { font-size: 0.9rem; font-weight: 800; color: #4ade80; }
-    .store-pill-sub { font-size: 0.66rem; color: var(--muted); }
-    .ocr-unit-row {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 6px; align-items: center;
-    }
-    .ocr-unit-row input, .ocr-unit-row select {
-      padding: 6px 7px; border-radius: 7px; border: 1px solid var(--border);
-      background: #1e293b; color: var(--text); font-size: 0.78rem; min-width: 0;
-    }
-    .ocr-unit-hint { font-size: 0.72rem; color: var(--info); margin-top: 4px; }
-    .bulk-actions {
-      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .btn-warn { background: #451a03; border-color: #d97706; color: #fde68a; }
-    .btn-danger { background: #450a0a; border-color: #dc2626; color: #fca5a5; }
-    .btn-del-item {
-      background: transparent; border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5;
-      font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; cursor: pointer; flex-shrink: 0;
-    }
-    .store-badge-chip {
-      font-size: 0.7rem; font-weight: 700; color: #38bdf8;
-      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
-    }
-    .ocr-review-card {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; margin-bottom: 8px;
-    }
-    .ocr-review-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
-    }
-    .ocr-review-grid {
-      display: grid; grid-template-columns: 1fr 110px; gap: 6px; margin-top: 6px;
-    }
-    .ocr-review-grid input, .ocr-review-grid select {
-      padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border);
-      background: #1e293b; color: var(--text); font-size: 0.82rem; min-width: 0; width: 100%;
-    }
-    .ocr-toolbar {
-      display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px;
-    }
-    .crop-stage-wrap {
-      display: none; position: relative; background: #0b1120; border: 1px solid var(--border);
-      border-radius: 10px; overflow: hidden; margin-bottom: 8px; touch-action: none;
-    }
-    .crop-stage-wrap.open { display: block; }
-    .crop-canvas { display: block; width: 100%; height: auto; max-height: 320px; object-fit: contain; }
-    .crop-rect {
-      position: absolute; border: 2px solid #4ade80; background: rgba(74, 222, 128, 0.14);
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.48); cursor: move; touch-action: none;
-    }
-    .crop-handle {
-      position: absolute; right: -8px; bottom: -8px; width: 20px; height: 20px;
-      border-radius: 50%; background: #4ade80; border: 2px solid #0b1120; cursor: nwse-resize;
-    }
-    .crop-thumb {
-      max-width: 140px; max-height: 76px; border-radius: 6px; border: 1px solid var(--border);
-      object-fit: contain; background: #0b1120; margin-bottom: 6px; display: block;
-    }
-    .pick-steps-bar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px;
-    }
-    .pick-step-btn {
-      padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border);
-      background: #0f172a; color: var(--text); font-size: 0.78rem; font-weight: 700;
-      cursor: pointer; text-align: center;
-    }
-    .pick-step-btn.active {
-      border-color: #4ade80; background: #052e16; color: #4ade80;
-    }
-    .pick-step-btn.done {
-      border-color: #38bdf8; color: #7dd3fc;
-    }
-    .draft-item-card {
-      display: none; background: #0b1120; border: 1px solid var(--accent);
-      border-radius: 10px; padding: 10px; margin-bottom: 8px;
-    }
-    .draft-item-card.open { display: block; }
-    .draft-item-row {
-      display: flex; gap: 10px; align-items: flex-start;
-    }
-    .draft-thumb {
-      width: 68px; height: 68px; border-radius: 8px; border: 1px solid var(--border);
-      object-fit: contain; background: #0f172a; flex-shrink: 0;
-    }
-    .draft-fields {
-      flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0;
-    }
-    .draft-fields input {
-      width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border);
-      background: #1e293b; color: var(--text); font-size: 0.84rem;
-    }
-    .draft-actions {
-      display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;
-    }
   </style>
 </head>
 <body>
   <header>
     <h1>
       <span>🛒 Lista de Compras Brusque</span>
-      <span class="badge-v">v43</span>
+      <span class="header-right">
+        <button class="btn-update" type="button" id="btnCheckUpdate" onclick="checkAppUpdate()" title="Verificar e atualizar app">↻ Atualizar</button>
+        <span class="badge-v">v44</span>
+      </span>
     </h1>
+    <div class="update-banner" id="updateBanner">
+      <span>Nova versão disponível!</span>
+      <button class="btn btn-primary" type="button" style="padding:4px 10px;font-size:0.76rem;" onclick="applyPendingUpdate()">Atualizar agora</button>
+    </div>
     <div class="controls">
       <input type="text" id="searchInput" placeholder="Buscar produto...">
       <button class="btn active" id="btnChecklist" onclick="setView('checklist')">Checklist</button>
       <button class="btn" id="btnTable" onclick="setView('table')">Tabela</button>
-      <button class="btn btn-ocr" type="button" onclick="toggleOcr(true)">📷 Encarte</button>
       <button class="btn btn-primary" type="button" onclick="toggleAddModal(true)">+ Produto</button>
     </div>
     <div class="filters">
-      <button class="btn active" id="filterAllBtn" data-f="all" onclick="setFilter('all', this)">Todos (28)</button>
+      <button class="btn active" id="filterAllBtn" data-f="all" onclick="setFilter('all', this)">Todos</button>
       <button class="btn" data-f="checked" onclick="setFilter('checked', this)">Marcados</button>
       <button class="btn" data-f="pending" onclick="setFilter('pending', this)">Pendentes</button>
       <button class="btn" data-f="nooffer" onclick="setFilter('nooffer', this)">Sem oferta</button>
     </div>
+    <div class="cat-filters" id="catFiltersBar"></div>
     <div class="bulk-actions">
       <button class="btn btn-warn" type="button" onclick="uncheckAll()">Desmarcar tudo</button>
       <button class="btn btn-danger" type="button" onclick="clearAllList()">Excluir tudo</button>
@@ -277,20 +227,21 @@
       <div class="bb-total" id="bbTotal">R$ 0,00</div>
     </div>
     <div class="bb-count">
-      <div id="bbCount">0 / 28 marcados</div>
+      <div id="bbCount">0 / 0 marcados</div>
       <div class="bb-label" id="bbRef">Ref. lista: R$ 0,00</div>
     </div>
   </div>
 
+  <!-- Calculadora -->
   <div class="modal-bg" id="calcModal">
     <div class="modal">
       <h2>
         <span>Calculadora Integrada</span>
-        <button class="btn" onclick="toggleCalc(false)">✕</button>
+        <button class="btn" type="button" onclick="toggleCalc(false)">✕</button>
       </h2>
       <div class="tabs">
-        <button class="btn active" id="tabStd" onclick="setCalcTab('std')">Padrão</button>
-        <button class="btn" id="tabComp" onclick="setCalcTab('comp')">Comparar Peso/Vol</button>
+        <button class="btn active" id="tabStd" type="button" onclick="setCalcTab('std')">Padrão</button>
+        <button class="btn" id="tabComp" type="button" onclick="setCalcTab('comp')">Comparar Peso/Vol</button>
       </div>
       <div id="calcStd">
         <input type="text" class="calc-disp" id="calcDisp" readonly value="0">
@@ -316,8 +267,9 @@
     </div>
   </div>
 
+  <!-- Cadastrar Produto / Oferta -->
   <div class="modal-bg" id="addModal">
-    <div class="modal ocr-modal">
+    <div class="modal">
       <h2>
         <span>➕ Cadastrar Preço / Produto</span>
         <button class="btn" type="button" onclick="toggleAddModal(false)">✕</button>
@@ -329,25 +281,31 @@
 
       <div id="addExistingForm">
         <label class="item-sub" for="exItemSelect">Escolha um produto da lista:</label>
-        <select class="ocr-field" id="exItemSelect"></select>
+        <select class="field" id="exItemSelect"></select>
 
         <label class="item-sub" for="exStore">Mercado:</label>
-        <select class="ocr-field" id="exStore">
-          <option value="Komprão">Komprão</option>
-          <option value="Komprão (Clube K)">Komprão (Clube K)</option>
-          <option value="Fort Atacadista">Fort Atacadista</option>
-          <option value="Archer">Archer</option>
-          <option value="Stock Archer">Stock Archer</option>
-          <option value="Outro">Outro mercado</option>
-        </select>
+        <select class="field" id="exStore" onchange="handleStoreSelectChange('exStore','exCustomStore')"></select>
+        <input class="field" type="text" id="exCustomStore" placeholder="Nome do novo mercado..." style="display:none;">
 
-        <label class="item-sub" for="exPrice">Preço (R$):</label>
-        <input class="ocr-field" type="number" step="0.01" id="exPrice" placeholder="Ex.: 14.90">
+        <div class="field-row">
+          <div>
+            <label class="item-sub" for="exPrice">Preço (R$):</label>
+            <input class="field" type="number" step="0.01" id="exPrice" placeholder="Ex.: 14.90">
+          </div>
+          <div>
+            <label class="item-sub" for="exUnit">Base do preço:</label>
+            <select class="field" id="exUnit">
+              <option value="un">Por unidade (un)</option>
+              <option value="kg">Por quilo (kg)</option>
+              <option value="L">Por litro (L)</option>
+            </select>
+          </div>
+        </div>
 
         <label class="item-sub" for="exNote">Observação (opcional — marca, peso, atacado):</label>
-        <input class="ocr-field" type="text" id="exNote" placeholder="Ex.: 5kg / oferta do dia">
+        <input class="field" type="text" id="exNote" placeholder="Ex.: 5kg / oferta do dia">
 
-        <div class="ocr-actions">
+        <div class="modal-actions">
           <button class="btn btn-primary" type="button" onclick="saveExistingProductOffer()">Salvar preço no produto</button>
           <button class="btn" type="button" onclick="toggleAddModal(false)">Cancelar</button>
         </div>
@@ -355,29 +313,48 @@
 
       <div id="addNewForm" style="display:none;">
         <label class="item-sub" for="nwName">Nome do novo produto:</label>
-        <input class="ocr-field" type="text" id="nwName" placeholder="Ex.: Leite integral (1L)">
+        <input class="field" type="text" id="nwName" placeholder="Ex.: Tomate italiano">
 
-        <label class="item-sub" for="nwAprox">Preço estimado / referência (R$):</label>
-        <input class="ocr-field" type="number" step="0.01" id="nwAprox" placeholder="Ex.: 4.99">
+        <div class="field-row">
+          <div>
+            <label class="item-sub" for="nwCategory">Categoria (opcional):</label>
+            <select class="field" id="nwCategory" onchange="suggestUnitByCategory('nwCategory','nwUnit')">
+              <option value="basicos">Itens básicos</option>
+              <option value="carnes">Carnes</option>
+              <option value="verduras">Verduras e legumes</option>
+              <option value="limpeza">Limpeza / Higiene</option>
+              <option value="outros">Outros</option>
+            </select>
+          </div>
+          <div>
+            <label class="item-sub" for="nwUnit">Base do preço:</label>
+            <select class="field" id="nwUnit">
+              <option value="un">Por unidade (un)</option>
+              <option value="kg">Por quilo (kg)</option>
+              <option value="L">Por litro (L)</option>
+            </select>
+          </div>
+        </div>
 
         <label class="item-sub" for="nwStore">Mercado (opcional):</label>
-        <select class="ocr-field" id="nwStore">
-          <option value="">Sem oferta (só cadastrar nome)</option>
-          <option value="Komprão">Komprão</option>
-          <option value="Komprão (Clube K)">Komprão (Clube K)</option>
-          <option value="Fort Atacadista">Fort Atacadista</option>
-          <option value="Archer">Archer</option>
-          <option value="Stock Archer">Stock Archer</option>
-          <option value="Outro">Outro mercado</option>
-        </select>
+        <select class="field" id="nwStore" onchange="handleStoreSelectChange('nwStore','nwCustomStore')"></select>
+        <input class="field" type="text" id="nwCustomStore" placeholder="Nome do novo mercado..." style="display:none;">
 
-        <label class="item-sub" for="nwPrice">Preço da oferta (R$, opcional):</label>
-        <input class="ocr-field" type="number" step="0.01" id="nwPrice" placeholder="Ex.: 4.49">
+        <div class="field-row">
+          <div>
+            <label class="item-sub" for="nwPrice">Preço (R$):</label>
+            <input class="field" type="number" step="0.01" id="nwPrice" placeholder="Ex.: 8.99">
+          </div>
+          <div>
+            <label class="item-sub" for="nwQty">Qtd / peso inicial:</label>
+            <input class="field" type="number" step="0.1" id="nwQty" value="1" min="0.1">
+          </div>
+        </div>
 
         <label class="item-sub" for="nwNote">Observação (opcional):</label>
-        <input class="ocr-field" type="text" id="nwNote" placeholder="Ex.: Caixa 1L">
+        <input class="field" type="text" id="nwNote" placeholder="Ex.: Bandeja / fresco / marca">
 
-        <div class="ocr-actions">
+        <div class="modal-actions">
           <button class="btn btn-primary" type="button" onclick="saveNewProduct()">Cadastrar novo produto</button>
           <button class="btn" type="button" onclick="toggleAddModal(false)">Cancelar</button>
         </div>
@@ -385,241 +362,273 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="ocrModal">
-    <div class="modal ocr-modal">
+  <!-- Editar Item Existente -->
+  <div class="modal-bg" id="editModal">
+    <div class="modal">
       <h2>
-        <span>📷 Ler Encarte (Só Cadastrados)</span>
-        <button class="btn" type="button" onclick="toggleOcr(false)">✕</button>
+        <span>✎ Editar Produto</span>
+        <button class="btn" type="button" onclick="toggleEditModal(false)">✕</button>
       </h2>
-      <div class="item-sub" style="margin-bottom:8px;">
-        Revise os itens do encarte antes de enviar para a lista principal. Você pode vincular a um item existente, criar um novo produto ou ignorar.
-      </div>
-      <select class="ocr-field" id="ocrStore" onchange="handleOcrStoreChange()">
-        <option value="Komprão">Komprão</option>
-        <option value="Komprão (Clube K)">Komprão (Clube K)</option>
-        <option value="Fort Atacadista">Fort Atacadista</option>
-        <option value="Archer">Archer</option>
-        <option value="Stock Archer">Stock Archer</option>
-        <option value="__new__">+ Novo mercado...</option>
-      </select>
-      <input class="ocr-field" type="text" id="ocrCustomStore" placeholder="Digite o nome do novo mercado (ex.: Giassi, Bistek)..." style="display:none;" oninput="saveCustomStoreName(this.value)">
-      <div class="ocr-actions" style="margin-top:0;margin-bottom:8px;">
-        <button class="btn btn-ocr" type="button" onclick="triggerOcrInput(true)">Tirar foto</button>
-        <button class="btn" type="button" onclick="triggerOcrInput(false)">Galeria</button>
-        <button class="btn" type="button" onclick="toggleCropEditor()">✂️ Recortar item</button>
-        <button class="btn" type="button" onclick="toggleRawText()">Colar texto</button>
-        <button class="btn" type="button" onclick="addManualFlyerRow()">+ Linha de revisão</button>
-      </div>
-      <input type="file" id="ocrFileCamera" accept="image/*" capture="environment" style="display:none;" onchange="handleOcrFile(event)">
-      <input type="file" id="ocrFileGallery" accept="image/*" style="display:none;" onchange="handleOcrFile(event)">
-      <div class="crop-stage-wrap" id="cropStageWrap">
-        <canvas id="cropCanvas" class="crop-canvas"></canvas>
-        <div class="crop-rect" id="cropRect" style="left:12%;top:18%;width:52%;height:22%;z-index:5;">
-          <div class="crop-handle" id="cropHandle"></div>
+      <input type="hidden" id="edItemId">
+
+      <label class="item-sub" for="edName">Nome do produto:</label>
+      <input class="field" type="text" id="edName">
+
+      <div class="field-row">
+        <div>
+          <label class="item-sub" for="edCategory">Categoria:</label>
+          <select class="field" id="edCategory" onchange="suggestUnitByCategory('edCategory','edUnit')">
+            <option value="basicos">Itens básicos</option>
+            <option value="carnes">Carnes</option>
+            <option value="verduras">Verduras e legumes</option>
+            <option value="limpeza">Limpeza / Higiene</option>
+            <option value="outros">Outros</option>
+          </select>
+        </div>
+        <div>
+          <label class="item-sub" for="edUnit">Base do preço:</label>
+          <select class="field" id="edUnit">
+            <option value="un">Por unidade (un)</option>
+            <option value="kg">Por quilo (kg)</option>
+            <option value="L">Por litro (L)</option>
+          </select>
         </div>
       </div>
-      <div id="cropActions" style="display:none;margin-bottom:8px;">
-        <div class="pick-steps-bar">
-          <button class="pick-step-btn active" type="button" id="pickModePhoto" onclick="setPickMode('photo')">1. 🖼️ Foto</button>
-          <button class="pick-step-btn" type="button" id="pickModeName" onclick="setPickMode('name')">2. 🏷️ Nome</button>
-          <button class="pick-step-btn" type="button" id="pickModePrice" onclick="setPickMode('price')">3. 💲 Preço</button>
+
+      <label class="item-sub" for="edStore">Mercado (vincular ou trocar):</label>
+      <select class="field" id="edStore" onchange="handleStoreSelectChange('edStore','edCustomStore')"></select>
+      <input class="field" type="text" id="edCustomStore" placeholder="Nome do novo mercado..." style="display:none;">
+
+      <div class="field-row">
+        <div>
+          <label class="item-sub" for="edPrice">Preço unit./kg/L (R$):</label>
+          <input class="field" type="number" step="0.01" id="edPrice" placeholder="Ex.: 11.99">
         </div>
-        <div class="ocr-actions" style="margin-top:0;">
-          <button class="btn btn-primary" type="button" id="btnCapturePart" onclick="captureSelectedPart()">Capturar Foto do produto</button>
-          <button class="btn" type="button" onclick="addCropOnlyToReview()">Só adicionar foto à revisão</button>
-        </div>
-      </div>
-      <div class="draft-item-card" id="draftItemCard">
-        <div class="item-sub" style="margin-bottom:6px;color:#4ade80;font-weight:700;">Rascunho do item selecionado</div>
-        <div class="draft-item-row">
-          <img id="draftThumb" class="draft-thumb" alt="Foto do produto" style="display:none;">
-          <div class="draft-fields">
-            <input type="text" id="draftNameInput" placeholder="Nome do produto (capturado ou digitado)" oninput="draftFlyerItem.name = this.value">
-            <input type="number" step="0.01" id="draftPriceInput" placeholder="Preço R$ (capturado ou digitado)" oninput="draftFlyerItem.price = parseFloat(this.value) || 0">
-          </div>
-        </div>
-        <div class="draft-actions">
-          <button class="btn btn-primary" type="button" onclick="saveDraftToReview()">Salvar na revisão</button>
-          <button class="btn" type="button" onclick="resetDraftItem()">Limpar rascunho</button>
+        <div>
+          <label class="item-sub" for="edQty">Qtd / peso na lista:</label>
+          <input class="field" type="number" step="0.1" id="edQty" min="0.1">
         </div>
       </div>
-      <img id="ocrPreview" class="ocr-preview" alt="Prévia do encarte">
-      <div class="ocr-status" id="ocrStatus">Escolha uma foto, cole o texto ou adicione linhas para revisar antes de confirmar.</div>
-      <textarea id="ocrRawText" class="ocr-raw" style="display:none;" placeholder="Cole aqui o texto do encarte (ex.: Arroz 5kg R$ 15,90 / Ovos 30un R$ 12,99)..." oninput="parseOcrText(this.value)"></textarea>
-      <div class="ocr-toolbar" id="ocrFilterBar" style="display:none;">
-        <button class="btn active" id="ocrFiltAll" type="button" onclick="setOcrFilter('all')">Todas as linhas</button>
-        <button class="btn" id="ocrFiltPriced" type="button" onclick="setOcrFilter('priced')">Só com preço</button>
-      </div>
-      <div id="ocrMatches"></div>
-      <div class="ocr-actions">
-        <button class="btn btn-primary" type="button" id="ocrApplyBtn" onclick="applyOcrMatches()" style="display:none;">Confirmar e enviar para a lista</button>
-        <button class="btn" type="button" onclick="toggleOcr(false)">Fechar</button>
+
+      <label class="item-sub" for="edNote">Observação:</label>
+      <input class="field" type="text" id="edNote" placeholder="Ex.: oferta, marca, embalagem">
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" onclick="saveEditedItem()">Salvar alterações</button>
+        <button class="btn" type="button" onclick="toggleEditModal(false)">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v43';
+    const STORAGE_KEY = 'lista_compras_brusque_v44';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
+    const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
+    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v44';
+    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v44';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v42','lista_compras_brusque_v41','lista_compras_brusque_v40','lista_compras_brusque_v39','lista_compras_brusque_v38','lista_compras_brusque_v37','lista_compras_brusque_v36','lista_compras_brusque_v35','lista_compras_brusque_v34','lista_compras_brusque_v33','lista_compras_brusque_v32','lista_compras_brusque_v31','lista_compras_brusque_v30','lista_compras_brusque_v29','lista_compras_brusque_v28',
-      'lista_compras_brusque_v27','lista_compras_brusque_v26','lista_compras_brusque_v25',
-      'lista_compras_brusque_v24','lista_compras_brusque_v23','lista_compras_brusque_v22',
-      'lista_compras_brusque_v21','lista_compras_brusque_v20'
+      'lista_compras_brusque_user_state','lista_compras_brusque_v43','lista_compras_brusque_v42',
+      'lista_compras_brusque_v41','lista_compras_brusque_v40','lista_compras_brusque_v39'
+    ];
+
+    const BASE_STORES = [
+      'Komprão',
+      'Komprão (Clube K)',
+      'Fort Atacadista',
+      'Archer',
+      'Stock Archer'
+    ];
+
+    const CATEGORIES = [
+      { id: 'all', label: 'Todas categorias' },
+      { id: 'basicos', label: 'Itens básicos' },
+      { id: 'carnes', label: 'Carnes' },
+      { id: 'verduras', label: 'Verduras e legumes' },
+      { id: 'limpeza', label: 'Limpeza / Higiene' },
+      { id: 'outros', label: 'Outros' }
     ];
 
     const ITEMS = [
-      { id: 1, name: "Arroz (5kg)", aprox: 26.00, offers: [
-        { id: "komp_kika_clube", store: "Komprão (Clube K)", price: 12.99, note: "Kika 5kg (límite 6)", rec: true },
+      { id: 1, name: "Arroz (5kg)", aprox: 26.00, category: "basicos", unit: "un", offers: [
+        { id: "komp_kika_clube", store: "Komprão (Clube K)", price: 12.99, note: "Kika 5kg (limite 6)", rec: true },
         { id: "komp_kika", store: "Komprão", price: 14.99, note: "Kika 5kg (regular)" },
         { id: "stock", store: "Stock Archer", price: 16.99, note: "5kg" },
         { id: "archer", store: "Archer", price: 17.79, note: "5kg" },
         { id: "fort", store: "Fort Atacadista", price: 19.90, note: "5kg" }
       ]},
-      { id: 2, name: "Macarrão (500g)", aprox: 5.00, offers: [
+      { id: 2, name: "Macarrão (500g)", aprox: 5.00, category: "basicos", unit: "un", offers: [
         { id: "stock", store: "Stock Archer", price: 2.79, note: "500g", rec: true },
         { id: "archer", store: "Archer", price: 2.99, note: "400g" },
         { id: "fort", store: "Fort Atacadista", price: 3.59, note: "500g" },
         { id: "komp", store: "Komprão", price: 3.69, note: "500g" }
       ]},
-      { id: 3, name: "Sabonete (unid.)", aprox: 3.50, offers: [
+      { id: 3, name: "Sabonete (unid.)", aprox: 3.50, category: "limpeza", unit: "un", offers: [
         { id: "fort_pack6", store: "Fort Atacadista", price: 10.75, note: "Lux pack c/6 (R$ 1,79/un.)", rec: true },
         { id: "archer", store: "Archer", price: 4.49, note: "unid." }
       ]},
-      { id: 4, name: "Coxinha de frango (kg)", aprox: 15.00, offers: [
+      { id: 4, name: "Coxinha de frango (kg)", aprox: 15.00, category: "carnes", unit: "kg", offers: [
         { id: "fort_2kg", store: "Fort Atacadista", price: 22.98, note: "2kg (R$ 11,49/kg)", rec: true },
         { id: "komp_700", store: "Komprão", price: 8.99, note: "700g (R$ 12,84/kg)" },
         { id: "stock_700", store: "Stock Archer", price: 9.98, note: "700g (R$ 14,26/kg)" },
         { id: "archer_1kg", store: "Archer", price: 13.90, note: "1kg" }
       ]},
-      { id: 5, name: "Sabão líquido para lavar louça (500ml)", aprox: 3.00, offers: [
+      { id: 5, name: "Sabão líquido para lavar louça (500ml)", aprox: 3.00, category: "limpeza", unit: "un", offers: [
         { id: "fort", store: "Fort Atacadista", price: 2.89, note: "Ypê Coco 500ml", rec: true }
       ]},
-      { id: 6, name: "Pasta de dente (90g)", aprox: 5.50, offers: [
+      { id: 6, name: "Pasta de dente (90g)", aprox: 5.50, category: "limpeza", unit: "un", offers: [
         { id: "fort_70", store: "Fort Atacadista", price: 2.99, note: "Closeup 70g", rec: true },
         { id: "fort_c4", store: "Fort Atacadista", price: 16.90, note: "Pack c/4 90g (R$ 4,23/un.)" }
       ]},
-      { id: 7, name: "Óleo (900ml)", aprox: 7.50, offers: [] },
-      { id: 8, name: "Linguiça toscana (kg)", aprox: 21.00, offers: [
+      { id: 7, name: "Óleo (900ml)", aprox: 7.50, category: "basicos", unit: "un", offers: [] },
+      { id: 8, name: "Linguiça toscana (kg)", aprox: 21.00, category: "carnes", unit: "kg", offers: [
         { id: "fort_5kg", store: "Fort Atacadista", price: 78.90, note: "5kg (R$ 15,78/kg)", rec: true },
         { id: "archer_600", store: "Archer", price: 9.99, note: "600g (R$ 16,65/kg)" },
         { id: "stock_500", store: "Stock Archer", price: 10.98, note: "500g (R$ 21,96/kg)" }
       ]},
-      { id: 9, name: "Calabresa (kg)", aprox: 27.00, offers: [
+      { id: 9, name: "Calabresa (kg)", aprox: 27.00, category: "carnes", unit: "kg", offers: [
         { id: "fort_sp", store: "Fort Atacadista", price: 45.48, note: "São Pedro 2,5kg (R$ 18,19/kg)", rec: true },
         { id: "fort_au", store: "Fort Atacadista", price: 47.90, note: "Aurora 2,5kg (R$ 19,16/kg)" },
         { id: "stock", store: "Stock Archer", price: 49.90, note: "2,5kg (R$ 19,96/kg)" }
       ]},
-      { id: 10, name: "Salsicha (500g)", aprox: 8.00, offers: [
+      { id: 10, name: "Salsicha (500g)", aprox: 8.00, category: "carnes", unit: "un", offers: [
         { id: "fort", store: "Fort Atacadista", price: 8.98, note: "500g", rec: true }
       ]},
-      { id: 11, name: "Salsicha (5kg)", aprox: 65.00, offers: [
+      { id: 11, name: "Salsicha (5kg)", aprox: 65.00, category: "carnes", unit: "un", offers: [
         { id: "fort_seara", store: "Fort Atacadista", price: 44.90, note: "Seara 5kg (R$ 8,98/kg)", rec: true },
         { id: "komp", store: "Komprão", price: 44.99, note: "5kg (R$ 9,00/kg)" }
       ]},
-      { id: 12, name: "Salsicha (3kg)", aprox: 40.00, offers: [
+      { id: 12, name: "Salsicha (3kg)", aprox: 40.00, category: "carnes", unit: "un", offers: [
         { id: "fort", store: "Fort Atacadista", price: 19.95, note: "3kg (R$ 6,65/kg)", rec: true }
       ]},
-      { id: 13, name: "Margarina (500g / 1kg)", aprox: 8.50, offers: [
+      { id: 13, name: "Margarina (500g / 1kg)", aprox: 8.50, category: "basicos", unit: "un", offers: [
         { id: "komp", store: "Komprão", price: 5.99, note: "500g", rec: true },
         { id: "fort_500", store: "Fort Atacadista", price: 6.98, note: "Vigor 500g (R$ 13,96/kg)" },
         { id: "stock", store: "Stock Archer", price: 6.99, note: "500g" },
         { id: "fort_1kg", store: "Fort Atacadista", price: 11.98, note: "Vigor 1kg Econ. (R$ 11,98/kg)" }
       ]},
-      { id: 14, name: "Uvas passas (200g)", aprox: 7.50, offers: [
+      { id: 14, name: "Uvas passas (200g)", aprox: 7.50, category: "basicos", unit: "un", offers: [
         { id: "fort", store: "Fort Atacadista", price: 4.98, note: "100g", rec: true }
       ]},
-      { id: 15, name: "Vinagre (750ml)", aprox: 4.00, offers: [] },
-      { id: 16, name: "Esponja (unid.)", aprox: 2.50, offers: [
+      { id: 15, name: "Vinagre (750ml)", aprox: 4.00, category: "basicos", unit: "L", offers: [] },
+      { id: 16, name: "Esponja (unid.)", aprox: 2.50, category: "limpeza", unit: "un", offers: [
         { id: "stock", store: "Stock Archer", price: 3.99, note: "pack c/3", rec: true }
       ]},
-      { id: 17, name: "Tapioca (500g)", aprox: 6.50, offers: [] },
-      { id: 18, name: "Café em grão (250g)", aprox: 38.00, offers: [
+      { id: 17, name: "Tapioca (500g)", aprox: 6.50, category: "basicos", unit: "un", offers: [] },
+      { id: 18, name: "Café em grão (250g)", aprox: 38.00, category: "basicos", unit: "un", offers: [
         { id: "fort_brazu", store: "Fort Atacadista", price: 31.90, note: "Brazucafé Choc. Belga 250g", rec: true },
         { id: "fort_3c", store: "Fort Atacadista", price: 34.98, wholesalePrice: 33.98, wholesaleMin: 2, note: "3 Corações Rituais 250g (2+: R$ 33,98)" },
         { id: "fort_sm", store: "Fort Atacadista", price: 39.98, wholesalePrice: 38.98, wholesaleMin: 2, note: "Santa Monica 250g (2+: R$ 38,98)" }
       ]},
-      { id: 19, name: "Lava roupas líquido Brilhante", aprox: 46.00, offers: [
+      { id: 19, name: "Lava roupas líquido Brilhante", aprox: 46.00, category: "limpeza", unit: "L", offers: [
         { id: "komp_24_clube", store: "Komprão (Clube K)", price: 17.99, note: "Sachê 2,4kg (R$ 7,50/kg)", rec: true },
         { id: "komp_24", store: "Komprão", price: 18.99, note: "Sachê 2,4kg (R$ 7,91/kg)" },
         { id: "fort_5l", store: "Fort Atacadista", price: 45.99, wholesalePrice: 43.69, wholesaleMin: 2, note: "5L (2+: R$ 43,69)" },
         { id: "fort_3l", store: "Fort Atacadista", price: 32.99, note: "3L" }
       ]},
-      { id: 20, name: "Papel Higiênico", aprox: 24.00, offers: [
+      { id: 20, name: "Papel Higiênico", aprox: 24.00, category: "limpeza", unit: "un", offers: [
         { id: "komp_sirius", store: "Komprão", price: 23.99, note: "Sirius 30m LV32 PG30", rec: true }
       ]},
-      { id: 21, name: "Açúcar Extra Fino (5kg)", aprox: 18.00, offers: [
+      { id: 21, name: "Açúcar Extra Fino (5kg)", aprox: 18.00, category: "basicos", unit: "un", offers: [
         { id: "komp_clube", store: "Komprão (Clube K)", price: 13.99, note: "DoceSucar 5kg", rec: true },
         { id: "komp", store: "Komprão", price: 14.99, note: "DoceSucar 5kg" }
       ]},
-      { id: 22, name: "Farinha de Trigo (5kg)", aprox: 16.00, offers: [
+      { id: 22, name: "Farinha de Trigo (5kg)", aprox: 16.00, category: "basicos", unit: "un", offers: [
         { id: "komp_clube", store: "Komprão (Clube K)", price: 12.99, note: "Anniela 5kg", rec: true },
         { id: "komp", store: "Komprão", price: 13.99, note: "Anniela 5kg" }
       ]},
-      { id: 23, name: "Leite Condensado (395g)", aprox: 7.00, offers: [
+      { id: 23, name: "Leite Condensado (395g)", aprox: 7.00, category: "basicos", unit: "un", offers: [
         { id: "komp", store: "Komprão", price: 5.79, note: "Piracanjuba 395g", rec: true }
       ]},
-      { id: 24, name: "Molho de Tomate (300g)", aprox: 2.00, offers: [
+      { id: 24, name: "Molho de Tomate (300g)", aprox: 2.00, category: "basicos", unit: "un", offers: [
         { id: "komp_clube", store: "Komprão (Clube K)", price: 0.89, note: "Paladori 300g", rec: true },
         { id: "komp", store: "Komprão", price: 0.99, note: "Paladori 300g" }
       ]},
-      { id: 25, name: "Creme Culinário (200g)", aprox: 3.00, offers: [
+      { id: 25, name: "Creme Culinário (200g)", aprox: 3.00, category: "basicos", unit: "un", offers: [
         { id: "komp", store: "Komprão", price: 1.59, note: "Triângulo Mineiro 200g", rec: true }
       ]},
-      { id: 26, name: "Requeijão Cremoso Frutap (380g)", aprox: 15.00, offers: [
+      { id: 26, name: "Requeijão Cremoso Frutap (380g)", aprox: 15.00, category: "basicos", unit: "un", offers: [
         { id: "fort", store: "Fort Atacadista", price: 11.98, note: "Tradicional 380g (R$ 31,53/kg)", rec: true }
       ]},
-      { id: 27, name: "Tender Pamplona Presunto (0,904kg)", aprox: 45.00, offers: [
+      { id: 27, name: "Tender Pamplona Presunto (0,904kg)", aprox: 45.00, category: "carnes", unit: "kg", offers: [
         { id: "fort", store: "Fort Atacadista", price: 36.14, note: "Peça 0,904kg (R$ 39,98/kg)", rec: true }
       ]},
-      { id: 28, name: "Ovos Brancos (bandeja c/30)", aprox: 16.00, offers: [
+      { id: 28, name: "Ovos Brancos (bandeja c/30)", aprox: 16.00, category: "basicos", unit: "un", offers: [
         { id: "komp", store: "Komprão", price: 12.99, note: "Bandeja c/30", rec: true }
       ]}
     ];
 
-    const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
-    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v43';
-    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v43';
     let state = {};
-    let customData = { newItems: [], extraOffers: {} };
+    let customData = { newItems: [], extraOffers: {}, itemMeta: {} };
     let deletedIds = [];
     let customStores = [];
     let currentView = 'checklist';
     let currentFilter = 'all';
+    let currentCategory = 'all';
+    let waitingWorker = null;
 
-    const KEYWORD_CATALOG = [
-      { id: 1, keys: ['arroz', 'kika'] },
-      { id: 2, keys: ['macarrao', 'macarrão', 'espaguete', 'massa'] },
-      { id: 3, keys: ['sabonete', 'lux'] },
-      { id: 4, keys: ['coxinha', 'frango'] },
-      { id: 5, keys: ['lava louca', 'lava louça', 'detergente', 'ype', 'ypê'] },
-      { id: 6, keys: ['pasta de dente', 'creme dental', 'closeup'] },
-      { id: 7, keys: ['oleo', 'óleo', 'soja'] },
-      { id: 8, keys: ['linguica', 'linguiça', 'toscana'] },
-      { id: 9, keys: ['calabresa'] },
-      { id: 10, keys: ['salsicha 500g'] },
-      { id: 11, keys: ['salsicha 5kg', 'seara'] },
-      { id: 12, keys: ['salsicha 3kg'] },
-      { id: 13, keys: ['margarina', 'vigor'] },
-      { id: 14, keys: ['uva passa', 'uvas passas', 'passas'] },
-      { id: 15, keys: ['vinagre'] },
-      { id: 16, keys: ['esponja'] },
-      { id: 17, keys: ['tapioca'] },
-      { id: 18, keys: ['cafe', 'café', 'grao', 'grão', 'brazucafe', 'rituais'] },
-      { id: 19, keys: ['lava roupas', 'brilhante', 'sabao liquido', 'sabão líquido'] },
-      { id: 20, keys: ['papel higienico', 'papel higiênico', 'sirius'] },
-      { id: 21, keys: ['acucar', 'açúcar', 'docesucar'] },
-      { id: 22, keys: ['farinha de trigo', 'farinha', 'anniela'] },
-      { id: 23, keys: ['leite condensado', 'piracanjuba'] },
-      { id: 24, keys: ['molho de tomate', 'molho', 'paladori'] },
-      { id: 25, keys: ['creme culinario', 'creme culinário'] },
-      { id: 26, keys: ['requeijao', 'requeijão', 'frutap'] },
-      { id: 27, keys: ['tender', 'presunto', 'pamplona'] },
-      { id: 28, keys: ['ovos', 'ovo', 'bandeja'] }
-    ];
+    function getCategoryLabel(id) {
+      const found = CATEGORIES.find(c => c.id === id);
+      return found ? found.label : 'Outros';
+    }
 
-    let pendingOcrMatches = [];
+    function getAllStoresList() {
+      const list = [...BASE_STORES];
+      customStores.forEach(s => {
+        if (s && !list.some(b => b.toLowerCase() === s.toLowerCase())) list.push(s);
+      });
+      return list;
+    }
+
+    function populateStoreSelect(selectId, selectedVal, includeEmpty) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const stores = getAllStoresList();
+      let html = includeEmpty ? '<option value="">Sem mercado (só referência)</option>' : '';
+      html += stores.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+      html += '<option value="__new__">+ Novo mercado...</option>';
+      sel.innerHTML = html;
+      if (selectedVal && [...sel.options].some(o => o.value === selectedVal)) {
+        sel.value = selectedVal;
+      } else if (selectedVal && selectedVal !== '__new__') {
+        customStores.push(selectedVal);
+        const opt = document.createElement('option');
+        opt.value = selectedVal;
+        opt.textContent = selectedVal;
+        sel.insertBefore(opt, sel.lastElementChild);
+        sel.value = selectedVal;
+      }
+    }
+
+    function handleStoreSelectChange(selectId, inputId) {
+      const sel = document.getElementById(selectId);
+      const inp = document.getElementById(inputId);
+      if (!sel || !inp) return;
+      const isNew = sel.value === '__new__';
+      inp.style.display = isNew ? 'block' : 'none';
+      if (isNew) inp.focus();
+    }
+
+    function resolveStoreFromForm(selectId, inputId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return '';
+      if (sel.value === '__new__') {
+        const val = (document.getElementById(inputId).value || '').trim();
+        if (val && !customStores.some(s => s.toLowerCase() === val.toLowerCase())) {
+          customStores.push(val);
+        }
+        return val;
+      }
+      return sel.value;
+    }
+
+    function suggestUnitByCategory(catId, unitId) {
+      const cat = document.getElementById(catId)?.value;
+      const unitEl = document.getElementById(unitId);
+      if (!unitEl) return;
+      if (cat === 'verduras' || cat === 'carnes') {
+        unitEl.value = 'kg';
+      }
+    }
 
     function loadState() {
       let loaded = null;
@@ -649,7 +658,8 @@
           const parsed = JSON.parse(rawCustom);
           customData = {
             newItems: Array.isArray(parsed.newItems) ? parsed.newItems : [],
-            extraOffers: (parsed.extraOffers && typeof parsed.extraOffers === 'object') ? parsed.extraOffers : {}
+            extraOffers: (parsed.extraOffers && typeof parsed.extraOffers === 'object') ? parsed.extraOffers : {},
+            itemMeta: (parsed.itemMeta && typeof parsed.itemMeta === 'object') ? parsed.itemMeta : {}
           };
         }
       } catch(e){}
@@ -661,10 +671,13 @@
         }
       } catch(e){}
       try {
-        const rawStores = localStorage.getItem(CUSTOM_STORES_KEY);
-        if (rawStores) {
-          const parsedStores = JSON.parse(rawStores);
-          customStores = Array.isArray(parsedStores) ? parsedStores.filter(Boolean) : [];
+        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v43', 'lista_compras_brusque_custom_stores_v42']) {
+          const rawStores = localStorage.getItem(sk);
+          if (rawStores) {
+            const parsedStores = JSON.parse(rawStores);
+            customStores = Array.isArray(parsedStores) ? parsedStores.filter(Boolean) : [];
+            break;
+          }
         }
       } catch(e){}
 
@@ -685,8 +698,24 @@
       // Append custom new items
       customData.newItems.forEach(ni => {
         if (!ITEMS.some(x => x.id === ni.id)) {
-          ITEMS.push(ni);
-          syncKeywordsForItem(ni);
+          ITEMS.push({
+            ...ni,
+            category: ni.category || 'outros',
+            unit: ni.unit || 'un',
+            offers: Array.isArray(ni.offers) ? ni.offers : []
+          });
+        }
+      });
+
+      // Apply saved itemMeta edits (name, category, unit, aprox)
+      Object.keys(customData.itemMeta || {}).forEach(idStr => {
+        const it = ITEMS.find(x => x.id === Number(idStr));
+        const meta = customData.itemMeta[idStr];
+        if (it && meta) {
+          if (meta.name) it.name = meta.name;
+          if (meta.category) it.category = meta.category;
+          if (meta.unit) it.unit = meta.unit;
+          if (typeof meta.aprox === 'number' && !Number.isNaN(meta.aprox)) it.aprox = meta.aprox;
         }
       });
 
@@ -696,20 +725,17 @@
           if (delSet.has(ITEMS[i].id)) ITEMS.splice(i, 1);
         }
       }
-      ITEMS.forEach(it => syncKeywordsForItem(it));
+
       state = loaded || {};
       ITEMS.forEach(it => {
+        if (!it.category) it.category = 'outros';
+        if (!it.unit) it.unit = 'un';
         if (!state[it.id]) {
           const rec = it.offers.find(o => o.rec) || it.offers[0];
-          state[it.id] = { checked: false, qty: 1, offerId: rec ? rec.id : null, customUnit: null, customTotal: null };
+          state[it.id] = { checked: false, qty: 1, offerId: rec ? rec.id : null, customUnit: null };
         } else {
-          if (typeof state[it.id].customUnit === 'undefined') {
-            state[it.id].customUnit = null;
-          }
-          if (typeof state[it.id].customTotal === 'number' && !Number.isNaN(state[it.id].customTotal) && state[it.id].customUnit === null) {
-            state[it.id].customUnit = Number((state[it.id].customTotal / Math.max(1, state[it.id].qty || 1)).toFixed(2));
-            state[it.id].customTotal = null;
-          }
+          if (typeof state[it.id].qty !== 'number' || state[it.id].qty <= 0) state[it.id].qty = 1;
+          if (typeof state[it.id].customUnit === 'undefined') state[it.id].customUnit = null;
         }
       });
     }
@@ -726,12 +752,17 @@
     }
 
     function fmt(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
+    function fmtQty(q, unit) {
+      const n = Number(q || 1);
+      const val = Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+      if (unit === 'kg') return val + ' kg';
+      if (unit === 'L') return val + ' L';
+      return val;
+    }
 
     function getUnitPrice(item, st) {
-      if (typeof st.customUnit === 'number' && !Number.isNaN(st.customUnit)) {
-        return st.customUnit;
-      }
-      if (!item.offers || item.offers.length === 0) return item.aprox;
+      if (typeof st.customUnit === 'number' && !Number.isNaN(st.customUnit)) return st.customUnit;
+      if (!item.offers || item.offers.length === 0) return item.aprox || 0;
       const off = item.offers.find(o => o.id === st.offerId) || item.offers[0];
       if (off.wholesaleMin && st.qty >= off.wholesaleMin) return off.wholesalePrice;
       return off.price;
@@ -741,11 +772,104 @@
       return Number((getUnitPrice(item, st) * st.qty).toFixed(2));
     }
 
+    function renderCategoryFilters() {
+      const bar = document.getElementById('catFiltersBar');
+      if (!bar) return;
+      bar.innerHTML = CATEGORIES.map(c =>
+        `<button class="btn ${currentCategory === c.id ? 'active' : ''}" type="button" onclick="setCategory('${c.id}')">${c.label}</button>`
+      ).join('');
+    }
+
+    function setCategory(catId) {
+      currentCategory = catId;
+      renderCategoryFilters();
+      render();
+    }
+
+    function normalizeStoreKey(storeName) {
+      const s = String(storeName || '').toLowerCase();
+      if (!s) return '';
+      if (s.includes('kompr')) return 'Komprão';
+      if (s.includes('fort')) return 'Fort Atacadista';
+      if (s.includes('stock')) return 'Stock Archer';
+      if (s.includes('archer')) return 'Archer';
+      return storeName.trim();
+    }
+
+    function renderStoreSummary() {
+      const box = document.getElementById('storeSummaryBox');
+      if (!box) return;
+      const checkedItems = ITEMS.filter(it => state[it.id] && state[it.id].checked);
+      const targetItems = checkedItems.length > 0 ? checkedItems : ITEMS;
+      const modeLabel = checkedItems.length > 0 ? checkedItems.length + ' marcado(s)' : 'toda a lista';
+
+      let totalRef = 0;
+      targetItems.forEach(it => { totalRef += getLineTotal(it, state[it.id]); });
+
+      // Group strictly by stores that actually have direct offers on targetItems
+      const storeMap = {};
+      targetItems.forEach(it => {
+        const st = state[it.id];
+        (it.offers || []).forEach(off => {
+          const key = normalizeStoreKey(off.store);
+          if (!key) return;
+          if (!storeMap[key]) storeMap[key] = { label: key, sum: 0, matchedIds: new Set() };
+          if (!storeMap[key].matchedIds.has(it.id)) {
+            // Best price in this store for this item
+            const sameStoreOffers = it.offers.filter(o => normalizeStoreKey(o.store) === key);
+            const best = sameStoreOffers.reduce((a, b) => {
+              const pA = (a.wholesaleMin && st.qty >= a.wholesaleMin) ? a.wholesalePrice : a.price;
+              const pB = (b.wholesaleMin && st.qty >= b.wholesaleMin) ? b.wholesalePrice : b.price;
+              return pA <= pB ? a : b;
+            });
+            const p = (best.wholesaleMin && st.qty >= best.wholesaleMin) ? best.wholesalePrice : best.price;
+            storeMap[key].sum += Number((p * st.qty).toFixed(2));
+            storeMap[key].matchedIds.add(it.id);
+          }
+        });
+      });
+
+      const activeStores = Object.values(storeMap)
+        .map(s => ({ label: s.label, sum: s.sum, matched: s.matchedIds.size, total: targetItems.length }))
+        .filter(s => s.matched > 0)
+        .sort((a, b) => a.sum - b.sum);
+
+      if (activeStores.length === 0) {
+        box.innerHTML = `
+          <div class="store-summary-title">
+            <span>Resumo (${modeLabel})</span>
+            <span>Nenhum mercado vinculado ainda</span>
+          </div>
+          <div class="summary-total-only">
+            <span class="item-sub" style="margin:0;">Total estimado da lista</span>
+            <span class="store-pill-val" style="font-size:1.05rem;">${fmt(totalRef)}</span>
+          </div>`;
+        return;
+      }
+
+      const minSum = activeStores[0].sum;
+      box.innerHTML = `
+        <div class="store-summary-title">
+          <span>Resumo por mercado (${modeLabel})</span>
+          <span style="color:#4ade80;">Somente redes com oferta cadastrada</span>
+        </div>
+        <div class="store-grid">
+          ${activeStores.map(t => `
+            <div class="store-pill ${t.sum === minSum && activeStores.length > 1 ? 'best' : ''}">
+              <span class="store-pill-name"><span>${t.label}</span>${t.sum === minSum && activeStores.length > 1 ? '<span>★</span>' : ''}</span>
+              <span class="store-pill-val">${fmt(t.sum)}</span>
+              <span class="store-pill-sub">${t.matched}/${t.total} c/ oferta direta</span>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
     function render() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       const filtered = ITEMS.filter(it => {
         const matchQ = it.name.toLowerCase().includes(q) || it.offers.some(o => (o.store + ' ' + o.note).toLowerCase().includes(q));
         if (!matchQ) return false;
+        if (currentCategory !== 'all' && (it.category || 'outros') !== currentCategory) return false;
         const st = state[it.id];
         if (currentFilter === 'checked') return st.checked;
         if (currentFilter === 'pending') return !st.checked;
@@ -769,12 +893,19 @@
       renderStoreSummary();
 
       const container = document.getElementById('appContainer');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="card"><div class="item-sub" style="text-align:center;padding:12px;">Nenhum produto encontrado neste filtro.</div></div>';
+        return;
+      }
+
       if (currentView === 'checklist') {
         container.innerHTML = filtered.map(it => {
           const st = state[it.id];
           const unit = getUnitPrice(it, st);
           const line = getLineTotal(it, st);
           const hasCustom = typeof st.customUnit === 'number' && !Number.isNaN(st.customUnit);
+          const selectedOffer = it.offers.find(o => o.id === st.offerId) || it.offers[0];
+          const unitLabel = it.unit === 'kg' ? '/kg' : (it.unit === 'L' ? '/L' : '/un');
           const offersHtml = it.offers.length ? `
             <div class="offers">
               ${it.offers.map(o => {
@@ -782,11 +913,12 @@
                 const activeP = (o.wholesaleMin && st.qty >= o.wholesaleMin) ? o.wholesalePrice : o.price;
                 return `<button class="offer-btn ${isSel ? 'selected' : ''}" onclick="selectOffer(${it.id}, '${o.id}')">
                   <span class="offer-store"><span>${o.store}</span>${o.rec ? '<span class="offer-tag">Melhor</span>' : ''}</span>
-                  <span class="offer-val">${fmt(activeP)}${(o.wholesaleMin && st.qty >= o.wholesaleMin) ? ' (Atacado)' : ''}</span>
-                  <span class="offer-note">${o.note}</span>
+                  <span class="offer-val">${fmt(activeP)}${unitLabel}${(o.wholesaleMin && st.qty >= o.wholesaleMin) ? ' (Atacado)' : ''}</span>
+                  <span class="offer-note">${o.note || ''}</span>
                 </button>`;
               }).join('')}
-            </div>` : `<div class="item-sub" style="margin-top:6px;">Sem oferta cadastrada (aprox.: ${fmt(it.aprox)})</div>`;
+            </div>` : `<div class="item-sub" style="margin-top:6px;">Sem mercado cadastrado (ref.: ${fmt(it.aprox)}${unitLabel})</div>`;
+
           return `
             <div class="card ${st.checked ? 'checked' : ''}">
               <div class="card-top">
@@ -794,18 +926,25 @@
                 <div class="item-info">
                   <div class="item-title">
                     <span>${it.id}. ${it.name}</span>
-                    <button type="button" class="btn-del-item" onclick="deleteItem(${it.id})" title="Excluir item">Excluir</button>
+                    <span class="item-title-actions">
+                      <button type="button" class="btn-edit-item" onclick="openEditModal(${it.id})" title="Editar item">✎ Editar</button>
+                      <button type="button" class="btn-del-item" onclick="deleteItem(${it.id})" title="Excluir item">Excluir</button>
+                    </span>
+                  </div>
+                  <div class="item-meta">
+                    <span class="meta-chip cat">${getCategoryLabel(it.category || 'outros')}</span>
+                    <span class="meta-chip unit">${it.unit === 'kg' ? 'Por quilo (kg)' : (it.unit === 'L' ? 'Por litro (L)' : 'Por unidade (un)')}</span>
                   </div>
                   <div class="qty-row">
                     <div class="qty-box">
                       <button onclick="chgQty(${it.id}, -1)">−</button>
-                      <span>${st.qty}</span>
+                      <span>${fmtQty(st.qty, it.unit)}</span>
                       <button onclick="chgQty(${it.id}, 1)">+</button>
                     </div>
-                    <span class="item-sub">Unit.: ${fmt(unit)}</span>
+                    <span class="item-sub">Unit.: ${fmt(unit)}${unitLabel}</span>
                     <span class="real-price-wrap">
-                      ${(st.checked || hasCustom || (it.offers && it.offers.length)) ? `<span class="store-badge-chip">${(it.offers.find(o => o.id === st.offerId) || (it.offers && it.offers[0]) || { store: 'Aprox.' }).store}</span>` : ''}
-                      <button type="button" class="real-price-btn" onclick="editRealPrice(${it.id})" title="Editar valor real">${fmt(line)} ✎</button>
+                      ${selectedOffer ? `<span class="store-badge-chip">${selectedOffer.store}</span>` : ''}
+                      <button type="button" class="real-price-btn" onclick="editRealPrice(${it.id})" title="Editar valor">${fmt(line)} ✎</button>
                       ${hasCustom ? `<button type="button" class="clear-custom-btn" onclick="clearRealPrice(${it.id})" title="Voltar ao preço calculado">Auto</button>` : ''}
                     </span>
                   </div>
@@ -818,15 +957,18 @@
         container.innerHTML = `<table><thead><tr><th>OK</th><th>Produto</th><th>Qtd</th><th>Mercado</th><th>Total</th><th></th></tr></thead><tbody>` +
           filtered.map(it => {
             const st = state[it.id];
-            const off = it.offers.find(o => o.id === st.offerId);
+            const off = it.offers.find(o => o.id === st.offerId) || it.offers[0];
             const line = getLineTotal(it, st);
             return `<tr style="${st.checked ? 'background:#13221d;' : ''}">
               <td><input type="checkbox" class="chk" ${st.checked ? 'checked' : ''} onchange="toggleCheck(${it.id})"></td>
-              <td><b>${it.id}.</b> ${it.name}</td>
-              <td>${st.qty}</td>
-              <td>${off ? off.store : 'Aprox.'}</td>
+              <td><b>${it.id}.</b> ${it.name}<div class="item-sub" style="font-size:0.68rem;">${getCategoryLabel(it.category)} • ${it.unit}</div></td>
+              <td>${fmtQty(st.qty, it.unit)}</td>
+              <td>${off ? off.store : '—'}</td>
               <td style="color:#4ade80;font-weight:700;">${fmt(line)}</td>
-              <td><button type="button" class="btn-del-item" onclick="deleteItem(${it.id})" title="Excluir item">✕</button></td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn-edit-item" onclick="openEditModal(${it.id})">✎</button>
+                <button type="button" class="btn-del-item" onclick="deleteItem(${it.id})">✕</button>
+              </td>
             </tr>`;
           }).join('') + `</tbody></table>`;
       }
@@ -837,7 +979,7 @@
       if (!ITEMS.length) return;
       if (!confirm('Desmarcar todos os itens da lista?')) return;
       ITEMS.forEach(it => {
-        if (!state[it.id]) state[it.id] = { checked: false, qty: 1, offerId: null, customUnit: null, customTotal: null };
+        if (!state[it.id]) state[it.id] = { checked: false, qty: 1, offerId: null, customUnit: null };
         state[it.id].checked = false;
       });
       saveState();
@@ -851,6 +993,7 @@
       if (idx !== -1) ITEMS.splice(idx, 1);
       customData.newItems = customData.newItems.filter(x => x.id !== id);
       delete customData.extraOffers[id];
+      delete customData.itemMeta[id];
       delete state[id];
       if (!deletedIds.includes(id)) deletedIds.push(id);
       saveState();
@@ -858,7 +1001,7 @@
     }
     function clearAllList() {
       if (!ITEMS.length) return;
-      if (!confirm('Excluir TODOS os itens da lista? Essa ação remove os produtos exibidos.')) return;
+      if (!confirm('Excluir TODOS os itens da lista?')) return;
       ITEMS.forEach(it => {
         if (!deletedIds.includes(it.id)) deletedIds.push(it.id);
         delete state[it.id];
@@ -866,22 +1009,21 @@
       ITEMS.length = 0;
       customData.newItems = [];
       customData.extraOffers = {};
+      customData.itemMeta = {};
       saveState();
       render();
     }
     function chgQty(id, d) {
-      state[id].qty = Math.max(1, state[id].qty + d);
+      const it = ITEMS.find(x => x.id === id);
+      const step = (it && (it.unit === 'kg' || it.unit === 'L') && !Number.isInteger(state[id].qty)) ? 0.5 : 1;
+      state[id].qty = Math.max(step === 0.5 ? 0.5 : 1, Number((state[id].qty + d * step).toFixed(2)));
       saveState();
       render();
     }
     function selectOffer(id, offId) {
-      const item = ITEMS.find(x => x.id === id);
       state[id].offerId = offId;
       state[id].customUnit = null;
-      state[id].customTotal = null;
-      if (item && item.offers && item.offers.length > 0) {
-        state[id].checked = true;
-      }
+      state[id].checked = true;
       saveState();
       render();
     }
@@ -889,7 +1031,7 @@
       const item = ITEMS.find(x => x.id === id);
       const st = state[id];
       const currentVal = getUnitPrice(item, st).toFixed(2).replace('.', ',');
-      const raw = prompt('Digite o valor unitário real para "' + item.name + '" (ex.: 4,50):', currentVal);
+      const raw = prompt('Digite o valor unitário/' + item.unit + ' para "' + item.name + '" (ex.: 4,50):', currentVal);
       if (raw === null) return;
       const cleaned = raw.replace(/[^0-9,.-]/g, '').replace(',', '.');
       const parsed = parseFloat(cleaned);
@@ -898,14 +1040,12 @@
         return;
       }
       st.customUnit = Number(parsed.toFixed(2));
-      st.customTotal = null;
       st.checked = true;
       saveState();
       render();
     }
     function clearRealPrice(id) {
       state[id].customUnit = null;
-      state[id].customTotal = null;
       saveState();
       render();
     }
@@ -921,6 +1061,8 @@
       el.classList.add('active');
       render();
     }
+
+    // Calculadora
     function toggleCalc(open) { document.getElementById('calcModal').classList.toggle('open', open); }
     function setCalcTab(t) {
       document.getElementById('calcStd').style.display = t === 'std' ? 'block' : 'none';
@@ -948,512 +1090,15 @@
       out.innerHTML = `A: <b>${fmt(uA)}/kg ou L</b><br>B: <b>${fmt(uB)}/kg ou L</b><br><span style="color:#4ade80;font-weight:700;">${win}</span>`;
     }
 
-    document.getElementById('searchInput').addEventListener('input', render);
-    loadState();
-    render();
-
-
-
-    function renderStoreSummary() {
-      const box = document.getElementById('storeSummaryBox');
-      if (!box) return;
-      const stores = [
-        { key: 'komp', label: 'Komprão' },
-        { key: 'fort', label: 'Fort Atacadista' },
-        { key: 'stock', label: 'Stock Archer' },
-        { key: 'archer', label: 'Archer' }
-      ];
-      const checkedItems = ITEMS.filter(it => state[it.id] && state[it.id].checked);
-      const targetItems = checkedItems.length > 0 ? checkedItems : ITEMS;
-      const modeLabel = checkedItems.length > 0 ? checkedItems.length + ' marcado(s)' : 'toda a lista';
-
-      const totals = stores.map(s => {
-        let sum = 0;
-        let matched = 0;
-        targetItems.forEach(it => {
-          const st = state[it.id];
-          const off = (it.offers || []).filter(o => {
-            const sn = (o.store || '').toLowerCase();
-            if (s.key === 'komp') return sn.includes('kompr');
-            if (s.key === 'fort') return sn.includes('fort');
-            if (s.key === 'stock') return sn.includes('stock');
-            if (s.key === 'archer') return sn.includes('archer') && !sn.includes('stock');
-            return false;
-          });
-          if (off.length > 0) {
-            const best = off.reduce((a, b) => {
-              const pA = (a.wholesaleMin && st.qty >= a.wholesaleMin) ? a.wholesalePrice : a.price;
-              const pB = (b.wholesaleMin && st.qty >= b.wholesaleMin) ? b.wholesalePrice : b.price;
-              return pA <= pB ? a : b;
-            });
-            const p = (best.wholesaleMin && st.qty >= best.wholesaleMin) ? best.wholesalePrice : best.price;
-            sum += p * st.qty;
-            matched++;
-          } else {
-            sum += getLineTotal(it, st);
-          }
-        });
-        return { ...s, sum, matched, total: targetItems.length };
-      });
-
-      const minSum = totals.length ? Math.min(...totals.map(t => t.sum)) : 0;
-      box.innerHTML = `
-        <div class="store-summary-title">
-          <span>Resumo por mercado (${modeLabel})</span>
-          <span style="color:#4ade80;">Estimativa usando melhor oferta da rede</span>
-        </div>
-        <div class="store-grid">
-          ${totals.map(t => `
-            <div class="store-pill ${t.sum === minSum ? 'best' : ''}">
-              <span class="store-pill-name"><span>${t.label}</span>${t.sum === minSum ? '<span>★</span>' : ''}</span>
-              <span class="store-pill-val">${fmt(t.sum)}</span>
-              <span class="store-pill-sub">${t.matched}/${t.total} c/ oferta direta</span>
-            </div>
-          `).join('')}
-        </div>`;
-    }
-
-    function expandWordVariants(token) {
-      const variants = [token];
-      if (token.endsWith('s') && token.length > 3) variants.push(token.slice(0, -1));
-      else if (token.length >= 3) variants.push(token + 's');
-      if (token === 'ovo' || token === 'ovos') {
-        variants.push('ovo', 'ovos', 'bandeja', 'c/30', '30 un');
-      }
-      if (token === 'arroz') {
-        variants.push('arroz', 'kika', '5kg', '5 kg');
-      }
-      return variants;
-    }
-
-    function syncKeywordsForItem(item) {
-      if (!item || !item.name) return;
-      const normName = normText(item.name);
-      const base = normName
-        .replace(/\([^)]*\)/g, ' ')
-        .replace(/\b(kg|g|ml|l|un|unid|unidades|pack|c\/\d+)\b/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-      const tokens = base.split(' ').filter(t => t.length >= 3);
-      const keys = [];
-      if (base.length >= 3) keys.push(base);
-      tokens.forEach(t => {
-        expandWordVariants(t).forEach(v => {
-          if (!keys.includes(v)) keys.push(v);
-        });
-      });
-      if (normName.includes('5kg') || normName.includes('5 kg')) {
-        if (tokens.includes('arroz')) keys.push('arroz 5kg', 'arroz');
-      }
-      if (!keys.length) return;
-      const existing = KEYWORD_CATALOG.find(e => e.id === item.id);
-      if (existing) {
-        keys.forEach(k => { if (!existing.keys.includes(k)) existing.keys.push(k); });
-      } else {
-        KEYWORD_CATALOG.push({ id: item.id, keys });
-      }
-    }
-
-        function normText(s) {
-      return String(s || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9,./\s-]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function refreshStoreSelects() {
-      const ocrSel = document.getElementById('ocrStore');
-      if (ocrSel) {
-        const prev = ocrSel.value;
-        const baseOpts = [
-          'Komprão',
-          'Komprão (Clube K)',
-          'Fort Atacadista',
-          'Archer',
-          'Stock Archer'
-        ];
-        const allStores = [...baseOpts];
-        customStores.forEach(s => {
-          if (!allStores.some(b => b.toLowerCase() === s.toLowerCase())) allStores.push(s);
-        });
-        ocrSel.innerHTML =
-          allStores.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('') +
-          `<option value="__new__">+ Novo mercado...</option>`;
-        if (prev && [...ocrSel.options].some(o => o.value === prev)) {
-          ocrSel.value = prev;
-        }
-        handleOcrStoreChange();
-      }
-      ['exStore', 'nwStore'].forEach(id => {
-        const sel = document.getElementById(id);
-        if (!sel) return;
-        customStores.forEach(s => {
-          if (![...sel.options].some(o => o.value.toLowerCase() === s.toLowerCase())) {
-            const opt = document.createElement('option');
-            opt.value = s;
-            opt.textContent = s;
-            sel.appendChild(opt);
-          }
-        });
-      });
-    }
-
-    function handleOcrStoreChange() {
-      const sel = document.getElementById('ocrStore');
-      const inp = document.getElementById('ocrCustomStore');
-      if (!sel || !inp) return;
-      const isNew = sel.value === '__new__';
-      inp.style.display = isNew ? 'block' : 'none';
-      if (isNew) {
-        if (!inp.value && customStores.length) inp.value = customStores[customStores.length - 1];
-        inp.focus();
-      }
-    }
-
-    function saveCustomStoreName(val) {
-      const name = String(val || '').trim();
-      if (!name) return;
-      if (!customStores.some(s => s.toLowerCase() === name.toLowerCase())) {
-        customStores.push(name);
-        saveState();
-      }
-    }
-
-    function getActiveOcrStore() {
-      const sel = document.getElementById('ocrStore');
-      if (!sel) return 'Encarte';
-      if (sel.value === '__new__') {
-        const customVal = (document.getElementById('ocrCustomStore').value || '').trim();
-        if (customVal) {
-          saveCustomStoreName(customVal);
-          return customVal;
-        }
-        return 'Novo Mercado';
-      }
-      return sel.value;
-    }
-
-    function toggleOcr(open) {
-      if (open) refreshStoreSelects();
-      document.getElementById('ocrModal').classList.toggle('open', open);
-    }
-
-    function triggerOcrInput(useCamera) {
-      const el = document.getElementById(useCamera ? 'ocrFileCamera' : 'ocrFileGallery');
-      el.value = '';
-      el.click();
-    }
-
-    function toggleRawText() {
-      const ta = document.getElementById('ocrRawText');
-      const visible = ta.style.display !== 'none';
-      ta.style.display = visible ? 'none' : 'block';
-      if (!visible) ta.focus();
-    }
-
-    function preprocessFlyerForOcr(file) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-        img.onload = () => {
-          try {
-            const maxW = 1600;
-            const scale = img.width > maxW ? (maxW / img.width) : 1;
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const d = imgData.data;
-            for (let i = 0; i < d.length; i += 4) {
-              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              const boosted = Math.min(255, Math.max(0, (gray - 128) * 1.35 + 128));
-              d[i] = d[i + 1] = d[i + 2] = boosted;
-            }
-            ctx.putImageData(imgData, 0, 0);
-            URL.revokeObjectURL(url);
-            resolve(canvas);
-          } catch (e) {
-            URL.revokeObjectURL(url);
-            resolve(null);
-          }
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          resolve(null);
-        };
-        img.src = url;
-      });
-    }
-
-    async function handleOcrFile(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const preview = document.getElementById('ocrPreview');
-      const status = document.getElementById('ocrStatus');
-      const reader = new FileReader();
-      reader.onload = () => {
-        preview.src = reader.result;
-        preview.style.display = 'block';
-      };
-      reader.readAsDataURL(file);
-      loadImageIntoCropStage(file);
-
-      if (!window.Tesseract) {
-        status.textContent = 'Leitor offline indisponível agora. Use "Colar texto" para testar.';
-        document.getElementById('ocrRawText').style.display = 'block';
-        return;
-      }
-
-      status.textContent = 'Lendo encarte (OCR)... aguarde.';
-      try {
-        const processedInput = await preprocessFlyerForOcr(file);
-        const res = await window.Tesseract.recognize(processedInput || file, 'por');
-        const text = (res && res.data && res.data.text) ? res.data.text : '';
-        const ta = document.getElementById('ocrRawText');
-        ta.style.display = 'block';
-        ta.value = text;
-        parseOcrText(text);
-      } catch (e) {
-        status.textContent = 'Não foi possível ler a imagem. Você pode colar o texto do encarte abaixo.';
-        document.getElementById('ocrRawText').style.display = 'block';
-      }
-    }
-
-    function extractPriceFromLine(line) {
-      const matches = [...line.matchAll(/(?:r\$\s*)?(\d{1,3}(?:[.,]\d{2}))/gi)];
-      if (!matches.length) return null;
-      const raw = matches[matches.length - 1][1].replace(',', '.');
-      const val = parseFloat(raw);
-      return Number.isNaN(val) || val <= 0 ? null : Number(val.toFixed(2));
-    }
-
-    function matchItemByKeyword(normLine) {
-      // Direct match against current ITEMS (including custom-named items like "OVO 30 UNIDADES" / "ARROZ 5KG")
-      for (const it of ITEMS) {
-        const nn = normText(it.name);
-        if ((nn.includes('ovo') || nn.includes('ovos')) && (normLine.includes('ovo') || normLine.includes('ovos') || normLine.includes('bandeja'))) {
-          return it.id;
-        }
-        if (nn.includes('arroz') && normLine.includes('arroz')) {
-          return it.id;
-        }
-      }
-      if (normLine.includes('salsicha') && normLine.includes('5kg')) return 11;
-      if (normLine.includes('salsicha') && normLine.includes('3kg')) return 12;
-      if (normLine.includes('salsicha')) return 10;
-      let bestId = null;
-      let bestScore = 0;
-      for (const entry of KEYWORD_CATALOG) {
-        if (!ITEMS.some(it => it.id === entry.id)) continue;
-        for (const k of entry.keys) {
-          const nk = normText(k);
-          if (nk.length >= 3 && normLine.includes(nk) && nk.length > bestScore) {
-            bestScore = nk.length;
-            bestId = entry.id;
-          }
-        }
-      }
-      return bestId;
-    }
-
-    let ocrFilterMode = 'all';
-
-    function setOcrFilter(mode) {
-      ocrFilterMode = mode;
-      const a = document.getElementById('ocrFiltAll');
-      const p = document.getElementById('ocrFiltPriced');
-      if (a) a.classList.toggle('active', mode === 'all');
-      if (p) p.classList.toggle('active', mode === 'priced');
-      renderOcrReviewList();
-    }
-
-    function addManualFlyerRow() {
-      pendingOcrMatches.push({
-        itemId: null,
-        targetMode: 'new',
-        newName: '',
-        price: 0,
-        note: 'Linha manual de encarte',
-        selected: true,
-        packQty: 0,
-        packUnit: ''
-      });
-      document.getElementById('ocrFilterBar').style.display = 'flex';
-      document.getElementById('ocrApplyBtn').style.display = 'inline-block';
-      renderOcrReviewList();
-    }
-
-    function parseOcrText(rawText) {
-      const status = document.getElementById('ocrStatus');
-      const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-      pendingOcrMatches = lines.map(line => {
-        const normLine = normText(line);
-        const matchedId = matchItemByKeyword(normLine);
-        const price = extractPriceFromLine(line);
-        const cleanLabel = line.replace(/(?:r\$\s*)?\d{1,3}(?:[.,]\d{2})/gi, '').replace(/\s+/g, ' ').trim();
-        return {
-          itemId: matchedId || null,
-          targetMode: matchedId ? 'existing' : 'ignore',
-          newName: cleanLabel || line.slice(0, 40),
-          price: price || 0,
-          note: line.slice(0, 60),
-          selected: Boolean(matchedId && price > 0),
-          packQty: 0,
-          packUnit: ''
-        };
-      });
-
-      const hasRows = pendingOcrMatches.length > 0;
-      document.getElementById('ocrFilterBar').style.display = hasRows ? 'flex' : 'none';
-      document.getElementById('ocrApplyBtn').style.display = hasRows ? 'inline-block' : 'none';
-      status.textContent = hasRows
-        ? (pendingOcrMatches.length + ' linha(s) na revisão. Escolha o destino de cada item e confirme.')
-        : 'Nenhuma linha encontrada. Use "+ Linha de revisão" ou cole o texto.';
-      renderOcrReviewList();
-    }
-
-    function renderOcrReviewList() {
-      const container = document.getElementById('ocrMatches');
-      if (!container) return;
-      const rows = pendingOcrMatches
-        .map((m, idx) => ({ m, idx }))
-        .filter(({ m }) => ocrFilterMode === 'all' || (m.price > 0));
-
-      if (!rows.length) {
-        container.innerHTML = '<div class="item-sub">Nenhuma linha neste filtro.</div>';
-        return;
-      }
-
-      const itemOptions = ITEMS.map(it => `<option value="${it.id}">${it.id}. ${it.name}</option>`).join('');
-
-      container.innerHTML = rows.map(({ m, idx }) => {
-        const unitNote = m.packQty && m.packUnit ? calcUnitHint(m.price, m.packQty, m.packUnit) : '';
-        return `
-        <div class="ocr-review-card">
-          ${m.cropDataUrl ? `<img class="crop-thumb" src="${m.cropDataUrl}" alt="Recorte do encarte">` : ''}
-          <div class="ocr-review-top">
-            <label style="font-size:0.8rem;font-weight:700;display:flex;align-items:center;gap:6px;">
-              <input type="checkbox" ${m.selected ? 'checked' : ''} onchange="pendingOcrMatches[${idx}].selected = this.checked">
-              <span>${m.note || 'Item do encarte'}</span>
-            </label>
-            <button type="button" class="btn-del-item" onclick="pendingOcrMatches.splice(${idx}, 1); renderOcrReviewList();">Remover</button>
-          </div>
-          <div class="ocr-review-grid">
-            <select onchange="pendingOcrMatches[${idx}].targetMode = this.value; if (this.value === 'existing' && !pendingOcrMatches[${idx}].itemId && ITEMS.length) pendingOcrMatches[${idx}].itemId = ITEMS[0].id; pendingOcrMatches[${idx}].selected = this.value !== 'ignore'; renderOcrReviewList();">
-              <option value="existing" ${m.targetMode === 'existing' ? 'selected' : ''}>Vincular a produto existente</option>
-              <option value="new" ${m.targetMode === 'new' ? 'selected' : ''}>+ Criar novo produto na lista</option>
-              <option value="ignore" ${m.targetMode === 'ignore' ? 'selected' : ''}>Ignorar / Ruído</option>
-            </select>
-            <input type="number" step="0.01" placeholder="Preço R$" value="${m.price ? Number(m.price).toFixed(2) : ''}" oninput="pendingOcrMatches[${idx}].price = parseFloat(this.value) || 0; updateOcrHint(${idx});">
-          </div>
-          ${m.targetMode === 'existing' ? `
-            <div style="margin-top:6px;">
-              <select class="ocr-field" style="margin-bottom:0;" onchange="pendingOcrMatches[${idx}].itemId = Number(this.value);">
-                ${itemOptions.replace(`value="${m.itemId}"`, `value="${m.itemId}" selected`)}
-              </select>
-            </div>
-          ` : ''}
-          ${m.targetMode === 'new' ? `
-            <div style="margin-top:6px;">
-              <input class="ocr-field" style="margin-bottom:0;" type="text" placeholder="Nome do novo produto (ex.: Ovos 30un)" value="${(m.newName || '').replace(/"/g, '&quot;')}" oninput="pendingOcrMatches[${idx}].newName = this.value;">
-            </div>
-          ` : ''}
-          <div class="ocr-unit-row">
-            <input type="number" step="0.01" placeholder="Peso/Qtd emb." value="${m.packQty || ''}" oninput="pendingOcrMatches[${idx}].packQty = parseFloat(this.value) || 0; updateOcrHint(${idx});">
-            <select onchange="pendingOcrMatches[${idx}].packUnit = this.value; updateOcrHint(${idx});">
-              <option value="" ${!m.packUnit ? 'selected' : ''}>Unidade</option>
-              <option value="g" ${m.packUnit === 'g' ? 'selected' : ''}>gramas (g)</option>
-              <option value="kg" ${m.packUnit === 'kg' ? 'selected' : ''}>kg</option>
-              <option value="ml" ${m.packUnit === 'ml' ? 'selected' : ''}>ml</option>
-              <option value="L" ${m.packUnit === 'L' ? 'selected' : ''}>Litros (L)</option>
-              <option value="un" ${m.packUnit === 'un' ? 'selected' : ''}>unid./pack</option>
-            </select>
-            <span class="ocr-unit-hint" id="ocrHint_${idx}" style="margin:0;">${unitNote}</span>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    function calcUnitHint(price, qty, unit) {
-      if (!price || !qty || !unit) return '';
-      if (unit === 'g') return fmt((price / qty) * 1000) + '/kg';
-      if (unit === 'kg') return fmt(price / qty) + '/kg';
-      if (unit === 'ml') return fmt((price / qty) * 1000) + '/L';
-      if (unit === 'L') return fmt(price / qty) + '/L';
-      if (unit === 'un') return fmt(price / qty) + '/un.';
-      return '';
-    }
-
-    function updateOcrHint(idx) {
-      const m = pendingOcrMatches[idx];
-      const el = document.getElementById('ocrHint_' + idx);
-      if (el && m) el.textContent = calcUnitHint(m.price, m.packQty, m.packUnit);
-    }
-
-    function applyOcrMatches() {
-      const store = getActiveOcrStore();
-      const storeSlug = normText(store).replace(/[^a-z0-9]+/g, '_');
-      let applied = 0;
-
-      for (const m of pendingOcrMatches) {
-        if (!m.selected || m.targetMode === 'ignore' || !(m.price > 0)) continue;
-
-        let item = null;
-        if (m.targetMode === 'new') {
-          const name = (m.newName || '').trim() || 'Produto do Encarte';
-          const nextId = ITEMS.reduce((mx, it) => Math.max(mx, it.id), 0) + 1;
-          item = { id: nextId, name, aprox: Number(m.price.toFixed(2)), offers: [] };
-          ITEMS.push(item);
-          syncKeywordsForItem(item);
-          customData.newItems.push(item);
-          state[nextId] = { checked: true, qty: 1, offerId: null, customUnit: null, customTotal: null };
-        } else {
-          item = ITEMS.find(it => it.id === Number(m.itemId));
-          if (!item) continue;
-        }
-
-        const offerId = 'encarte_' + storeSlug + '_' + item.id + '_' + Date.now() + '_' + applied;
-        const newOffer = {
-          id: offerId,
-          store: store + ' (Encarte)',
-          price: Number(m.price.toFixed(2)),
-          note: m.packQty && m.packUnit ? ('Encarte ' + m.packQty + m.packUnit + ' (' + calcUnitHint(m.price, m.packQty, m.packUnit) + ')') : 'Lido do encarte',
-          rec: false
-        };
-        item.offers = [newOffer, ...item.offers.filter(o => !String(o.id).startsWith('encarte_' + storeSlug + '_' + item.id + '_'))];
-        if (!customData.extraOffers[item.id]) customData.extraOffers[item.id] = [];
-        customData.extraOffers[item.id].unshift(newOffer);
-
-        state[item.id].offerId = offerId;
-        state[item.id].customUnit = null;
-        state[item.id].customTotal = null;
-        state[item.id].checked = true;
-        applied++;
-      }
-
-      saveState();
-      render();
-      document.getElementById('ocrStatus').textContent = applied + ' item(ns) confirmado(s) na lista principal.';
-      pendingOcrMatches = [];
-      toggleOcr(false);
-    }
-
-        function populateExistingSelect() {
-      const sel = document.getElementById('exItemSelect');
-      if (!sel) return;
-      sel.innerHTML = ITEMS.map(it => `<option value="${it.id}">${it.id}. ${it.name}</option>`).join('');
-    }
-
+    // Cadastro
     function toggleAddModal(open) {
       if (open) {
-        refreshStoreSelects();
-        populateExistingSelect();
+        const sel = document.getElementById('exItemSelect');
+        if (sel) sel.innerHTML = ITEMS.map(it => `<option value="${it.id}">${it.id}. ${it.name}</option>`).join('');
+        populateStoreSelect('exStore', 'Komprão', false);
+        populateStoreSelect('nwStore', '', true);
+        document.getElementById('exCustomStore').style.display = 'none';
+        document.getElementById('nwCustomStore').style.display = 'none';
       }
       document.getElementById('addModal').classList.toggle('open', open);
     }
@@ -1468,29 +1113,26 @@
 
     function saveExistingProductOffer() {
       const itemId = Number(document.getElementById('exItemSelect').value);
-      const store = document.getElementById('exStore').value;
+      const store = resolveStoreFromForm('exStore', 'exCustomStore');
       const price = parseFloat(document.getElementById('exPrice').value);
+      const unit = document.getElementById('exUnit').value || 'un';
       const note = (document.getElementById('exNote').value || '').trim() || 'Cadastrado manualmente';
       const item = ITEMS.find(it => it.id === itemId);
-      if (!item || Number.isNaN(price) || price <= 0) {
-        alert('Informe um produto e um preço válido.');
+      if (!item || !store || Number.isNaN(price) || price <= 0) {
+        alert('Informe o produto, o mercado e um preço válido.');
         return;
       }
+      item.unit = unit;
+      customData.itemMeta[itemId] = { ...(customData.itemMeta[itemId] || {}), unit };
+
       const offId = 'manual_' + Date.now();
-      const newOffer = {
-        id: offId,
-        store: store,
-        price: Number(price.toFixed(2)),
-        note: note,
-        rec: false
-      };
+      const newOffer = { id: offId, store, price: Number(price.toFixed(2)), note, rec: false };
       item.offers.unshift(newOffer);
       if (!customData.extraOffers[itemId]) customData.extraOffers[itemId] = [];
-      customData.extraOffers[itemId].push(newOffer);
+      customData.extraOffers[itemId].unshift(newOffer);
 
       state[itemId].offerId = offId;
       state[itemId].customUnit = null;
-      state[itemId].customTotal = null;
       state[itemId].checked = true;
 
       document.getElementById('exPrice').value = '';
@@ -1502,391 +1144,190 @@
 
     function saveNewProduct() {
       const name = (document.getElementById('nwName').value || '').trim();
-      const aproxRaw = parseFloat(document.getElementById('nwAprox').value);
-      const store = document.getElementById('nwStore').value;
-      const offerPriceRaw = parseFloat(document.getElementById('nwPrice').value);
+      const category = document.getElementById('nwCategory').value || 'outros';
+      const unit = document.getElementById('nwUnit').value || 'un';
+      const store = resolveStoreFromForm('nwStore', 'nwCustomStore');
+      const priceRaw = parseFloat(document.getElementById('nwPrice').value);
+      const qtyRaw = parseFloat(document.getElementById('nwQty').value);
       const note = (document.getElementById('nwNote').value || '').trim() || 'Cadastrado manualmente';
 
       if (!name) {
         alert('Digite o nome do novo produto.');
         return;
       }
+      const qty = (!Number.isNaN(qtyRaw) && qtyRaw > 0) ? Number(qtyRaw.toFixed(2)) : 1;
+      const price = (!Number.isNaN(priceRaw) && priceRaw > 0) ? Number(priceRaw.toFixed(2)) : 0;
 
       const nextId = ITEMS.reduce((mx, it) => Math.max(mx, it.id), 0) + 1;
-      const hasOffer = store && !Number.isNaN(offerPriceRaw) && offerPriceRaw > 0;
-      const aprox = !Number.isNaN(aproxRaw) && aproxRaw > 0 ? Number(aproxRaw.toFixed(2)) : (hasOffer ? Number(offerPriceRaw.toFixed(2)) : 0);
-
       const offers = [];
       let offerId = null;
-      if (hasOffer) {
+      if (store && price > 0) {
         offerId = 'manual_new_' + Date.now();
-        offers.push({
-          id: offerId,
-          store: store,
-          price: Number(offerPriceRaw.toFixed(2)),
-          note: note,
-          rec: true
-        });
+        offers.push({ id: offerId, store, price, note, rec: true });
       }
 
-      const newItem = { id: nextId, name, aprox, offers };
+      const newItem = { id: nextId, name, category, unit, aprox: price, offers };
       ITEMS.push(newItem);
-      syncKeywordsForItem(newItem);
       customData.newItems.push(newItem);
 
       state[nextId] = {
-        checked: hasOffer,
-        qty: 1,
-        offerId: offerId,
-        customUnit: null,
-        customTotal: null
+        checked: Boolean(store && price > 0),
+        qty,
+        offerId,
+        customUnit: null
       };
 
       document.getElementById('nwName').value = '';
-      document.getElementById('nwAprox').value = '';
       document.getElementById('nwPrice').value = '';
       document.getElementById('nwNote').value = '';
-      document.getElementById('nwStore').value = '';
-
+      document.getElementById('nwQty').value = '1';
       saveState();
       render();
       toggleAddModal(false);
     }
 
-    let cropSourceImg = null;
-    let cropDragState = null;
-
-    function loadImageIntoCropStage(file) {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        cropSourceImg = img;
-        const canvas = document.getElementById('cropCanvas');
-        const maxW = 480;
-        const scale = img.width > maxW ? (maxW / img.width) : 1;
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        document.getElementById('cropStageWrap').classList.add('open');
-        document.getElementById('cropActions').style.display = 'block';
-        initCropPointerHandlers();
-      };
-      img.onerror = () => URL.revokeObjectURL(url);
-      img.src = url;
+    // Edição de item existente
+    function toggleEditModal(open) {
+      document.getElementById('editModal').classList.toggle('open', open);
     }
 
-    function toggleCropEditor() {
-      const wrap = document.getElementById('cropStageWrap');
-      const actions = document.getElementById('cropActions');
-      if (!cropSourceImg) {
-        triggerOcrInput(false);
-        return;
-      }
-      const open = !wrap.classList.contains('open');
-      wrap.classList.toggle('open', open);
-      actions.style.display = open ? 'block' : 'none';
+    function openEditModal(id) {
+      const it = ITEMS.find(x => x.id === id);
+      if (!it) return;
+      const st = state[id];
+      const off = it.offers.find(o => o.id === st.offerId) || it.offers[0];
+
+      document.getElementById('edItemId').value = String(id);
+      document.getElementById('edName').value = it.name || '';
+      document.getElementById('edCategory').value = it.category || 'outros';
+      document.getElementById('edUnit').value = it.unit || 'un';
+      document.getElementById('edPrice').value = getUnitPrice(it, st) > 0 ? getUnitPrice(it, st).toFixed(2) : '';
+      document.getElementById('edQty').value = st.qty || 1;
+      document.getElementById('edNote').value = off ? (off.note || '') : '';
+      document.getElementById('edCustomStore').style.display = 'none';
+      document.getElementById('edCustomStore').value = '';
+      populateStoreSelect('edStore', off ? off.store : '', true);
+
+      toggleEditModal(true);
     }
 
-    function initCropPointerHandlers() {
-      const rectEl = document.getElementById('cropRect');
-      const handleEl = document.getElementById('cropHandle');
-      const wrapEl = document.getElementById('cropStageWrap');
-      if (!rectEl || !handleEl || !wrapEl || rectEl.dataset.bound) return;
-      rectEl.dataset.bound = '1';
+    function saveEditedItem() {
+      const id = Number(document.getElementById('edItemId').value);
+      const it = ITEMS.find(x => x.id === id);
+      if (!it) return;
 
-      const startDrag = (e, mode) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const pt = e.touches ? e.touches[0] : e;
-        const b = wrapEl.getBoundingClientRect();
-        cropDragState = {
-          mode,
-          startX: pt.clientX,
-          startY: pt.clientY,
-          boxW: b.width,
-          boxH: b.height,
-          left: rectEl.offsetLeft,
-          top: rectEl.offsetTop,
-          width: rectEl.offsetWidth,
-          height: rectEl.offsetHeight
-        };
-      };
+      const name = (document.getElementById('edName').value || '').trim();
+      const category = document.getElementById('edCategory').value || 'outros';
+      const unit = document.getElementById('edUnit').value || 'un';
+      const store = resolveStoreFromForm('edStore', 'edCustomStore');
+      const priceRaw = parseFloat(document.getElementById('edPrice').value);
+      const qtyRaw = parseFloat(document.getElementById('edQty').value);
+      const note = (document.getElementById('edNote').value || '').trim() || 'Editado';
 
-      rectEl.addEventListener('mousedown', (e) => startDrag(e, 'move'));
-      rectEl.addEventListener('touchstart', (e) => startDrag(e, 'move'), { passive: false });
-      handleEl.addEventListener('mousedown', (e) => startDrag(e, 'resize'));
-      handleEl.addEventListener('touchstart', (e) => startDrag(e, 'resize'), { passive: false });
+      if (!name) { alert('O nome do produto não pode ficar vazio.'); return; }
+      const price = (!Number.isNaN(priceRaw) && priceRaw >= 0) ? Number(priceRaw.toFixed(2)) : (it.aprox || 0);
+      const qty = (!Number.isNaN(qtyRaw) && qtyRaw > 0) ? Number(qtyRaw.toFixed(2)) : 1;
 
-      const onMove = (e) => {
-        if (!cropDragState) return;
-        const pt = e.touches ? e.touches[0] : e;
-        const dx = pt.clientX - cropDragState.startX;
-        const dy = pt.clientY - cropDragState.startY;
-        if (cropDragState.mode === 'move') {
-          const nl = Math.max(0, Math.min(cropDragState.boxW - cropDragState.width, cropDragState.left + dx));
-          const nt = Math.max(0, Math.min(cropDragState.boxH - cropDragState.height, cropDragState.top + dy));
-          rectEl.style.left = nl + 'px';
-          rectEl.style.top = nt + 'px';
+      it.name = name;
+      it.category = category;
+      it.unit = unit;
+      it.aprox = price;
+      customData.itemMeta[id] = { name, category, unit, aprox: price };
+
+      state[id].qty = qty;
+      state[id].customUnit = null;
+
+      if (store && price > 0) {
+        const currentOff = it.offers.find(o => o.id === state[id].offerId && normalizeStoreKey(o.store) === normalizeStoreKey(store));
+        if (currentOff) {
+          currentOff.store = store;
+          currentOff.price = price;
+          currentOff.note = note;
         } else {
-          const nw = Math.max(48, Math.min(cropDragState.boxW - cropDragState.left, cropDragState.width + dx));
-          const nh = Math.max(36, Math.min(cropDragState.boxH - cropDragState.top, cropDragState.height + dy));
-          rectEl.style.width = nw + 'px';
-          rectEl.style.height = nh + 'px';
-        }
-      };
-      const onEnd = () => { cropDragState = null; };
-
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('touchmove', onMove, { passive: false });
-      window.addEventListener('mouseup', onEnd);
-      window.addEventListener('touchend', onEnd);
-    }
-
-    function captureCropCanvas() {
-      if (!cropSourceImg) return null;
-      const canvas = document.getElementById('cropCanvas');
-      const rectEl = document.getElementById('cropRect');
-      const dispW = canvas.clientWidth || canvas.width;
-      const dispH = canvas.clientHeight || canvas.height;
-      const rx = rectEl.offsetLeft / dispW;
-      const ry = rectEl.offsetTop / dispH;
-      const rw = rectEl.offsetWidth / dispW;
-      const rh = rectEl.offsetHeight / dispH;
-
-      const sx = Math.max(0, Math.round(rx * cropSourceImg.naturalWidth));
-      const sy = Math.max(0, Math.round(ry * cropSourceImg.naturalHeight));
-      const sw = Math.max(10, Math.min(cropSourceImg.naturalWidth - sx, Math.round(rw * cropSourceImg.naturalWidth)));
-      const sh = Math.max(10, Math.min(cropSourceImg.naturalHeight - sy, Math.round(rh * cropSourceImg.naturalHeight)));
-
-      const out = document.createElement('canvas');
-      const targetW = Math.min(1200, Math.max(300, sw * 2));
-      const scale = targetW / sw;
-      out.width = Math.round(sw * scale);
-      out.height = Math.round(sh * scale);
-      const ctx = out.getContext('2d');
-      ctx.drawImage(cropSourceImg, sx, sy, sw, sh, 0, 0, out.width, out.height);
-      const imgData = ctx.getImageData(0, 0, out.width, out.height);
-      const d = imgData.data;
-      for (let i = 0; i < d.length; i += 4) {
-        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        const boosted = Math.min(255, Math.max(0, (gray - 128) * 1.45 + 128));
-        d[i] = d[i + 1] = d[i + 2] = boosted;
-      }
-      ctx.putImageData(imgData, 0, 0);
-      return out;
-    }
-
-    function addCropOnlyToReview() {
-      const cap = captureCropCanvas();
-      if (!cap) return;
-      const dataUrl = cap.toDataURL('image/jpeg', 0.82);
-      pendingOcrMatches.push({
-        itemId: ITEMS.length ? ITEMS[0].id : null,
-        targetMode: ITEMS.length ? 'existing' : 'new',
-        newName: 'Item recortado',
-        price: 0,
-        note: 'Recorte do encarte',
-        selected: true,
-        packQty: 0,
-        packUnit: '',
-        cropDataUrl: dataUrl
-      });
-      document.getElementById('ocrFilterBar').style.display = 'flex';
-      document.getElementById('ocrApplyBtn').style.display = 'inline-block';
-      document.getElementById('ocrStatus').textContent = 'Recorte enviado para revisão. Preencha o preço e confirme.';
-      renderOcrReviewList();
-    }
-
-    async function readCropAndAddReview() {
-      const cap = captureCropCanvas();
-      if (!cap) return;
-      const dataUrl = cap.toDataURL('image/jpeg', 0.82);
-      const status = document.getElementById('ocrStatus');
-      let text = '';
-      if (window.Tesseract) {
-        status.textContent = 'Lendo recorte selecionado...';
-        try {
-          const res = await window.Tesseract.recognize(cap, 'por');
-          text = (res && res.data && res.data.text) ? res.data.text.replace(/\s+/g, ' ').trim() : '';
-        } catch (e) {}
-      }
-      const normLine = normText(text);
-      const matchedId = matchItemByKeyword(normLine);
-      const price = extractPriceFromLine(text) || 0;
-      pendingOcrMatches.push({
-        itemId: matchedId || (ITEMS.length ? ITEMS[0].id : null),
-        targetMode: matchedId ? 'existing' : 'new',
-        newName: text.replace(/(?:r\$\s*)?\d{1,3}(?:[.,]\d{2})/gi, '').trim().slice(0, 40) || 'Item recortado',
-        price,
-        note: text.slice(0, 60) || 'Recorte do encarte',
-        selected: true,
-        packQty: 0,
-        packUnit: '',
-        cropDataUrl: dataUrl
-      });
-      document.getElementById('ocrFilterBar').style.display = 'flex';
-      document.getElementById('ocrApplyBtn').style.display = 'inline-block';
-      status.textContent = 'Recorte adicionado à revisão (' + (price > 0 ? ('R$ ' + price.toFixed(2).replace('.', ',')) : 'confira o preço') + ').';
-      renderOcrReviewList();
-    }
-
-    let pickMode = 'photo';
-    let draftFlyerItem = { photoDataUrl: '', name: '', price: 0 };
-
-    function setPickMode(mode) {
-      pickMode = mode;
-      const btnPhoto = document.getElementById('pickModePhoto');
-      const btnName = document.getElementById('pickModeName');
-      const btnPrice = document.getElementById('pickModePrice');
-      const capBtn = document.getElementById('btnCapturePart');
-      const rectEl = document.getElementById('cropRect');
-
-      if (btnPhoto) btnPhoto.classList.toggle('active', mode === 'photo');
-      if (btnName) btnName.classList.toggle('active', mode === 'name');
-      if (btnPrice) btnPrice.classList.toggle('active', mode === 'price');
-
-      if (rectEl) {
-        if (mode === 'photo') {
-          rectEl.style.borderColor = '#4ade80';
-          rectEl.style.background = 'rgba(74, 222, 128, 0.14)';
-        } else if (mode === 'name') {
-          rectEl.style.borderColor = '#38bdf8';
-          rectEl.style.background = 'rgba(56, 189, 248, 0.16)';
-        } else {
-          rectEl.style.borderColor = '#facc15';
-          rectEl.style.background = 'rgba(250, 204, 21, 0.18)';
+          const newOffId = 'edit_' + Date.now();
+          const newOffer = { id: newOffId, store, price, note, rec: false };
+          it.offers.unshift(newOffer);
+          if (!customData.extraOffers[id]) customData.extraOffers[id] = [];
+          customData.extraOffers[id].unshift(newOffer);
+          state[id].offerId = newOffId;
         }
       }
 
-      if (capBtn) {
-        capBtn.textContent = mode === 'photo'
-          ? 'Capturar Foto do produto'
-          : (mode === 'name' ? 'Ler Nome selecionado' : 'Ler Preço selecionado');
+      saveState();
+      render();
+      toggleEditModal(false);
+    }
+
+    // Atualização 1 clique (Service Worker)
+    function showUpdateBanner(worker) {
+      waitingWorker = worker;
+      const b = document.getElementById('updateBanner');
+      if (b) b.classList.add('show');
+    }
+
+    function applyPendingUpdate() {
+      if (waitingWorker) {
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+      } else {
+        window.location.reload();
       }
     }
 
-    function updateDraftUI() {
-      const card = document.getElementById('draftItemCard');
-      const thumb = document.getElementById('draftThumb');
-      const nameInp = document.getElementById('draftNameInput');
-      const priceInp = document.getElementById('draftPriceInput');
-      const btnPhoto = document.getElementById('pickModePhoto');
-      const btnName = document.getElementById('pickModeName');
-      const btnPrice = document.getElementById('pickModePrice');
-
-      const hasAny = Boolean(draftFlyerItem.photoDataUrl || draftFlyerItem.name || draftFlyerItem.price > 0);
-      if (card) card.classList.toggle('open', hasAny);
-      if (thumb) {
-        if (draftFlyerItem.photoDataUrl) {
-          thumb.src = draftFlyerItem.photoDataUrl;
-          thumb.style.display = 'block';
-        } else {
-          thumb.style.display = 'none';
-        }
-      }
-      if (nameInp && document.activeElement !== nameInp) nameInp.value = draftFlyerItem.name || '';
-      if (priceInp && document.activeElement !== priceInp) priceInp.value = draftFlyerItem.price > 0 ? Number(draftFlyerItem.price).toFixed(2) : '';
-
-      if (btnPhoto) btnPhoto.classList.toggle('done', Boolean(draftFlyerItem.photoDataUrl));
-      if (btnName) btnName.classList.toggle('done', Boolean(draftFlyerItem.name));
-      if (btnPrice) btnPrice.classList.toggle('done', draftFlyerItem.price > 0);
-    }
-
-    function resetDraftItem() {
-      draftFlyerItem = { photoDataUrl: '', name: '', price: 0 };
-      setPickMode('photo');
-      updateDraftUI();
-    }
-
-    async function captureSelectedPart() {
-      const cap = captureCropCanvas();
-      if (!cap) return;
-      const status = document.getElementById('ocrStatus');
-
-      if (pickMode === 'photo') {
-        draftFlyerItem.photoDataUrl = cap.toDataURL('image/jpeg', 0.85);
-        updateDraftUI();
-        setPickMode('name');
-        status.textContent = '🖼️ Foto capturada! Agora posicione a moldura no NOME e toque em "Ler Nome selecionado".';
+    async function checkAppUpdate() {
+      const btn = document.getElementById('btnCheckUpdate');
+      if (!('serviceWorker' in navigator)) {
+        window.location.reload();
         return;
       }
-
-      if (!window.Tesseract) {
-        status.textContent = 'OCR indisponível offline. Preencha o campo no rascunho abaixo.';
-        updateDraftUI();
-        return;
-      }
-
-      if (pickMode === 'name') {
-        status.textContent = '🏷️ Lendo nome selecionado...';
-        try {
-          const res = await window.Tesseract.recognize(cap, 'por');
-          const text = (res && res.data && res.data.text) ? res.data.text.replace(/\s+/g, ' ').trim() : '';
-          draftFlyerItem.name = text.slice(0, 60);
-          updateDraftUI();
-          setPickMode('price');
-          status.textContent = text
-            ? ('🏷️ Nome lido: "' + draftFlyerItem.name + '". Agora marque o PREÇO e toque em "Ler Preço selecionado".')
-            : 'Não foi possível ler o nome com clareza; você pode digitar no rascunho.';
-        } catch (e) {
-          status.textContent = 'Erro ao ler o nome. Digite manualmente no rascunho.';
-          updateDraftUI();
+      if (btn) btn.textContent = 'Buscando...';
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) {
+          window.location.reload();
+          return;
         }
-        return;
-      }
-
-      if (pickMode === 'price') {
-        status.textContent = '💲 Lendo preço selecionado...';
-        try {
-          const res = await window.Tesseract.recognize(cap, 'por', {
-            tessedit_char_whitelist: '0123456789.,'
-          });
-          const raw = (res && res.data && res.data.text) ? res.data.text.replace(/\s+/g, '').trim() : '';
-          const parsed = extractPriceFromLine(raw) || extractPriceFromLine(raw.replace(/[^0-9.,]/g, ''));
-          if (parsed && parsed > 0) {
-            draftFlyerItem.price = parsed;
-            status.textContent = '💲 Preço lido: ' + fmt(parsed) + '. Confira o rascunho e clique em "Salvar na revisão".';
-          } else {
-            status.textContent = 'Não foi possível ler o preço com clareza; digite no rascunho e salve na revisão.';
-          }
-          updateDraftUI();
-        } catch (e) {
-          status.textContent = 'Erro ao ler o preço. Digite manualmente no rascunho.';
-          updateDraftUI();
+        await reg.update();
+        if (reg.waiting) {
+          showUpdateBanner(reg.waiting);
+          applyPendingUpdate();
+          return;
         }
+        if (btn) btn.textContent = '↻ Atualizado!';
+        setTimeout(() => { if (btn) btn.textContent = '↻ Atualizar'; }, 2000);
+      } catch (e) {
+        if (btn) btn.textContent = '↻ Atualizar';
+        window.location.reload();
       }
     }
 
-    function saveDraftToReview() {
-      const name = (document.getElementById('draftNameInput')?.value || draftFlyerItem.name || '').trim() || 'Item do encarte';
-      const priceVal = parseFloat(document.getElementById('draftPriceInput')?.value || draftFlyerItem.price || 0) || 0;
-      const matchedId = matchItemByKeyword(normText(name));
-
-      pendingOcrMatches.push({
-        itemId: matchedId || (ITEMS.length ? ITEMS[0].id : null),
-        targetMode: matchedId ? 'existing' : 'new',
-        newName: name,
-        price: priceVal,
-        note: name,
-        selected: priceVal > 0,
-        packQty: 0,
-        packUnit: '',
-        cropDataUrl: draftFlyerItem.photoDataUrl || ''
+    if ('serviceWorker' in navigator) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
       });
 
-      document.getElementById('ocrFilterBar').style.display = 'flex';
-      document.getElementById('ocrApplyBtn').style.display = 'inline-block';
-      document.getElementById('ocrStatus').textContent = '✅ Item adicionado à revisão! Se quiser, selecione outro produto no encarte.';
-      resetDraftItem();
-      renderOcrReviewList();
-    }
-
-        if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          if (reg.waiting) showUpdateBanner(reg.waiting);
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateBanner(newWorker);
+              }
+            });
+          });
+        }).catch(() => {});
       });
     }
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    loadState();
+    renderCategoryFilters();
+    render();
   </script>
 </body>
 </html>
