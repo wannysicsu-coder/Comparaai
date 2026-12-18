@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Lista de Compras Brusque (v30)</title>
+  <title>Lista de Compras Brusque (v31)</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#16a34a">
   <style>
@@ -101,13 +101,23 @@
     .comp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .comp-row input { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); }
     .comp-res { font-size: 0.86rem; background: #052e16; border: 1px solid var(--accent); border-radius: 8px; padding: 8px; margin-top: 8px; }
+    .real-price-wrap { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+    .real-price-btn {
+      background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #4ade80; font-size: 0.9rem; font-weight: 700; padding: 3px 8px;
+      border-radius: 7px; cursor: pointer;
+    }
+    .clear-custom-btn {
+      background: #1e293b; border: 1px solid var(--border); color: var(--muted);
+      font-size: 0.7rem; padding: 3px 6px; border-radius: 6px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>
       <span>🛒 Lista de Compras Brusque</span>
-      <span class="badge-v">v30</span>
+      <span class="badge-v">v31</span>
     </h1>
     <div class="controls">
       <input type="text" id="searchInput" placeholder="Buscar produto...">
@@ -172,10 +182,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v30';
+    const STORAGE_KEY = 'lista_compras_brusque_v31';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v29','lista_compras_brusque_v28',
+      'lista_compras_brusque_user_state','lista_compras_brusque_v30','lista_compras_brusque_v29','lista_compras_brusque_v28',
       'lista_compras_brusque_v27','lista_compras_brusque_v26','lista_compras_brusque_v25',
       'lista_compras_brusque_v24','lista_compras_brusque_v23','lista_compras_brusque_v22',
       'lista_compras_brusque_v21','lista_compras_brusque_v20'
@@ -320,7 +330,9 @@
       ITEMS.forEach(it => {
         if (!state[it.id]) {
           const rec = it.offers.find(o => o.rec) || it.offers[0];
-          state[it.id] = { checked: false, qty: 1, offerId: rec ? rec.id : null };
+          state[it.id] = { checked: false, qty: 1, offerId: rec ? rec.id : null, customTotal: null };
+        } else if (typeof state[it.id].customTotal === 'undefined') {
+          state[it.id].customTotal = null;
         }
       });
     }
@@ -342,6 +354,13 @@
       return off.price;
     }
 
+    function getLineTotal(item, st) {
+      if (typeof st.customTotal === 'number' && !Number.isNaN(st.customTotal)) {
+        return st.customTotal;
+      }
+      return getUnitPrice(item, st) * st.qty;
+    }
+
     function render() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       const filtered = ITEMS.filter(it => {
@@ -357,7 +376,7 @@
       let totalChecked = 0, countChecked = 0, totalRef = 0;
       ITEMS.forEach(it => {
         const st = state[it.id];
-        const line = getUnitPrice(it, st) * st.qty;
+        const line = getLineTotal(it, st);
         totalRef += line;
         if (st.checked) { totalChecked += line; countChecked++; }
       });
@@ -371,7 +390,8 @@
         container.innerHTML = filtered.map(it => {
           const st = state[it.id];
           const unit = getUnitPrice(it, st);
-          const line = unit * st.qty;
+          const line = getLineTotal(it, st);
+          const hasCustom = typeof st.customTotal === 'number' && !Number.isNaN(st.customTotal);
           const offersHtml = it.offers.length ? `
             <div class="offers">
               ${it.offers.map(o => {
@@ -399,7 +419,10 @@
                       <button onclick="chgQty(${it.id}, 1)">+</button>
                     </div>
                     <span class="item-sub">Unit.: ${fmt(unit)}</span>
-                    <span class="real-price">${fmt(line)}</span>
+                    <span class="real-price-wrap">
+                      <button type="button" class="real-price-btn" onclick="editRealPrice(${it.id})" title="Editar valor real">${fmt(line)} ✎</button>
+                      ${hasCustom ? `<button type="button" class="clear-custom-btn" onclick="clearRealPrice(${it.id})" title="Voltar ao preço calculado">Auto</button>` : ''}
+                    </span>
                   </div>
                   ${offersHtml}
                 </div>
@@ -411,7 +434,7 @@
           filtered.map(it => {
             const st = state[it.id];
             const off = it.offers.find(o => o.id === st.offerId);
-            const line = getUnitPrice(it, st) * st.qty;
+            const line = getLineTotal(it, st);
             return `<tr style="${st.checked ? 'background:#13221d;' : ''}">
               <td><input type="checkbox" class="chk" ${st.checked ? 'checked' : ''} onchange="toggleCheck(${it.id})"></td>
               <td><b>${it.id}.</b> ${it.name}</td>
@@ -424,8 +447,44 @@
     }
 
     function toggleCheck(id) { state[id].checked = !state[id].checked; saveState(); render(); }
-    function chgQty(id, d) { state[id].qty = Math.max(1, state[id].qty + d); saveState(); render(); }
-    function selectOffer(id, offId) { state[id].offerId = offId; saveState(); render(); }
+    function chgQty(id, d) {
+      state[id].qty = Math.max(1, state[id].qty + d);
+      state[id].customTotal = null;
+      saveState();
+      render();
+    }
+    function selectOffer(id, offId) {
+      const item = ITEMS.find(x => x.id === id);
+      state[id].offerId = offId;
+      state[id].customTotal = null;
+      if (item && item.offers && item.offers.length > 0) {
+        state[id].checked = true;
+      }
+      saveState();
+      render();
+    }
+    function editRealPrice(id) {
+      const item = ITEMS.find(x => x.id === id);
+      const st = state[id];
+      const currentVal = getLineTotal(item, st).toFixed(2).replace('.', ',');
+      const raw = prompt('Digite o valor real pago para "' + item.name + '" (ex.: 14,50):', currentVal);
+      if (raw === null) return;
+      const cleaned = raw.replace(/[^0-9,.-]/g, '').replace(',', '.');
+      const parsed = parseFloat(cleaned);
+      if (Number.isNaN(parsed) || parsed < 0) {
+        alert('Valor inválido. Digite um número como 12,99.');
+        return;
+      }
+      st.customTotal = Number(parsed.toFixed(2));
+      st.checked = true;
+      saveState();
+      render();
+    }
+    function clearRealPrice(id) {
+      state[id].customTotal = null;
+      saveState();
+      render();
+    }
     function setView(v) {
       currentView = v;
       document.getElementById('btnChecklist').classList.toggle('active', v === 'checklist');
