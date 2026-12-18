@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Lista de Compras Brusque (v31)</title>
+  <title>Lista de Compras Brusque (v35)</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#16a34a">
   <style>
@@ -111,27 +111,72 @@
       background: #1e293b; border: 1px solid var(--border); color: var(--muted);
       font-size: 0.7rem; padding: 3px 6px; border-radius: 6px; cursor: pointer;
     }
+    .btn-ocr { background: #0f766e; border-color: #14b8a6; color: #fff; }
+    .ocr-modal { max-width: 520px; max-height: 86vh; overflow-y: auto; }
+    .ocr-field { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.88rem; margin-bottom: 8px; }
+    .ocr-status { font-size: 0.8rem; color: var(--info); margin-bottom: 8px; }
+    .ocr-preview { width: 100%; max-height: 180px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; margin-bottom: 8px; display: none; }
+    .ocr-match { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .ocr-match-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .ocr-match-title { font-weight: 700; font-size: 0.88rem; color: #4ade80; }
+    .ocr-match-row { display: grid; grid-template-columns: 1fr 110px auto; gap: 6px; align-items: center; }
+    .ocr-match-row input, .ocr-match-row select { padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border); background: #1e293b; color: var(--text); font-size: 0.82rem; min-width: 0; }
+    .ocr-raw { width: 100%; min-height: 76px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; color: var(--muted); font-size: 0.76rem; margin-top: 6px; }
+    .ocr-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .store-summary {
+      background: #0b1120; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .store-summary-title {
+      font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .store-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 6px;
+    }
+    .store-pill {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 8px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .store-pill.best { border-color: var(--accent); background: #052e16; }
+    .store-pill-name { font-size: 0.72rem; color: var(--info); font-weight: 700; display: flex; justify-content: space-between; }
+    .store-pill-val { font-size: 0.9rem; font-weight: 800; color: #4ade80; }
+    .store-pill-sub { font-size: 0.66rem; color: var(--muted); }
+    .ocr-unit-row {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 6px; align-items: center;
+    }
+    .ocr-unit-row input, .ocr-unit-row select {
+      padding: 6px 7px; border-radius: 7px; border: 1px solid var(--border);
+      background: #1e293b; color: var(--text); font-size: 0.78rem; min-width: 0;
+    }
+    .ocr-unit-hint { font-size: 0.72rem; color: var(--info); margin-top: 4px; }
   </style>
 </head>
 <body>
   <header>
     <h1>
       <span>🛒 Lista de Compras Brusque</span>
-      <span class="badge-v">v31</span>
+      <span class="badge-v">v35</span>
     </h1>
     <div class="controls">
       <input type="text" id="searchInput" placeholder="Buscar produto...">
       <button class="btn active" id="btnChecklist" onclick="setView('checklist')">Checklist</button>
       <button class="btn" id="btnTable" onclick="setView('table')">Tabela</button>
+      <button class="btn btn-ocr" type="button" onclick="toggleOcr(true)">📷 Encarte</button>
+      <button class="btn btn-primary" type="button" onclick="toggleAddModal(true)">+ Produto</button>
     </div>
     <div class="filters">
-      <button class="btn active" data-f="all" onclick="setFilter('all', this)">Todos (28)</button>
+      <button class="btn active" id="filterAllBtn" data-f="all" onclick="setFilter('all', this)">Todos (28)</button>
       <button class="btn" data-f="checked" onclick="setFilter('checked', this)">Marcados</button>
       <button class="btn" data-f="pending" onclick="setFilter('pending', this)">Pendentes</button>
       <button class="btn" data-f="nooffer" onclick="setFilter('nooffer', this)">Sem oferta</button>
     </div>
   </header>
 
+  <div style="max-width:960px;margin:10px auto 0;padding:0 14px;">
+    <div class="store-summary" id="storeSummaryBox"></div>
+  </div>
   <main id="appContainer"></main>
 
   <button class="fab-calc" onclick="toggleCalc(true)" title="Calculadora">🧮</button>
@@ -181,11 +226,115 @@
     </div>
   </div>
 
+  <div class="modal-bg" id="addModal">
+    <div class="modal ocr-modal">
+      <h2>
+        <span>➕ Cadastrar Preço / Produto</span>
+        <button class="btn" type="button" onclick="toggleAddModal(false)">✕</button>
+      </h2>
+      <div class="tabs">
+        <button class="btn active" id="tabAddExisting" type="button" onclick="setAddTab('existing')">Produto já listado</button>
+        <button class="btn" id="tabAddNew" type="button" onclick="setAddTab('new')">Novo produto</button>
+      </div>
+
+      <div id="addExistingForm">
+        <label class="item-sub" for="exItemSelect">Escolha um produto da lista:</label>
+        <select class="ocr-field" id="exItemSelect"></select>
+
+        <label class="item-sub" for="exStore">Mercado:</label>
+        <select class="ocr-field" id="exStore">
+          <option value="Komprão">Komprão</option>
+          <option value="Komprão (Clube K)">Komprão (Clube K)</option>
+          <option value="Fort Atacadista">Fort Atacadista</option>
+          <option value="Archer">Archer</option>
+          <option value="Stock Archer">Stock Archer</option>
+          <option value="Outro">Outro mercado</option>
+        </select>
+
+        <label class="item-sub" for="exPrice">Preço (R$):</label>
+        <input class="ocr-field" type="number" step="0.01" id="exPrice" placeholder="Ex.: 14.90">
+
+        <label class="item-sub" for="exNote">Observação (opcional — marca, peso, atacado):</label>
+        <input class="ocr-field" type="text" id="exNote" placeholder="Ex.: 5kg / oferta do dia">
+
+        <div class="ocr-actions">
+          <button class="btn btn-primary" type="button" onclick="saveExistingProductOffer()">Salvar preço no produto</button>
+          <button class="btn" type="button" onclick="toggleAddModal(false)">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="addNewForm" style="display:none;">
+        <label class="item-sub" for="nwName">Nome do novo produto:</label>
+        <input class="ocr-field" type="text" id="nwName" placeholder="Ex.: Leite integral (1L)">
+
+        <label class="item-sub" for="nwAprox">Preço estimado / referência (R$):</label>
+        <input class="ocr-field" type="number" step="0.01" id="nwAprox" placeholder="Ex.: 4.99">
+
+        <label class="item-sub" for="nwStore">Mercado (opcional):</label>
+        <select class="ocr-field" id="nwStore">
+          <option value="">Sem oferta (só cadastrar nome)</option>
+          <option value="Komprão">Komprão</option>
+          <option value="Komprão (Clube K)">Komprão (Clube K)</option>
+          <option value="Fort Atacadista">Fort Atacadista</option>
+          <option value="Archer">Archer</option>
+          <option value="Stock Archer">Stock Archer</option>
+          <option value="Outro">Outro mercado</option>
+        </select>
+
+        <label class="item-sub" for="nwPrice">Preço da oferta (R$, opcional):</label>
+        <input class="ocr-field" type="number" step="0.01" id="nwPrice" placeholder="Ex.: 4.49">
+
+        <label class="item-sub" for="nwNote">Observação (opcional):</label>
+        <input class="ocr-field" type="text" id="nwNote" placeholder="Ex.: Caixa 1L">
+
+        <div class="ocr-actions">
+          <button class="btn btn-primary" type="button" onclick="saveNewProduct()">Cadastrar novo produto</button>
+          <button class="btn" type="button" onclick="toggleAddModal(false)">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="ocrModal">
+    <div class="modal ocr-modal">
+      <h2>
+        <span>📷 Ler Encarte (Só Cadastrados)</span>
+        <button class="btn" type="button" onclick="toggleOcr(false)">✕</button>
+      </h2>
+      <div class="item-sub" style="margin-bottom:8px;">
+        Apenas produtos cujo nome-chave já existe na lista recebem preço do encarte. Itens desconhecidos são ignorados.
+      </div>
+      <select class="ocr-field" id="ocrStore">
+        <option value="Komprão">Komprão</option>
+        <option value="Komprão (Clube K)">Komprão (Clube K)</option>
+        <option value="Fort Atacadista">Fort Atacadista</option>
+        <option value="Archer">Archer</option>
+        <option value="Stock Archer">Stock Archer</option>
+      </select>
+      <div class="ocr-actions" style="margin-top:0;margin-bottom:8px;">
+        <button class="btn btn-ocr" type="button" onclick="triggerOcrInput(true)">Tirar foto</button>
+        <button class="btn" type="button" onclick="triggerOcrInput(false)">Galeria</button>
+        <button class="btn" type="button" onclick="toggleRawText()">Colar texto</button>
+      </div>
+      <input type="file" id="ocrFileCamera" accept="image/*" capture="environment" style="display:none;" onchange="handleOcrFile(event)">
+      <input type="file" id="ocrFileGallery" accept="image/*" style="display:none;" onchange="handleOcrFile(event)">
+      <img id="ocrPreview" class="ocr-preview" alt="Prévia do encarte">
+      <div class="ocr-status" id="ocrStatus">Escolha uma foto do encarte ou cole o texto para identificar palavras-chave.</div>
+      <textarea id="ocrRawText" class="ocr-raw" style="display:none;" placeholder="Cole aqui o texto do encarte (ex.: Arroz 5kg R$ 15,90 / Macarrão 500g 2,49)..." oninput="parseOcrText(this.value)"></textarea>
+      <div id="ocrMatches"></div>
+      <div class="ocr-actions">
+        <button class="btn btn-primary" type="button" id="ocrApplyBtn" onclick="applyOcrMatches()" style="display:none;">Aplicar preços encontrados</button>
+        <button class="btn" type="button" onclick="toggleOcr(false)">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v31';
+    const STORAGE_KEY = 'lista_compras_brusque_v35';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v30','lista_compras_brusque_v29','lista_compras_brusque_v28',
+      'lista_compras_brusque_user_state','lista_compras_brusque_v34','lista_compras_brusque_v33','lista_compras_brusque_v32','lista_compras_brusque_v31','lista_compras_brusque_v30','lista_compras_brusque_v29','lista_compras_brusque_v28',
       'lista_compras_brusque_v27','lista_compras_brusque_v26','lista_compras_brusque_v25',
       'lista_compras_brusque_v24','lista_compras_brusque_v23','lista_compras_brusque_v22',
       'lista_compras_brusque_v21','lista_compras_brusque_v20'
@@ -300,9 +449,44 @@
       ]}
     ];
 
+    const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
     let state = {};
+    let customData = { newItems: [], extraOffers: {} };
     let currentView = 'checklist';
     let currentFilter = 'all';
+
+    const KEYWORD_CATALOG = [
+      { id: 1, keys: ['arroz', 'kika'] },
+      { id: 2, keys: ['macarrao', 'macarrão', 'espaguete', 'massa'] },
+      { id: 3, keys: ['sabonete', 'lux'] },
+      { id: 4, keys: ['coxinha', 'frango'] },
+      { id: 5, keys: ['lava louca', 'lava louça', 'detergente', 'ype', 'ypê'] },
+      { id: 6, keys: ['pasta de dente', 'creme dental', 'closeup'] },
+      { id: 7, keys: ['oleo', 'óleo', 'soja'] },
+      { id: 8, keys: ['linguica', 'linguiça', 'toscana'] },
+      { id: 9, keys: ['calabresa'] },
+      { id: 10, keys: ['salsicha 500g'] },
+      { id: 11, keys: ['salsicha 5kg', 'seara'] },
+      { id: 12, keys: ['salsicha 3kg'] },
+      { id: 13, keys: ['margarina', 'vigor'] },
+      { id: 14, keys: ['uva passa', 'uvas passas', 'passas'] },
+      { id: 15, keys: ['vinagre'] },
+      { id: 16, keys: ['esponja'] },
+      { id: 17, keys: ['tapioca'] },
+      { id: 18, keys: ['cafe', 'café', 'grao', 'grão', 'brazucafe', 'rituais'] },
+      { id: 19, keys: ['lava roupas', 'brilhante', 'sabao liquido', 'sabão líquido'] },
+      { id: 20, keys: ['papel higienico', 'papel higiênico', 'sirius'] },
+      { id: 21, keys: ['acucar', 'açúcar', 'docesucar'] },
+      { id: 22, keys: ['farinha de trigo', 'farinha', 'anniela'] },
+      { id: 23, keys: ['leite condensado', 'piracanjuba'] },
+      { id: 24, keys: ['molho de tomate', 'molho', 'paladori'] },
+      { id: 25, keys: ['creme culinario', 'creme culinário'] },
+      { id: 26, keys: ['requeijao', 'requeijão', 'frutap'] },
+      { id: 27, keys: ['tender', 'presunto', 'pamplona'] },
+      { id: 28, keys: ['ovos', 'ovo', 'bandeja'] }
+    ];
+
+    let pendingOcrMatches = [];
 
     function loadState() {
       let loaded = null;
@@ -326,13 +510,52 @@
           } catch(e){}
         }
       }
+      try {
+        const rawCustom = localStorage.getItem(CUSTOM_DATA_KEY);
+        if (rawCustom) {
+          const parsed = JSON.parse(rawCustom);
+          customData = {
+            newItems: Array.isArray(parsed.newItems) ? parsed.newItems : [],
+            extraOffers: (parsed.extraOffers && typeof parsed.extraOffers === 'object') ? parsed.extraOffers : {}
+          };
+        }
+      } catch(e){}
+
+      // Merge extra offers onto base ITEMS
+      Object.keys(customData.extraOffers).forEach(idStr => {
+        const idNum = Number(idStr);
+        const it = ITEMS.find(x => x.id === idNum);
+        const list = customData.extraOffers[idStr];
+        if (it && Array.isArray(list)) {
+          list.forEach(off => {
+            if (!it.offers.some(o => o.id === off.id)) {
+              it.offers.unshift(off);
+            }
+          });
+        }
+      });
+
+      // Append custom new items
+      customData.newItems.forEach(ni => {
+        if (!ITEMS.some(x => x.id === ni.id)) {
+          ITEMS.push(ni);
+          syncKeywordsForItem(ni);
+        }
+      });
+
       state = loaded || {};
       ITEMS.forEach(it => {
         if (!state[it.id]) {
           const rec = it.offers.find(o => o.rec) || it.offers[0];
-          state[it.id] = { checked: false, qty: 1, offerId: rec ? rec.id : null, customTotal: null };
-        } else if (typeof state[it.id].customTotal === 'undefined') {
-          state[it.id].customTotal = null;
+          state[it.id] = { checked: false, qty: 1, offerId: rec ? rec.id : null, customUnit: null, customTotal: null };
+        } else {
+          if (typeof state[it.id].customUnit === 'undefined') {
+            state[it.id].customUnit = null;
+          }
+          if (typeof state[it.id].customTotal === 'number' && !Number.isNaN(state[it.id].customTotal) && state[it.id].customUnit === null) {
+            state[it.id].customUnit = Number((state[it.id].customTotal / Math.max(1, state[it.id].qty || 1)).toFixed(2));
+            state[it.id].customTotal = null;
+          }
         }
       });
     }
@@ -343,11 +566,15 @@
       try { localStorage.setItem(USER_STATE_KEY, json); } catch(e){}
       try { window.name = 'LCB_STATE:' + json; } catch(e){}
       try { history.replaceState(null, '', '#state=' + encodeURIComponent(json)); } catch(e){}
+      try { localStorage.setItem(CUSTOM_DATA_KEY, JSON.stringify(customData)); } catch(e){}
     }
 
     function fmt(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
 
     function getUnitPrice(item, st) {
+      if (typeof st.customUnit === 'number' && !Number.isNaN(st.customUnit)) {
+        return st.customUnit;
+      }
       if (!item.offers || item.offers.length === 0) return item.aprox;
       const off = item.offers.find(o => o.id === st.offerId) || item.offers[0];
       if (off.wholesaleMin && st.qty >= off.wholesaleMin) return off.wholesalePrice;
@@ -355,10 +582,7 @@
     }
 
     function getLineTotal(item, st) {
-      if (typeof st.customTotal === 'number' && !Number.isNaN(st.customTotal)) {
-        return st.customTotal;
-      }
-      return getUnitPrice(item, st) * st.qty;
+      return Number((getUnitPrice(item, st) * st.qty).toFixed(2));
     }
 
     function render() {
@@ -384,6 +608,9 @@
       document.getElementById('bbTotal').textContent = fmt(totalChecked);
       document.getElementById('bbCount').textContent = countChecked + ' / ' + ITEMS.length + ' marcados';
       document.getElementById('bbRef').textContent = 'Ref. lista: ' + fmt(totalRef);
+      const fab = document.getElementById('filterAllBtn');
+      if (fab) fab.textContent = 'Todos (' + ITEMS.length + ')';
+      renderStoreSummary();
 
       const container = document.getElementById('appContainer');
       if (currentView === 'checklist') {
@@ -391,7 +618,7 @@
           const st = state[it.id];
           const unit = getUnitPrice(it, st);
           const line = getLineTotal(it, st);
-          const hasCustom = typeof st.customTotal === 'number' && !Number.isNaN(st.customTotal);
+          const hasCustom = typeof st.customUnit === 'number' && !Number.isNaN(st.customUnit);
           const offersHtml = it.offers.length ? `
             <div class="offers">
               ${it.offers.map(o => {
@@ -449,13 +676,13 @@
     function toggleCheck(id) { state[id].checked = !state[id].checked; saveState(); render(); }
     function chgQty(id, d) {
       state[id].qty = Math.max(1, state[id].qty + d);
-      state[id].customTotal = null;
       saveState();
       render();
     }
     function selectOffer(id, offId) {
       const item = ITEMS.find(x => x.id === id);
       state[id].offerId = offId;
+      state[id].customUnit = null;
       state[id].customTotal = null;
       if (item && item.offers && item.offers.length > 0) {
         state[id].checked = true;
@@ -466,21 +693,23 @@
     function editRealPrice(id) {
       const item = ITEMS.find(x => x.id === id);
       const st = state[id];
-      const currentVal = getLineTotal(item, st).toFixed(2).replace('.', ',');
-      const raw = prompt('Digite o valor real pago para "' + item.name + '" (ex.: 14,50):', currentVal);
+      const currentVal = getUnitPrice(item, st).toFixed(2).replace('.', ',');
+      const raw = prompt('Digite o valor unitário real para "' + item.name + '" (ex.: 4,50):', currentVal);
       if (raw === null) return;
       const cleaned = raw.replace(/[^0-9,.-]/g, '').replace(',', '.');
       const parsed = parseFloat(cleaned);
       if (Number.isNaN(parsed) || parsed < 0) {
-        alert('Valor inválido. Digite um número como 12,99.');
+        alert('Valor inválido. Digite um número como 4,50.');
         return;
       }
-      st.customTotal = Number(parsed.toFixed(2));
+      st.customUnit = Number(parsed.toFixed(2));
+      st.customTotal = null;
       st.checked = true;
       saveState();
       render();
     }
     function clearRealPrice(id) {
+      state[id].customUnit = null;
       state[id].customTotal = null;
       saveState();
       render();
@@ -528,7 +757,391 @@
     loadState();
     render();
 
-    if ('serviceWorker' in navigator) {
+
+
+    function renderStoreSummary() {
+      const box = document.getElementById('storeSummaryBox');
+      if (!box) return;
+      const stores = [
+        { key: 'komp', label: 'Komprão' },
+        { key: 'fort', label: 'Fort Atacadista' },
+        { key: 'stock', label: 'Stock Archer' },
+        { key: 'archer', label: 'Archer' }
+      ];
+      const checkedItems = ITEMS.filter(it => state[it.id] && state[it.id].checked);
+      const targetItems = checkedItems.length > 0 ? checkedItems : ITEMS;
+      const modeLabel = checkedItems.length > 0 ? checkedItems.length + ' marcado(s)' : 'toda a lista';
+
+      const totals = stores.map(s => {
+        let sum = 0;
+        let matched = 0;
+        targetItems.forEach(it => {
+          const st = state[it.id];
+          const off = (it.offers || []).filter(o => {
+            const sn = (o.store || '').toLowerCase();
+            if (s.key === 'komp') return sn.includes('kompr');
+            if (s.key === 'fort') return sn.includes('fort');
+            if (s.key === 'stock') return sn.includes('stock');
+            if (s.key === 'archer') return sn.includes('archer') && !sn.includes('stock');
+            return false;
+          });
+          if (off.length > 0) {
+            const best = off.reduce((a, b) => {
+              const pA = (a.wholesaleMin && st.qty >= a.wholesaleMin) ? a.wholesalePrice : a.price;
+              const pB = (b.wholesaleMin && st.qty >= b.wholesaleMin) ? b.wholesalePrice : b.price;
+              return pA <= pB ? a : b;
+            });
+            const p = (best.wholesaleMin && st.qty >= best.wholesaleMin) ? best.wholesalePrice : best.price;
+            sum += p * st.qty;
+            matched++;
+          } else {
+            sum += getLineTotal(it, st);
+          }
+        });
+        return { ...s, sum, matched, total: targetItems.length };
+      });
+
+      const minSum = Math.min(...totals.map(t => t.sum));
+      box.innerHTML = `
+        <div class="store-summary-title">
+          <span>Resumo por mercado (${modeLabel})</span>
+          <span style="color:#4ade80;">Estimativa usando melhor oferta da rede</span>
+        </div>
+        <div class="store-grid">
+          ${totals.map(t => `
+            <div class="store-pill ${t.sum === minSum ? 'best' : ''}">
+              <span class="store-pill-name"><span>${t.label}</span>${t.sum === minSum ? '<span>★</span>' : ''}</span>
+              <span class="store-pill-val">${fmt(t.sum)}</span>
+              <span class="store-pill-sub">${t.matched}/${t.total} c/ oferta direta</span>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
+    function syncKeywordsForItem(item) {
+      if (!item || !item.name) return;
+      const base = normText(item.name)
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/\b(kg|g|ml|l|un|unid|pack|c\/\d+)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const tokens = base.split(' ').filter(t => t.length >= 4);
+      const keys = [];
+      if (base.length >= 4) keys.push(base);
+      tokens.forEach(t => { if (!keys.includes(t)) keys.push(t); });
+      if (!keys.length) return;
+      const existing = KEYWORD_CATALOG.find(e => e.id === item.id);
+      if (existing) {
+        keys.forEach(k => { if (!existing.keys.includes(k)) existing.keys.push(k); });
+      } else {
+        KEYWORD_CATALOG.push({ id: item.id, keys });
+      }
+    }
+
+        function normText(s) {
+      return String(s || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9,./\s-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function toggleOcr(open) {
+      document.getElementById('ocrModal').classList.toggle('open', open);
+    }
+
+    function triggerOcrInput(useCamera) {
+      const el = document.getElementById(useCamera ? 'ocrFileCamera' : 'ocrFileGallery');
+      el.value = '';
+      el.click();
+    }
+
+    function toggleRawText() {
+      const ta = document.getElementById('ocrRawText');
+      const visible = ta.style.display !== 'none';
+      ta.style.display = visible ? 'none' : 'block';
+      if (!visible) ta.focus();
+    }
+
+    async function handleOcrFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const preview = document.getElementById('ocrPreview');
+      const status = document.getElementById('ocrStatus');
+      const reader = new FileReader();
+      reader.onload = () => {
+        preview.src = reader.result;
+        preview.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+
+      if (!window.Tesseract) {
+        status.textContent = 'Leitor offline indisponível agora. Use "Colar texto" para testar.';
+        document.getElementById('ocrRawText').style.display = 'block';
+        return;
+      }
+
+      status.textContent = 'Lendo encarte (OCR)... aguarde.';
+      try {
+        const res = await window.Tesseract.recognize(file, 'por');
+        const text = (res && res.data && res.data.text) ? res.data.text : '';
+        const ta = document.getElementById('ocrRawText');
+        ta.style.display = 'block';
+        ta.value = text;
+        parseOcrText(text);
+      } catch (e) {
+        status.textContent = 'Não foi possível ler a imagem. Você pode colar o texto do encarte abaixo.';
+        document.getElementById('ocrRawText').style.display = 'block';
+      }
+    }
+
+    function extractPriceFromLine(line) {
+      const matches = [...line.matchAll(/(?:r\$\s*)?(\d{1,3}(?:[.,]\d{2}))/gi)];
+      if (!matches.length) return null;
+      const raw = matches[matches.length - 1][1].replace(',', '.');
+      const val = parseFloat(raw);
+      return Number.isNaN(val) || val <= 0 ? null : Number(val.toFixed(2));
+    }
+
+    function matchItemByKeyword(normLine) {
+      if (normLine.includes('salsicha') && normLine.includes('5kg')) return 11;
+      if (normLine.includes('salsicha') && normLine.includes('3kg')) return 12;
+      if (normLine.includes('salsicha')) return 10;
+      let bestId = null;
+      let bestScore = 0;
+      for (const entry of KEYWORD_CATALOG) {
+        for (const k of entry.keys) {
+          const nk = normText(k);
+          if (normLine.includes(nk) && nk.length > bestScore) {
+            bestScore = nk.length;
+            bestId = entry.id;
+          }
+        }
+      }
+      return bestId;
+    }
+
+    function parseOcrText(rawText) {
+      const status = document.getElementById('ocrStatus');
+      const container = document.getElementById('ocrMatches');
+      const applyBtn = document.getElementById('ocrApplyBtn');
+      const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      const foundById = new Map();
+      for (const line of lines) {
+        const normLine = normText(line);
+        const itemId = matchItemByKeyword(normLine);
+        if (!itemId) continue;
+        const price = extractPriceFromLine(line);
+        if (price === null) continue;
+        const item = ITEMS.find(it => it.id === itemId);
+        if (!item) continue;
+        foundById.set(itemId, {
+          itemId,
+          name: item.name,
+          price,
+          note: line.slice(0, 60),
+          selected: true
+        });
+      }
+
+      pendingOcrMatches = [...foundById.values()];
+      if (!pendingOcrMatches.length) {
+        container.innerHTML = '<div class="item-sub">Nenhum produto com nome-chave cadastrado foi reconhecido com preço.</div>';
+        applyBtn.style.display = 'none';
+        status.textContent = '0 correspondências encontradas (itens fora do cadastro são ignorados).';
+        return;
+      }
+
+      status.textContent = pendingOcrMatches.length + ' produto(s) cadastrado(s) encontrado(s) no encarte:';
+      container.innerHTML = pendingOcrMatches.map((m, idx) => {
+        const unitNote = m.packQty && m.packUnit ? calcUnitHint(m.price, m.packQty, m.packUnit) : '';
+        return `
+        <div class="ocr-match">
+          <div class="ocr-match-top">
+            <span class="ocr-match-title">${m.itemId}. ${m.name}</span>
+            <label style="font-size:0.78rem;display:flex;align-items:center;gap:4px;">
+              <input type="checkbox" ${m.selected ? 'checked' : ''} onchange="pendingOcrMatches[${idx}].selected = this.checked"> Incluir
+            </label>
+          </div>
+          <div class="ocr-match-row">
+            <span class="item-sub" style="margin:0;">${m.note}</span>
+            <input type="number" step="0.01" value="${m.price.toFixed(2)}" oninput="pendingOcrMatches[${idx}].price = parseFloat(this.value) || 0; updateOcrHint(${idx});">
+            <span style="font-size:0.75rem;color:#4ade80;">R$</span>
+          </div>
+          <div class="ocr-unit-row">
+            <input type="number" step="0.01" placeholder="Peso/Qtd emb." value="${m.packQty || ''}" oninput="pendingOcrMatches[${idx}].packQty = parseFloat(this.value) || 0; updateOcrHint(${idx});">
+            <select onchange="pendingOcrMatches[${idx}].packUnit = this.value; updateOcrHint(${idx});">
+              <option value="" ${!m.packUnit ? 'selected' : ''}>Unidade</option>
+              <option value="g" ${m.packUnit === 'g' ? 'selected' : ''}>gramas (g)</option>
+              <option value="kg" ${m.packUnit === 'kg' ? 'selected' : ''}>kg</option>
+              <option value="ml" ${m.packUnit === 'ml' ? 'selected' : ''}>ml</option>
+              <option value="L" ${m.packUnit === 'L' ? 'selected' : ''}>Litros (L)</option>
+              <option value="un" ${m.packUnit === 'un' ? 'selected' : ''}>unid./pack</option>
+            </select>
+            <span class="ocr-unit-hint" id="ocrHint_${idx}" style="margin:0;">${unitNote}</span>
+          </div>
+        </div>`;
+      }).join('');
+      applyBtn.style.display = 'inline-block';
+    }
+
+    function calcUnitHint(price, qty, unit) {
+      if (!price || !qty || !unit) return '';
+      if (unit === 'g') return fmt((price / qty) * 1000) + '/kg';
+      if (unit === 'kg') return fmt(price / qty) + '/kg';
+      if (unit === 'ml') return fmt((price / qty) * 1000) + '/L';
+      if (unit === 'L') return fmt(price / qty) + '/L';
+      if (unit === 'un') return fmt(price / qty) + '/un.';
+      return '';
+    }
+
+    function updateOcrHint(idx) {
+      const m = pendingOcrMatches[idx];
+      const el = document.getElementById('ocrHint_' + idx);
+      if (el && m) el.textContent = calcUnitHint(m.price, m.packQty, m.packUnit);
+    }
+
+    function applyOcrMatches() {
+      const store = document.getElementById('ocrStore').value;
+      const storeSlug = normText(store).replace(/[^a-z0-9]+/g, '_');
+      let applied = 0;
+
+      for (const m of pendingOcrMatches) {
+        if (!m.selected || !(m.price > 0)) continue;
+        const item = ITEMS.find(it => it.id === m.itemId);
+        if (!item) continue;
+        const offerId = 'encarte_' + storeSlug + '_' + m.itemId;
+        const newOffer = {
+          id: offerId,
+          store: store + ' (Encarte)',
+          price: Number(m.price.toFixed(2)),
+          note: m.packQty && m.packUnit ? ('Encarte ' + m.packQty + m.packUnit + ' (' + calcUnitHint(m.price, m.packQty, m.packUnit) + ')') : 'Lido do encarte',
+          rec: false
+        };
+        item.offers = [newOffer, ...item.offers.filter(o => !String(o.id).startsWith('encarte_' + storeSlug + '_'))];
+        state[item.id].offerId = offerId;
+        state[item.id].customUnit = null;
+        state[item.id].customTotal = null;
+        state[item.id].checked = true;
+        applied++;
+      }
+
+      saveState();
+      render();
+      document.getElementById('ocrStatus').textContent = applied + ' preço(s) aplicado(s) aos produtos cadastrados.';
+      toggleOcr(false);
+    }
+
+        function populateExistingSelect() {
+      const sel = document.getElementById('exItemSelect');
+      if (!sel) return;
+      sel.innerHTML = ITEMS.map(it => `<option value="${it.id}">${it.id}. ${it.name}</option>`).join('');
+    }
+
+    function toggleAddModal(open) {
+      if (open) populateExistingSelect();
+      document.getElementById('addModal').classList.toggle('open', open);
+    }
+
+    function setAddTab(tab) {
+      const isEx = tab === 'existing';
+      document.getElementById('addExistingForm').style.display = isEx ? 'block' : 'none';
+      document.getElementById('addNewForm').style.display = isEx ? 'none' : 'block';
+      document.getElementById('tabAddExisting').classList.toggle('active', isEx);
+      document.getElementById('tabAddNew').classList.toggle('active', !isEx);
+    }
+
+    function saveExistingProductOffer() {
+      const itemId = Number(document.getElementById('exItemSelect').value);
+      const store = document.getElementById('exStore').value;
+      const price = parseFloat(document.getElementById('exPrice').value);
+      const note = (document.getElementById('exNote').value || '').trim() || 'Cadastrado manualmente';
+      const item = ITEMS.find(it => it.id === itemId);
+      if (!item || Number.isNaN(price) || price <= 0) {
+        alert('Informe um produto e um preço válido.');
+        return;
+      }
+      const offId = 'manual_' + Date.now();
+      const newOffer = {
+        id: offId,
+        store: store,
+        price: Number(price.toFixed(2)),
+        note: note,
+        rec: false
+      };
+      item.offers.unshift(newOffer);
+      if (!customData.extraOffers[itemId]) customData.extraOffers[itemId] = [];
+      customData.extraOffers[itemId].push(newOffer);
+
+      state[itemId].offerId = offId;
+      state[itemId].customUnit = null;
+      state[itemId].customTotal = null;
+      state[itemId].checked = true;
+
+      document.getElementById('exPrice').value = '';
+      document.getElementById('exNote').value = '';
+      saveState();
+      render();
+      toggleAddModal(false);
+    }
+
+    function saveNewProduct() {
+      const name = (document.getElementById('nwName').value || '').trim();
+      const aproxRaw = parseFloat(document.getElementById('nwAprox').value);
+      const store = document.getElementById('nwStore').value;
+      const offerPriceRaw = parseFloat(document.getElementById('nwPrice').value);
+      const note = (document.getElementById('nwNote').value || '').trim() || 'Cadastrado manualmente';
+
+      if (!name) {
+        alert('Digite o nome do novo produto.');
+        return;
+      }
+
+      const nextId = ITEMS.reduce((mx, it) => Math.max(mx, it.id), 0) + 1;
+      const hasOffer = store && !Number.isNaN(offerPriceRaw) && offerPriceRaw > 0;
+      const aprox = !Number.isNaN(aproxRaw) && aproxRaw > 0 ? Number(aproxRaw.toFixed(2)) : (hasOffer ? Number(offerPriceRaw.toFixed(2)) : 0);
+
+      const offers = [];
+      let offerId = null;
+      if (hasOffer) {
+        offerId = 'manual_new_' + Date.now();
+        offers.push({
+          id: offerId,
+          store: store,
+          price: Number(offerPriceRaw.toFixed(2)),
+          note: note,
+          rec: true
+        });
+      }
+
+      const newItem = { id: nextId, name, aprox, offers };
+      ITEMS.push(newItem);
+      syncKeywordsForItem(newItem);
+      customData.newItems.push(newItem);
+
+      state[nextId] = {
+        checked: hasOffer,
+        qty: 1,
+        offerId: offerId,
+        customUnit: null,
+        customTotal: null
+      };
+
+      document.getElementById('nwName').value = '';
+      document.getElementById('nwAprox').value = '';
+      document.getElementById('nwPrice').value = '';
+      document.getElementById('nwNote').value = '';
+      document.getElementById('nwStore').value = '';
+
+      saveState();
+      render();
+      toggleAddModal(false);
+    }
+
+        if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
