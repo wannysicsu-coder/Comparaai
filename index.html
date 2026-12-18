@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Lista de Compras Brusque (v38)</title>
+  <title>Lista de Compras Brusque (v39)</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#16a34a">
   <style>
@@ -161,13 +161,35 @@
       background: transparent; border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5;
       font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; cursor: pointer; flex-shrink: 0;
     }
+    .store-badge-chip {
+      font-size: 0.7rem; font-weight: 700; color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .ocr-review-card {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-bottom: 8px;
+    }
+    .ocr-review-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
+    }
+    .ocr-review-grid {
+      display: grid; grid-template-columns: 1fr 110px; gap: 6px; margin-top: 6px;
+    }
+    .ocr-review-grid input, .ocr-review-grid select {
+      padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: #1e293b; color: var(--text); font-size: 0.82rem; min-width: 0; width: 100%;
+    }
+    .ocr-toolbar {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>
       <span>🛒 Lista de Compras Brusque</span>
-      <span class="badge-v">v38</span>
+      <span class="badge-v">v39</span>
     </h1>
     <div class="controls">
       <input type="text" id="searchInput" placeholder="Buscar produto...">
@@ -316,7 +338,7 @@
         <button class="btn" type="button" onclick="toggleOcr(false)">✕</button>
       </h2>
       <div class="item-sub" style="margin-bottom:8px;">
-        Apenas produtos cujo nome-chave já existe na lista recebem preço do encarte. Itens desconhecidos são ignorados.
+        Revise os itens do encarte antes de enviar para a lista principal. Você pode vincular a um item existente, criar um novo produto ou ignorar.
       </div>
       <select class="ocr-field" id="ocrStore" onchange="handleOcrStoreChange()">
         <option value="Komprão">Komprão</option>
@@ -331,15 +353,20 @@
         <button class="btn btn-ocr" type="button" onclick="triggerOcrInput(true)">Tirar foto</button>
         <button class="btn" type="button" onclick="triggerOcrInput(false)">Galeria</button>
         <button class="btn" type="button" onclick="toggleRawText()">Colar texto</button>
+        <button class="btn" type="button" onclick="addManualFlyerRow()">+ Linha de revisão</button>
       </div>
       <input type="file" id="ocrFileCamera" accept="image/*" capture="environment" style="display:none;" onchange="handleOcrFile(event)">
       <input type="file" id="ocrFileGallery" accept="image/*" style="display:none;" onchange="handleOcrFile(event)">
       <img id="ocrPreview" class="ocr-preview" alt="Prévia do encarte">
-      <div class="ocr-status" id="ocrStatus">Escolha uma foto do encarte ou cole o texto para identificar palavras-chave.</div>
-      <textarea id="ocrRawText" class="ocr-raw" style="display:none;" placeholder="Cole aqui o texto do encarte (ex.: Arroz 5kg R$ 15,90 / Macarrão 500g 2,49)..." oninput="parseOcrText(this.value)"></textarea>
+      <div class="ocr-status" id="ocrStatus">Escolha uma foto, cole o texto ou adicione linhas para revisar antes de confirmar.</div>
+      <textarea id="ocrRawText" class="ocr-raw" style="display:none;" placeholder="Cole aqui o texto do encarte (ex.: Arroz 5kg R$ 15,90 / Ovos 30un R$ 12,99)..." oninput="parseOcrText(this.value)"></textarea>
+      <div class="ocr-toolbar" id="ocrFilterBar" style="display:none;">
+        <button class="btn active" id="ocrFiltAll" type="button" onclick="setOcrFilter('all')">Todas as linhas</button>
+        <button class="btn" id="ocrFiltPriced" type="button" onclick="setOcrFilter('priced')">Só com preço</button>
+      </div>
       <div id="ocrMatches"></div>
       <div class="ocr-actions">
-        <button class="btn btn-primary" type="button" id="ocrApplyBtn" onclick="applyOcrMatches()" style="display:none;">Aplicar preços encontrados</button>
+        <button class="btn btn-primary" type="button" id="ocrApplyBtn" onclick="applyOcrMatches()" style="display:none;">Confirmar e enviar para a lista</button>
         <button class="btn" type="button" onclick="toggleOcr(false)">Fechar</button>
       </div>
     </div>
@@ -347,10 +374,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v38';
+    const STORAGE_KEY = 'lista_compras_brusque_v39';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v37','lista_compras_brusque_v36','lista_compras_brusque_v35','lista_compras_brusque_v34','lista_compras_brusque_v33','lista_compras_brusque_v32','lista_compras_brusque_v31','lista_compras_brusque_v30','lista_compras_brusque_v29','lista_compras_brusque_v28',
+      'lista_compras_brusque_user_state','lista_compras_brusque_v38','lista_compras_brusque_v37','lista_compras_brusque_v36','lista_compras_brusque_v35','lista_compras_brusque_v34','lista_compras_brusque_v33','lista_compras_brusque_v32','lista_compras_brusque_v31','lista_compras_brusque_v30','lista_compras_brusque_v29','lista_compras_brusque_v28',
       'lista_compras_brusque_v27','lista_compras_brusque_v26','lista_compras_brusque_v25',
       'lista_compras_brusque_v24','lista_compras_brusque_v23','lista_compras_brusque_v22',
       'lista_compras_brusque_v21','lista_compras_brusque_v20'
@@ -466,8 +493,8 @@
     ];
 
     const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
-    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v38';
-    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v38';
+    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v39';
+    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v39';
     let state = {};
     let customData = { newItems: [], extraOffers: {} };
     let deletedIds = [];
@@ -691,6 +718,7 @@
                     </div>
                     <span class="item-sub">Unit.: ${fmt(unit)}</span>
                     <span class="real-price-wrap">
+                      ${(st.checked || hasCustom || (it.offers && it.offers.length)) ? `<span class="store-badge-chip">${(it.offers.find(o => o.id === st.offerId) || (it.offers && it.offers[0]) || { store: 'Aprox.' }).store}</span>` : ''}
                       <button type="button" class="real-price-btn" onclick="editRealPrice(${it.id})" title="Editar valor real">${fmt(line)} ✎</button>
                       ${hasCustom ? `<button type="button" class="clear-custom-btn" onclick="clearRealPrice(${it.id})" title="Voltar ao preço calculado">Auto</button>` : ''}
                     </span>
@@ -1146,54 +1174,108 @@
       return bestId;
     }
 
+    let ocrFilterMode = 'all';
+
+    function setOcrFilter(mode) {
+      ocrFilterMode = mode;
+      const a = document.getElementById('ocrFiltAll');
+      const p = document.getElementById('ocrFiltPriced');
+      if (a) a.classList.toggle('active', mode === 'all');
+      if (p) p.classList.toggle('active', mode === 'priced');
+      renderOcrReviewList();
+    }
+
+    function addManualFlyerRow() {
+      pendingOcrMatches.push({
+        itemId: null,
+        targetMode: 'new',
+        newName: '',
+        price: 0,
+        note: 'Linha manual de encarte',
+        selected: true,
+        packQty: 0,
+        packUnit: ''
+      });
+      document.getElementById('ocrFilterBar').style.display = 'flex';
+      document.getElementById('ocrApplyBtn').style.display = 'inline-block';
+      renderOcrReviewList();
+    }
+
     function parseOcrText(rawText) {
       const status = document.getElementById('ocrStatus');
-      const container = document.getElementById('ocrMatches');
-      const applyBtn = document.getElementById('ocrApplyBtn');
       const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-      const foundById = new Map();
-      for (const line of lines) {
+      pendingOcrMatches = lines.map(line => {
         const normLine = normText(line);
-        const itemId = matchItemByKeyword(normLine);
-        if (!itemId) continue;
+        const matchedId = matchItemByKeyword(normLine);
         const price = extractPriceFromLine(line);
-        if (price === null) continue;
-        const item = ITEMS.find(it => it.id === itemId);
-        if (!item) continue;
-        foundById.set(itemId, {
-          itemId,
-          name: item.name,
-          price,
+        const cleanLabel = line.replace(/(?:r\$\s*)?\d{1,3}(?:[.,]\d{2})/gi, '').replace(/\s+/g, ' ').trim();
+        return {
+          itemId: matchedId || null,
+          targetMode: matchedId ? 'existing' : 'ignore',
+          newName: cleanLabel || line.slice(0, 40),
+          price: price || 0,
           note: line.slice(0, 60),
-          selected: true
-        });
-      }
+          selected: Boolean(matchedId && price > 0),
+          packQty: 0,
+          packUnit: ''
+        };
+      });
 
-      pendingOcrMatches = [...foundById.values()];
-      if (!pendingOcrMatches.length) {
-        container.innerHTML = '<div class="item-sub">Nenhum produto com nome-chave cadastrado foi reconhecido com preço.</div>';
-        applyBtn.style.display = 'none';
-        status.textContent = '0 correspondências encontradas (itens fora do cadastro são ignorados).';
+      const hasRows = pendingOcrMatches.length > 0;
+      document.getElementById('ocrFilterBar').style.display = hasRows ? 'flex' : 'none';
+      document.getElementById('ocrApplyBtn').style.display = hasRows ? 'inline-block' : 'none';
+      status.textContent = hasRows
+        ? (pendingOcrMatches.length + ' linha(s) na revisão. Escolha o destino de cada item e confirme.')
+        : 'Nenhuma linha encontrada. Use "+ Linha de revisão" ou cole o texto.';
+      renderOcrReviewList();
+    }
+
+    function renderOcrReviewList() {
+      const container = document.getElementById('ocrMatches');
+      if (!container) return;
+      const rows = pendingOcrMatches
+        .map((m, idx) => ({ m, idx }))
+        .filter(({ m }) => ocrFilterMode === 'all' || (m.price > 0));
+
+      if (!rows.length) {
+        container.innerHTML = '<div class="item-sub">Nenhuma linha neste filtro.</div>';
         return;
       }
 
-      status.textContent = pendingOcrMatches.length + ' produto(s) cadastrado(s) encontrado(s) no encarte:';
-      container.innerHTML = pendingOcrMatches.map((m, idx) => {
+      const itemOptions = ITEMS.map(it => `<option value="${it.id}">${it.id}. ${it.name}</option>`).join('');
+
+      container.innerHTML = rows.map(({ m, idx }) => {
         const unitNote = m.packQty && m.packUnit ? calcUnitHint(m.price, m.packQty, m.packUnit) : '';
         return `
-        <div class="ocr-match">
-          <div class="ocr-match-top">
-            <span class="ocr-match-title">${m.itemId}. ${m.name}</span>
-            <label style="font-size:0.78rem;display:flex;align-items:center;gap:4px;">
-              <input type="checkbox" ${m.selected ? 'checked' : ''} onchange="pendingOcrMatches[${idx}].selected = this.checked"> Incluir
+        <div class="ocr-review-card">
+          <div class="ocr-review-top">
+            <label style="font-size:0.8rem;font-weight:700;display:flex;align-items:center;gap:6px;">
+              <input type="checkbox" ${m.selected ? 'checked' : ''} onchange="pendingOcrMatches[${idx}].selected = this.checked">
+              <span>${m.note || 'Item do encarte'}</span>
             </label>
+            <button type="button" class="btn-del-item" onclick="pendingOcrMatches.splice(${idx}, 1); renderOcrReviewList();">Remover</button>
           </div>
-          <div class="ocr-match-row">
-            <span class="item-sub" style="margin:0;">${m.note}</span>
-            <input type="number" step="0.01" value="${m.price.toFixed(2)}" oninput="pendingOcrMatches[${idx}].price = parseFloat(this.value) || 0; updateOcrHint(${idx});">
-            <span style="font-size:0.75rem;color:#4ade80;">R$</span>
+          <div class="ocr-review-grid">
+            <select onchange="pendingOcrMatches[${idx}].targetMode = this.value; if (this.value === 'existing' && !pendingOcrMatches[${idx}].itemId && ITEMS.length) pendingOcrMatches[${idx}].itemId = ITEMS[0].id; pendingOcrMatches[${idx}].selected = this.value !== 'ignore'; renderOcrReviewList();">
+              <option value="existing" ${m.targetMode === 'existing' ? 'selected' : ''}>Vincular a produto existente</option>
+              <option value="new" ${m.targetMode === 'new' ? 'selected' : ''}>+ Criar novo produto na lista</option>
+              <option value="ignore" ${m.targetMode === 'ignore' ? 'selected' : ''}>Ignorar / Ruído</option>
+            </select>
+            <input type="number" step="0.01" placeholder="Preço R$" value="${m.price ? Number(m.price).toFixed(2) : ''}" oninput="pendingOcrMatches[${idx}].price = parseFloat(this.value) || 0; updateOcrHint(${idx});">
           </div>
+          ${m.targetMode === 'existing' ? `
+            <div style="margin-top:6px;">
+              <select class="ocr-field" style="margin-bottom:0;" onchange="pendingOcrMatches[${idx}].itemId = Number(this.value);">
+                ${itemOptions.replace(`value="${m.itemId}"`, `value="${m.itemId}" selected`)}
+              </select>
+            </div>
+          ` : ''}
+          ${m.targetMode === 'new' ? `
+            <div style="margin-top:6px;">
+              <input class="ocr-field" style="margin-bottom:0;" type="text" placeholder="Nome do novo produto (ex.: Ovos 30un)" value="${(m.newName || '').replace(/"/g, '&quot;')}" oninput="pendingOcrMatches[${idx}].newName = this.value;">
+            </div>
+          ` : ''}
           <div class="ocr-unit-row">
             <input type="number" step="0.01" placeholder="Peso/Qtd emb." value="${m.packQty || ''}" oninput="pendingOcrMatches[${idx}].packQty = parseFloat(this.value) || 0; updateOcrHint(${idx});">
             <select onchange="pendingOcrMatches[${idx}].packUnit = this.value; updateOcrHint(${idx});">
@@ -1208,7 +1290,6 @@
           </div>
         </div>`;
       }).join('');
-      applyBtn.style.display = 'inline-block';
     }
 
     function calcUnitHint(price, qty, unit) {
@@ -1233,10 +1314,23 @@
       let applied = 0;
 
       for (const m of pendingOcrMatches) {
-        if (!m.selected || !(m.price > 0)) continue;
-        const item = ITEMS.find(it => it.id === m.itemId);
-        if (!item) continue;
-        const offerId = 'encarte_' + storeSlug + '_' + m.itemId;
+        if (!m.selected || m.targetMode === 'ignore' || !(m.price > 0)) continue;
+
+        let item = null;
+        if (m.targetMode === 'new') {
+          const name = (m.newName || '').trim() || 'Produto do Encarte';
+          const nextId = ITEMS.reduce((mx, it) => Math.max(mx, it.id), 0) + 1;
+          item = { id: nextId, name, aprox: Number(m.price.toFixed(2)), offers: [] };
+          ITEMS.push(item);
+          syncKeywordsForItem(item);
+          customData.newItems.push(item);
+          state[nextId] = { checked: true, qty: 1, offerId: null, customUnit: null, customTotal: null };
+        } else {
+          item = ITEMS.find(it => it.id === Number(m.itemId));
+          if (!item) continue;
+        }
+
+        const offerId = 'encarte_' + storeSlug + '_' + item.id + '_' + Date.now() + '_' + applied;
         const newOffer = {
           id: offerId,
           store: store + ' (Encarte)',
@@ -1244,7 +1338,10 @@
           note: m.packQty && m.packUnit ? ('Encarte ' + m.packQty + m.packUnit + ' (' + calcUnitHint(m.price, m.packQty, m.packUnit) + ')') : 'Lido do encarte',
           rec: false
         };
-        item.offers = [newOffer, ...item.offers.filter(o => !String(o.id).startsWith('encarte_' + storeSlug + '_'))];
+        item.offers = [newOffer, ...item.offers.filter(o => !String(o.id).startsWith('encarte_' + storeSlug + '_' + item.id + '_'))];
+        if (!customData.extraOffers[item.id]) customData.extraOffers[item.id] = [];
+        customData.extraOffers[item.id].unshift(newOffer);
+
         state[item.id].offerId = offerId;
         state[item.id].customUnit = null;
         state[item.id].customTotal = null;
@@ -1254,7 +1351,8 @@
 
       saveState();
       render();
-      document.getElementById('ocrStatus').textContent = applied + ' preço(s) aplicado(s) aos produtos cadastrados.';
+      document.getElementById('ocrStatus').textContent = applied + ' item(ns) confirmado(s) na lista principal.';
+      pendingOcrMatches = [];
       toggleOcr(false);
     }
 
