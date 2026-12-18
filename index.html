@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Lista de Compras Brusque (v37)</title>
+  <title>Lista de Compras Brusque (v38)</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#16a34a">
   <style>
@@ -167,7 +167,7 @@
   <header>
     <h1>
       <span>🛒 Lista de Compras Brusque</span>
-      <span class="badge-v">v37</span>
+      <span class="badge-v">v38</span>
     </h1>
     <div class="controls">
       <input type="text" id="searchInput" placeholder="Buscar produto...">
@@ -347,10 +347,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v37';
+    const STORAGE_KEY = 'lista_compras_brusque_v38';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v36','lista_compras_brusque_v35','lista_compras_brusque_v34','lista_compras_brusque_v33','lista_compras_brusque_v32','lista_compras_brusque_v31','lista_compras_brusque_v30','lista_compras_brusque_v29','lista_compras_brusque_v28',
+      'lista_compras_brusque_user_state','lista_compras_brusque_v37','lista_compras_brusque_v36','lista_compras_brusque_v35','lista_compras_brusque_v34','lista_compras_brusque_v33','lista_compras_brusque_v32','lista_compras_brusque_v31','lista_compras_brusque_v30','lista_compras_brusque_v29','lista_compras_brusque_v28',
       'lista_compras_brusque_v27','lista_compras_brusque_v26','lista_compras_brusque_v25',
       'lista_compras_brusque_v24','lista_compras_brusque_v23','lista_compras_brusque_v22',
       'lista_compras_brusque_v21','lista_compras_brusque_v20'
@@ -466,8 +466,8 @@
     ];
 
     const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
-    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v37';
-    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v37';
+    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v38';
+    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v38';
     let state = {};
     let customData = { newItems: [], extraOffers: {} };
     let deletedIds = [];
@@ -583,6 +583,7 @@
           if (delSet.has(ITEMS[i].id)) ITEMS.splice(i, 1);
         }
       }
+      ITEMS.forEach(it => syncKeywordsForItem(it));
       state = loaded || {};
       ITEMS.forEach(it => {
         if (!state[it.id]) {
@@ -898,17 +899,38 @@
         </div>`;
     }
 
+    function expandWordVariants(token) {
+      const variants = [token];
+      if (token.endsWith('s') && token.length > 3) variants.push(token.slice(0, -1));
+      else if (token.length >= 3) variants.push(token + 's');
+      if (token === 'ovo' || token === 'ovos') {
+        variants.push('ovo', 'ovos', 'bandeja', 'c/30', '30 un');
+      }
+      if (token === 'arroz') {
+        variants.push('arroz', 'kika', '5kg', '5 kg');
+      }
+      return variants;
+    }
+
     function syncKeywordsForItem(item) {
       if (!item || !item.name) return;
-      const base = normText(item.name)
+      const normName = normText(item.name);
+      const base = normName
         .replace(/\([^)]*\)/g, ' ')
-        .replace(/\b(kg|g|ml|l|un|unid|pack|c\/\d+)\b/g, ' ')
+        .replace(/\b(kg|g|ml|l|un|unid|unidades|pack|c\/\d+)\b/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
-      const tokens = base.split(' ').filter(t => t.length >= 4);
+      const tokens = base.split(' ').filter(t => t.length >= 3);
       const keys = [];
-      if (base.length >= 4) keys.push(base);
-      tokens.forEach(t => { if (!keys.includes(t)) keys.push(t); });
+      if (base.length >= 3) keys.push(base);
+      tokens.forEach(t => {
+        expandWordVariants(t).forEach(v => {
+          if (!keys.includes(v)) keys.push(v);
+        });
+      });
+      if (normName.includes('5kg') || normName.includes('5 kg')) {
+        if (tokens.includes('arroz')) keys.push('arroz 5kg', 'arroz');
+      }
       if (!keys.length) return;
       const existing = KEYWORD_CATALOG.find(e => e.id === item.id);
       if (existing) {
@@ -1018,6 +1040,42 @@
       if (!visible) ta.focus();
     }
 
+    function preprocessFlyerForOcr(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          try {
+            const maxW = 1600;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const boosted = Math.min(255, Math.max(0, (gray - 128) * 1.35 + 128));
+              d[i] = d[i + 1] = d[i + 2] = boosted;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            URL.revokeObjectURL(url);
+            resolve(canvas);
+          } catch (e) {
+            URL.revokeObjectURL(url);
+            resolve(null);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(null);
+        };
+        img.src = url;
+      });
+    }
+
     async function handleOcrFile(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -1038,7 +1096,8 @@
 
       status.textContent = 'Lendo encarte (OCR)... aguarde.';
       try {
-        const res = await window.Tesseract.recognize(file, 'por');
+        const processedInput = await preprocessFlyerForOcr(file);
+        const res = await window.Tesseract.recognize(processedInput || file, 'por');
         const text = (res && res.data && res.data.text) ? res.data.text : '';
         const ta = document.getElementById('ocrRawText');
         ta.style.display = 'block';
@@ -1059,15 +1118,26 @@
     }
 
     function matchItemByKeyword(normLine) {
+      // Direct match against current ITEMS (including custom-named items like "OVO 30 UNIDADES" / "ARROZ 5KG")
+      for (const it of ITEMS) {
+        const nn = normText(it.name);
+        if ((nn.includes('ovo') || nn.includes('ovos')) && (normLine.includes('ovo') || normLine.includes('ovos') || normLine.includes('bandeja'))) {
+          return it.id;
+        }
+        if (nn.includes('arroz') && normLine.includes('arroz')) {
+          return it.id;
+        }
+      }
       if (normLine.includes('salsicha') && normLine.includes('5kg')) return 11;
       if (normLine.includes('salsicha') && normLine.includes('3kg')) return 12;
       if (normLine.includes('salsicha')) return 10;
       let bestId = null;
       let bestScore = 0;
       for (const entry of KEYWORD_CATALOG) {
+        if (!ITEMS.some(it => it.id === entry.id)) continue;
         for (const k of entry.keys) {
           const nk = normText(k);
-          if (normLine.includes(nk) && nk.length > bestScore) {
+          if (nk.length >= 3 && normLine.includes(nk) && nk.length > bestScore) {
             bestScore = nk.length;
             bestId = entry.id;
           }
