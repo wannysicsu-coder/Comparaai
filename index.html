@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Lista de Compras Brusque (v44)</title>
+  <title>COMPARAAÍ (v45)</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#16a34a">
   <style>
@@ -51,7 +51,28 @@
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .filters { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; }
     .filters .btn { white-space: nowrap; font-size: 0.76rem; padding: 6px 10px; }
+    
     .cat-filters { display: flex; gap: 6px; margin-top: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .cat-filters:empty, .cat-filters.is-hidden { display: none; margin-top: 0; padding: 0; }
+    .empty-state {
+      background: var(--card); border: 1px dashed var(--border); border-radius: 14px;
+      padding: 36px 18px; text-align: center; color: var(--muted);
+    }
+    .empty-state-icon {
+      font-size: 3rem; opacity: 0.28; filter: grayscale(1); margin-bottom: 8px; line-height: 1;
+    }
+    .empty-state-title { font-size: 0.96rem; font-weight: 700; color: #94a3b8; opacity: 0.85; }
+    .empty-state-sub { font-size: 0.78rem; color: #64748b; margin-top: 4px; }
+    .catalog-hint {
+      font-size: 0.72rem; color: #7dd3fc; background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px;
+      padding: 6px 8px; margin-bottom: 8px;
+    }
+    .btn-del-cat {
+      background: transparent; border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5;
+      font-size: 0.74rem; padding: 7px 10px; border-radius: 8px; cursor: pointer;
+    }
+
     .cat-filters .btn { white-space: nowrap; font-size: 0.72rem; padding: 5px 9px; border-color: #475569; }
     .cat-filters .btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
     .bulk-actions {
@@ -185,10 +206,10 @@
 <body>
   <header>
     <h1>
-      <span>🛒 Lista de Compras Brusque</span>
+      <span>🛒 COMPARAAÍ</span>
       <span class="header-right">
         <button class="btn-update" type="button" id="btnCheckUpdate" onclick="checkAppUpdate()" title="Verificar e atualizar app">↻ Atualizar</button>
-        <span class="badge-v">v44</span>
+        <span class="badge-v">v45</span>
       </span>
     </h1>
     <div class="update-banner" id="updateBanner">
@@ -280,8 +301,9 @@
       </div>
 
       <div id="addExistingForm">
-        <label class="item-sub" for="exItemSelect">Escolha um produto da lista:</label>
-        <select class="field" id="exItemSelect"></select>
+        <div class="catalog-hint">Itens salvos no catálogo continuam disponíveis aqui com o último preço mesmo após limpar a lista.</div>
+        <label class="item-sub" for="exItemSelect">Escolha um produto salvo no catálogo:</label>
+        <select class="field" id="exItemSelect" onchange="applySelectedCatalogDefaults()"></select>
 
         <label class="item-sub" for="exStore">Mercado:</label>
         <select class="field" id="exStore" onchange="handleStoreSelectChange('exStore','exCustomStore')"></select>
@@ -306,7 +328,8 @@
         <input class="field" type="text" id="exNote" placeholder="Ex.: 5kg / oferta do dia">
 
         <div class="modal-actions">
-          <button class="btn btn-primary" type="button" onclick="saveExistingProductOffer()">Salvar preço no produto</button>
+          <button class="btn btn-primary" type="button" onclick="saveExistingProductOffer()">Adicionar à lista</button>
+          <button class="btn-del-cat" type="button" onclick="removeSelectedFromCatalog()" title="Apagar este item do catálogo permanente">Apagar do catálogo</button>
           <button class="btn" type="button" onclick="toggleAddModal(false)">Cancelar</button>
         </div>
       </div>
@@ -421,14 +444,15 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v44';
+    const STORAGE_KEY = 'lista_compras_brusque_v45';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
     const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
-    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v44';
-    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v44';
+    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v45';
+    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v45';
+    const CATALOG_KEY = 'comparaai_catalog_v45';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v43','lista_compras_brusque_v42',
-      'lista_compras_brusque_v41','lista_compras_brusque_v40','lista_compras_brusque_v39'
+      'lista_compras_brusque_user_state','lista_compras_brusque_v44','lista_compras_brusque_v43',
+      'lista_compras_brusque_v42','lista_compras_brusque_v41','lista_compras_brusque_v40','lista_compras_brusque_v39'
     ];
 
     const BASE_STORES = [
@@ -561,10 +585,77 @@
     let customData = { newItems: [], extraOffers: {}, itemMeta: {} };
     let deletedIds = [];
     let customStores = [];
+    let catalog = [];
     let currentView = 'checklist';
     let currentFilter = 'all';
     let currentCategory = 'all';
     let waitingWorker = null;
+
+    
+    function normalizeItemKey(name) {
+      return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function saveCatalog() {
+      try { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); } catch(e){}
+    }
+
+    function upsertCatalogEntry(entry) {
+      const name = String(entry.name || '').trim();
+      if (!name) return;
+      const key = normalizeItemKey(name);
+      const existing = catalog.find(c => normalizeItemKey(c.name) === key);
+      const payload = {
+        key,
+        name,
+        category: entry.category || 'outros',
+        unit: entry.unit || 'un',
+        lastPrice: (typeof entry.lastPrice === 'number' && !Number.isNaN(entry.lastPrice)) ? Number(entry.lastPrice.toFixed(2)) : 0,
+        lastStore: entry.lastStore || '',
+        lastNote: entry.lastNote || '',
+        updatedAt: Date.now()
+      };
+      if (existing) {
+        existing.name = payload.name;
+        existing.category = payload.category;
+        existing.unit = payload.unit;
+        if (payload.lastPrice > 0) existing.lastPrice = payload.lastPrice;
+        if (payload.lastStore) existing.lastStore = payload.lastStore;
+        if (payload.lastNote) existing.lastNote = payload.lastNote;
+        existing.updatedAt = payload.updatedAt;
+      } else {
+        catalog.unshift(payload);
+      }
+      saveCatalog();
+    }
+
+    function loadCatalog() {
+      try {
+        const raw = localStorage.getItem(CATALOG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          catalog = Array.isArray(parsed) ? parsed.filter(c => c && c.name) : [];
+        }
+      } catch(e){ catalog = []; }
+      // Seed catalog with any active ITEMS that aren't in catalog yet
+      ITEMS.forEach(it => {
+        const key = normalizeItemKey(it.name);
+        if (!catalog.some(c => normalizeItemKey(c.name) === key)) {
+          const off = (it.offers && it.offers.length) ? (it.offers.find(o => o.rec) || it.offers[0]) : null;
+          catalog.push({
+            key,
+            name: it.name,
+            category: it.category || 'outros',
+            unit: it.unit || 'un',
+            lastPrice: off ? off.price : (it.aprox || 0),
+            lastStore: off ? off.store : '',
+            lastNote: off ? (off.note || '') : '',
+            updatedAt: 0
+          });
+        }
+      });
+      saveCatalog();
+    }
 
     function getCategoryLabel(id) {
       const found = CATEGORIES.find(c => c.id === id);
@@ -671,7 +762,7 @@
         }
       } catch(e){}
       try {
-        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v43', 'lista_compras_brusque_custom_stores_v42']) {
+        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43', 'lista_compras_brusque_custom_stores_v42']) {
           const rawStores = localStorage.getItem(sk);
           if (rawStores) {
             const parsedStores = JSON.parse(rawStores);
@@ -726,6 +817,7 @@
         }
       }
 
+      loadCatalog();
       state = loaded || {};
       ITEMS.forEach(it => {
         if (!it.category) it.category = 'outros';
@@ -775,9 +867,30 @@
     function renderCategoryFilters() {
       const bar = document.getElementById('catFiltersBar');
       if (!bar) return;
-      bar.innerHTML = CATEGORIES.map(c =>
-        `<button class="btn ${currentCategory === c.id ? 'active' : ''}" type="button" onclick="setCategory('${c.id}')">${c.label}</button>`
-      ).join('');
+      if (ITEMS.length === 0) {
+        currentCategory = 'all';
+        bar.innerHTML = '';
+        bar.classList.add('is-hidden');
+        return;
+      }
+      const present = new Set(ITEMS.map(it => it.category || 'outros'));
+      const activeCats = CATEGORIES.filter(c => c.id !== 'all' && present.has(c.id));
+      if (currentCategory !== 'all' && !present.has(currentCategory)) {
+        currentCategory = 'all';
+      }
+      if (activeCats.length <= 1) {
+        bar.innerHTML = '';
+        bar.classList.add('is-hidden');
+        return;
+      }
+      bar.classList.remove('is-hidden');
+      bar.innerHTML = [
+        `<button class="btn ${currentCategory === 'all' ? 'active' : ''}" type="button" onclick="setCategory('all')">Todas (${ITEMS.length})</button>`,
+        ...activeCats.map(c => {
+          const count = ITEMS.filter(it => (it.category || 'outros') === c.id).length;
+          return `<button class="btn ${currentCategory === c.id ? 'active' : ''}" type="button" onclick="setCategory('${c.id}')">${c.label} (${count})</button>`;
+        })
+      ].join('');
     }
 
     function setCategory(catId) {
@@ -890,11 +1003,25 @@
       document.getElementById('bbRef').textContent = 'Ref. lista: ' + fmt(totalRef);
       const fab = document.getElementById('filterAllBtn');
       if (fab) fab.textContent = 'Todos (' + ITEMS.length + ')';
+      renderCategoryFilters();
       renderStoreSummary();
 
       const container = document.getElementById('appContainer');
       if (!filtered.length) {
-        container.innerHTML = '<div class="card"><div class="item-sub" style="text-align:center;padding:12px;">Nenhum produto encontrado neste filtro.</div></div>';
+        if (ITEMS.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">🛒</div>
+              <div class="empty-state-title">Sem itens listados</div>
+              <div class="empty-state-sub">Toque em <b>+ Produto</b> para adicionar itens ou puxar do catálogo salvo.</div>
+            </div>`;
+        } else {
+          container.innerHTML = `
+            <div class="empty-state" style="padding:24px 16px;">
+              <div class="empty-state-icon" style="font-size:2rem;">🔎</div>
+              <div class="empty-state-title">Nenhum produto encontrado neste filtro</div>
+            </div>`;
+        }
         return;
       }
 
@@ -1091,12 +1218,49 @@
     }
 
     // Cadastro
+    function fillCatalogSelect() {
+      const sel = document.getElementById('exItemSelect');
+      if (!sel) return;
+      if (!catalog.length) {
+        sel.innerHTML = '<option value="">Catálogo vazio — cadastre um novo produto</option>';
+        return;
+      }
+      const sorted = [...catalog].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      sel.innerHTML = sorted.map(c => {
+        const priceTxt = c.lastPrice > 0 ? ` — últ.: ${fmt(c.lastPrice)}/${c.unit}` : '';
+        const storeTxt = c.lastStore ? ` (${c.lastStore})` : '';
+        return `<option value="${c.key.replace(/"/g, '&quot;')}">${c.name}${priceTxt}${storeTxt}</option>`;
+      }).join('');
+      applySelectedCatalogDefaults();
+    }
+
+    function applySelectedCatalogDefaults() {
+      const sel = document.getElementById('exItemSelect');
+      if (!sel || !sel.value) return;
+      const entry = catalog.find(c => c.key === sel.value);
+      if (!entry) return;
+      if (entry.lastPrice > 0) document.getElementById('exPrice').value = entry.lastPrice.toFixed(2);
+      document.getElementById('exUnit').value = entry.unit || 'un';
+      document.getElementById('exNote').value = entry.lastNote || '';
+      populateStoreSelect('exStore', entry.lastStore || 'Komprão', true);
+    }
+
+    function removeSelectedFromCatalog() {
+      const sel = document.getElementById('exItemSelect');
+      if (!sel || !sel.value) return;
+      const entry = catalog.find(c => c.key === sel.value);
+      if (!entry) return;
+      if (!confirm('Apagar "' + entry.name + '" permanentemente do catálogo?')) return;
+      catalog = catalog.filter(c => c.key !== entry.key);
+      saveCatalog();
+      fillCatalogSelect();
+    }
+
     function toggleAddModal(open) {
       if (open) {
-        const sel = document.getElementById('exItemSelect');
-        if (sel) sel.innerHTML = ITEMS.map(it => `<option value="${it.id}">${it.id}. ${it.name}</option>`).join('');
-        populateStoreSelect('exStore', 'Komprão', false);
+        populateStoreSelect('exStore', 'Komprão', true);
         populateStoreSelect('nwStore', '', true);
+        fillCatalogSelect();
         document.getElementById('exCustomStore').style.display = 'none';
         document.getElementById('nwCustomStore').style.display = 'none';
       }
@@ -1112,28 +1276,56 @@
     }
 
     function saveExistingProductOffer() {
-      const itemId = Number(document.getElementById('exItemSelect').value);
-      const store = resolveStoreFromForm('exStore', 'exCustomStore');
-      const price = parseFloat(document.getElementById('exPrice').value);
-      const unit = document.getElementById('exUnit').value || 'un';
-      const note = (document.getElementById('exNote').value || '').trim() || 'Cadastrado manualmente';
-      const item = ITEMS.find(it => it.id === itemId);
-      if (!item || !store || Number.isNaN(price) || price <= 0) {
-        alert('Informe o produto, o mercado e um preço válido.');
+      const key = document.getElementById('exItemSelect').value;
+      const entry = catalog.find(c => c.key === key);
+      if (!entry) {
+        alert('Escolha um produto do catálogo ou cadastre um novo.');
         return;
       }
-      item.unit = unit;
-      customData.itemMeta[itemId] = { ...(customData.itemMeta[itemId] || {}), unit };
+      const store = resolveStoreFromForm('exStore', 'exCustomStore');
+      const priceRaw = parseFloat(document.getElementById('exPrice').value);
+      const unit = document.getElementById('exUnit').value || entry.unit || 'un';
+      const note = (document.getElementById('exNote').value || '').trim() || entry.lastNote || 'Cadastrado manualmente';
+      const price = (!Number.isNaN(priceRaw) && priceRaw > 0) ? Number(priceRaw.toFixed(2)) : (entry.lastPrice || 0);
 
-      const offId = 'manual_' + Date.now();
-      const newOffer = { id: offId, store, price: Number(price.toFixed(2)), note, rec: false };
-      item.offers.unshift(newOffer);
-      if (!customData.extraOffers[itemId]) customData.extraOffers[itemId] = [];
-      customData.extraOffers[itemId].unshift(newOffer);
+      let item = ITEMS.find(it => normalizeItemKey(it.name) === entry.key);
+      if (!item) {
+        // Re-create in active list from catalog
+        const nextId = ITEMS.reduce((mx, it) => Math.max(mx, it.id), 0) + 1;
+        const offers = [];
+        let offerId = null;
+        if (store && price > 0) {
+          offerId = 'cat_' + Date.now();
+          offers.push({ id: offerId, store, price, note, rec: true });
+        }
+        item = { id: nextId, name: entry.name, category: entry.category || 'outros', unit, aprox: price, offers };
+        ITEMS.push(item);
+        customData.newItems.push(item);
+        state[nextId] = { checked: Boolean(store && price > 0), qty: 1, offerId, customUnit: null };
+      } else {
+        item.unit = unit;
+        item.aprox = price > 0 ? price : item.aprox;
+        customData.itemMeta[item.id] = { ...(customData.itemMeta[item.id] || {}), unit, aprox: item.aprox };
+        if (store && price > 0) {
+          const offId = 'manual_' + Date.now();
+          const newOffer = { id: offId, store, price, note, rec: false };
+          item.offers.unshift(newOffer);
+          if (!customData.extraOffers[item.id]) customData.extraOffers[item.id] = [];
+          customData.extraOffers[item.id].unshift(newOffer);
+          state[item.id].offerId = offId;
+          state[item.id].customUnit = null;
+          state[item.id].checked = true;
+        }
+      }
 
-      state[itemId].offerId = offId;
-      state[itemId].customUnit = null;
-      state[itemId].checked = true;
+      upsertCatalogEntry({
+        name: entry.name,
+        category: item.category || entry.category,
+        unit,
+        lastPrice: price,
+        lastStore: store,
+        lastNote: note
+      });
 
       document.getElementById('exPrice').value = '';
       document.getElementById('exNote').value = '';
@@ -1169,6 +1361,7 @@
       const newItem = { id: nextId, name, category, unit, aprox: price, offers };
       ITEMS.push(newItem);
       customData.newItems.push(newItem);
+      upsertCatalogEntry({ name, category, unit, lastPrice: price, lastStore: store, lastNote: note });
 
       state[nextId] = {
         checked: Boolean(store && price > 0),
@@ -1233,6 +1426,7 @@
       it.unit = unit;
       it.aprox = price;
       customData.itemMeta[id] = { name, category, unit, aprox: price };
+      upsertCatalogEntry({ name, category, unit, lastPrice: price, lastStore: store, lastNote: note });
 
       state[id].qty = qty;
       state[id].customUnit = null;

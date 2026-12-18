@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lista-compras-brusque-v44';
+const CACHE_NAME = 'lista-compras-brusque-v45';
 const ASSETS = [
   './',
   './index.html',
@@ -27,7 +27,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first para HTML/JS (garante que o botão "Atualizar" puxe a versão nova)
 self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate' || event.request.url.endsWith('.html')) {
     event.respondWith(
