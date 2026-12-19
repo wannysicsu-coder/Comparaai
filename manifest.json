@@ -1,17 +1,15 @@
 {
-  "name": "Lista de Compras Brusque",
-  "short_name": "Compras Brusque",
-  "description": "Organize suas compras e economize no mercado! Compare preços de diferentes lojas lado a lado, calcule descontos de atacado por quantidade automaticamente e acompanhe o total real dos itens marcados em uma barra fixa.",
+  "name": "COMPARAAÍ",
+  "short_name": "COMPARAAÍ",
+  "description": "Comparador de preços, lista de compras e catálogo persistente.",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#16a34a",
-  "orientation": "portrait",
+  "background_color": "#09111a",
+  "theme_color": "#10b981",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f172a'/%3E%3Crect x='24' y='24' width='464' height='464' rx='80' fill='%2316a34a'/%3E%3Cpath d='M136 160h34l32 152h168l28-104H188' fill='none' stroke='%23ffffff' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='220' cy='368' r='22' fill='%23ffffff'/%3E%3Ccircle cx='352' cy='368' r='22' fill='%23ffffff'/%3E%3C/svg%3E",
-      "sizes": "any",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2309111a'/%3E%3Cpath d='M36 52h18l16 66h68l16-48H62' fill='none' stroke='%2310b981' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='78' cy='142' r='10' fill='%2334d399'/%3E%3Ccircle cx='130' cy='142' r='10' fill='%2334d399'/%3E%3C/svg%3E",
+      "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }

@@ -3,253 +3,322 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>COMPARAAÍ (v45)</title>
+  <title>COMPARAAÍ (v46)</title>
+  <meta name="application-name" content="COMPARAAÍ">
+  <meta name="apple-mobile-web-app-title" content="COMPARAAÍ">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#16a34a">
+  <meta name="theme-color" content="#10b981">
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-hover: #263449;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #16a34a;
-      --accent-hover: #15803d;
-      --border: #334155;
-      --danger: #ef4444;
-      --warn: #f59e0b;
+      --bg: #070d14;
+      --header-bg: #0b141e;
+      --card: #101c28;
+      --card-elev: #152535;
+      --text: #f1f5f9;
+      --muted: #8fa1b3;
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --border: rgba(148, 163, 184, 0.16);
+      --danger: #f87171;
+      --warn: #fbbf24;
       --info: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 110px; line-height: 1.4; }
-    header { background: #0b1120; padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
-    header h1 { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .header-right { display: flex; align-items: center; gap: 6px; }
-    .badge-v { font-size: 0.7rem; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
-    .btn-update {
-      padding: 4px 9px; border-radius: 999px; border: 1px solid #38bdf8;
-      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; font-size: 0.72rem;
-      font-weight: 700; cursor: pointer;
+    body { background: radial-gradient(circle at top, #0d1b2a 0%, var(--bg) 55%); color: var(--text); padding-bottom: 112px; line-height: 1.45; min-height: 100vh; }
+    header {
+      background: rgba(11, 20, 30, 0.92); backdrop-filter: blur(12px);
+      padding: 14px 16px 12px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 40;
     }
+    .header-inner, .wrap-main { max-width: 960px; margin: 0 auto; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.01em; }
+    .brand svg { color: var(--accent-bright); flex-shrink: 0; }
+    .badge-v {
+      font-size: 0.68rem; background: var(--accent-soft); color: var(--accent-bright);
+      border: 1px solid rgba(52, 211, 153, 0.35); padding: 2px 8px; border-radius: 999px; font-weight: 700;
+    }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .btn-icon, .btn-update {
+      display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-icon { width: 32px; padding: 0; justify-content: center; color: var(--muted); }
+    .btn-update { border-color: rgba(52, 211, 153, 0.35); color: var(--accent-bright); background: var(--accent-soft); }
     .update-banner {
-      display: none; margin-top: 8px; padding: 8px 10px; border-radius: 8px;
-      background: #082f49; border: 1px solid #38bdf8; color: #e0f2fe;
-      font-size: 0.8rem; align-items: center; justify-content: space-between; gap: 8px;
+      display: none; margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #d1fae5; font-size: 0.8rem; align-items: center; justify-content: space-between; gap: 8px;
     }
     .update-banner.show { display: flex; }
-    .controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .search-wrap { position: relative; margin-top: 12px; }
+    .search-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
     input[type="text"], input[type="number"], select {
-      padding: 9px 12px; border-radius: 8px;
+      padding: 10px 12px; border-radius: 11px;
       border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.9rem;
     }
-    .controls input[type="text"] { flex: 1; min-width: 140px; }
-    .btn {
-      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    .search-wrap input[type="text"] { width: 100%; padding-left: 38px; border-radius: 12px; }
+    .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .segmented {
+      display: inline-flex; background: var(--card); border: 1px solid var(--border);
+      border-radius: 11px; padding: 3px; gap: 2px;
     }
-    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .filters { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; }
-    .filters .btn { white-space: nowrap; font-size: 0.76rem; padding: 6px 10px; }
-    
-    .cat-filters { display: flex; gap: 6px; margin-top: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .seg-btn {
+      padding: 6px 13px; border-radius: 8px; border: none; background: transparent;
+      color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--accent); color: #052e16; font-weight: 700; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .btn.active { background: var(--accent-soft); border-color: rgba(52, 211, 153, 0.45); color: var(--accent-bright); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #042113; font-weight: 700; }
+    .filters { display: flex; gap: 7px; margin-top: 10px; overflow-x: auto; padding-bottom: 2px; }
+    .filters .btn { white-space: nowrap; border-radius: 999px; padding: 6px 12px; font-size: 0.76rem; }
+    .cat-filters { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; }
     .cat-filters:empty, .cat-filters.is-hidden { display: none; margin-top: 0; padding: 0; }
+    .cat-filters .btn { white-space: nowrap; border-radius: 999px; font-size: 0.72rem; padding: 5px 10px; }
+    .quick-actions {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border); font-size: 0.76rem;
+    }
+    .quick-actions.visible { display: flex; }
+    .quick-label { color: var(--muted); font-weight: 600; }
+    .quick-links { display: flex; gap: 12px; }
+    .quick-link {
+      background: none; border: none; font-size: 0.76rem; font-weight: 600; cursor: pointer; padding: 2px 0;
+    }
+    .quick-link.warn { color: var(--warn); }
+    .quick-link.danger { color: var(--danger); }
+    main { padding: 12px 16px; max-width: 960px; margin: 0 auto; }
+    .store-summary {
+      background: linear-gradient(145deg, rgba(16, 28, 40, 0.95), rgba(11, 20, 30, 0.95));
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-top: 12px;
+    }
+    .store-summary-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .store-summary-title { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .store-summary-meta { font-size: 0.75rem; color: var(--muted); }
+    .summary-total-only {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(7, 13, 20, 0.55); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .summary-total-val { font-size: 1.25rem; font-weight: 800; color: var(--accent-bright); }
+    .store-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .store-pill {
+      background: var(--card-elev); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .store-pill.best { border-color: rgba(52, 211, 153, 0.55); background: rgba(16, 185, 129, 0.1); }
+    .store-pill-name { font-size: 0.74rem; color: var(--info); font-weight: 700; display: flex; justify-content: space-between; }
+    .store-pill-val { font-size: 0.95rem; font-weight: 800; color: var(--accent-bright); }
+    .store-pill-sub { font-size: 0.68rem; color: var(--muted); }
     .empty-state {
-      background: var(--card); border: 1px dashed var(--border); border-radius: 14px;
-      padding: 36px 18px; text-align: center; color: var(--muted);
+      background: linear-gradient(180deg, rgba(16, 28, 40, 0.8), rgba(11, 20, 30, 0.9));
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 42px 20px; text-align: center; color: var(--muted);
     }
     .empty-state-icon {
-      font-size: 3rem; opacity: 0.28; filter: grayscale(1); margin-bottom: 8px; line-height: 1;
+      width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 24px;
+      background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(52, 211, 153, 0.2);
+      display: flex; align-items: center; justify-content: center; color: rgba(143, 161, 179, 0.65);
     }
-    .empty-state-title { font-size: 0.96rem; font-weight: 700; color: #94a3b8; opacity: 0.85; }
-    .empty-state-sub { font-size: 0.78rem; color: #64748b; margin-top: 4px; }
-    .catalog-hint {
-      font-size: 0.72rem; color: #7dd3fc; background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px;
-      padding: 6px 8px; margin-bottom: 8px;
-    }
-    .btn-del-cat {
-      background: transparent; border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5;
-      font-size: 0.74rem; padding: 7px 10px; border-radius: 8px; cursor: pointer;
-    }
-
-    .cat-filters .btn { white-space: nowrap; font-size: 0.72rem; padding: 5px 9px; border-color: #475569; }
-    .cat-filters .btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
-    .bulk-actions {
-      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .btn-warn { background: #451a03; border-color: #d97706; color: #fde68a; }
-    .btn-danger { background: #450a0a; border-color: #dc2626; color: #fca5a5; }
-    main { padding: 12px 14px; max-width: 960px; margin: 0 auto; }
+    .empty-state-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .empty-state-sub { font-size: 0.84rem; color: var(--muted); margin-top: 6px; max-width: 340px; margin-left: auto; margin-right: auto; }
+    .empty-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 10px; transition: border-color 0.15s;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px; margin-bottom: 10px;
     }
-    .card.checked { border-color: var(--accent); background: #13221d; }
+    .card.checked { border-color: rgba(52, 211, 153, 0.5); background: rgba(16, 185, 129, 0.06); }
     .card-top { display: flex; align-items: flex-start; gap: 10px; }
-    .chk { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; cursor: pointer; flex-shrink: 0; }
+    .chk { width: 20px; height: 20px; accent-color: var(--accent); margin-top: 2px; cursor: pointer; flex-shrink: 0; }
     .item-info { flex: 1; min-width: 0; }
-    .item-title { font-weight: 700; font-size: 0.98rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .item-title-actions { display: flex; gap: 4px; flex-shrink: 0; }
-    .item-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; align-items: center; }
+    .item-title { font-weight: 700; font-size: 0.96rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .item-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
     .meta-chip {
-      font-size: 0.67rem; font-weight: 700; padding: 1px 6px; border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.3); color: #cbd5e1;
+      font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12); color: var(--muted);
     }
-    .meta-chip.cat { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc; }
-    .meta-chip.unit { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.35); color: #fde047; }
-    .item-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .qty-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-    .qty-box { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #0f172a; }
-    .qty-box button { width: 30px; height: 28px; border: none; background: transparent; color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer; }
-    .qty-box span { min-width: 34px; text-align: center; font-size: 0.86rem; font-weight: 700; padding: 0 4px; }
+    .meta-chip.cat { background: rgba(56, 189, 248, 0.12); color: var(--info); }
+    .meta-chip.unit { background: rgba(251, 191, 36, 0.12); color: var(--warn); }
+    .item-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .qty-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .qty-box { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
+    .qty-box button { width: 30px; height: 28px; border: none; background: transparent; color: var(--text); font-weight: 700; cursor: pointer; }
+    .qty-box span { min-width: 38px; text-align: center; font-size: 0.84rem; font-weight: 700; padding: 0 4px; }
     .real-price-wrap { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
     .real-price-btn {
-      background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.45);
-      color: #4ade80; font-size: 0.9rem; font-weight: 700; padding: 3px 8px;
-      border-radius: 7px; cursor: pointer;
+      background: var(--accent-soft); border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--accent-bright); font-size: 0.88rem; font-weight: 700; padding: 3px 9px; border-radius: 8px; cursor: pointer;
     }
-    .clear-custom-btn {
-      background: #1e293b; border: 1px solid var(--border); color: var(--muted);
-      font-size: 0.7rem; padding: 3px 6px; border-radius: 6px; cursor: pointer;
+    .clear-custom-btn, .btn-edit-item, .btn-del-item {
+      font-size: 0.72rem; padding: 3px 8px; border-radius: 8px; cursor: pointer; background: transparent;
     }
+    .clear-custom-btn { border: 1px solid var(--border); color: var(--muted); }
+    .btn-edit-item { border: 1px solid rgba(56, 189, 248, 0.35); color: var(--info); }
+    .btn-del-item { border: 1px solid rgba(248, 113, 113, 0.35); color: var(--danger); }
     .store-badge-chip {
-      font-size: 0.7rem; font-weight: 700; color: #38bdf8;
-      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+      font-size: 0.7rem; font-weight: 700; color: var(--info);
+      background: rgba(56, 189, 248, 0.12); padding: 2px 8px; border-radius: 999px;
     }
-    .btn-edit-item {
-      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc;
-      font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; cursor: pointer;
-    }
-    .btn-del-item {
-      background: transparent; border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5;
-      font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; cursor: pointer;
-    }
-    .offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 6px; margin-top: 8px; }
+    .offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 6px; margin-top: 10px; }
     .offer-btn {
-      text-align: left; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
-      background: #0f172a; color: var(--text); font-size: 0.78rem; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+      text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.78rem; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
     }
-    .offer-btn.selected { border-color: var(--accent); background: #052e16; }
+    .offer-btn.selected { border-color: var(--accent); background: rgba(16, 185, 129, 0.12); }
     .offer-store { font-weight: 700; font-size: 0.74rem; color: var(--info); display: flex; justify-content: space-between; gap: 4px; }
-    .offer-tag { font-size: 0.65rem; background: var(--accent); color: #fff; padding: 1px 5px; border-radius: 4px; }
+    .offer-tag { font-size: 0.64rem; background: var(--accent); color: #052e16; padding: 1px 6px; border-radius: 999px; font-weight: 700; }
     .offer-val { font-weight: 700; font-size: 0.86rem; }
     .offer-note { font-size: 0.69rem; color: var(--muted); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; background: var(--card); border-radius: 10px; overflow: hidden; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #0b1120; color: var(--muted); font-weight: 600; }
-    .store-summary {
-      background: #0b1120; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 12px;
-    }
-    .store-summary-title {
-      font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;
-    }
-    .store-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 6px;
-    }
-    .store-pill {
-      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 8px; display: flex; flex-direction: column; gap: 2px;
-    }
-    .store-pill.best { border-color: var(--accent); background: #052e16; }
-    .store-pill-name { font-size: 0.72rem; color: var(--info); font-weight: 700; display: flex; justify-content: space-between; }
-    .store-pill-val { font-size: 0.9rem; font-weight: 800; color: #4ade80; }
-    .store-pill-sub { font-size: 0.66rem; color: var(--muted); }
-    .summary-total-only {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: var(--card); border-radius: 14px; overflow: hidden; }
+    th, td { padding: 9px 7px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--header-bg); color: var(--muted); font-weight: 600; }
+    .fab-calc {
+      position: fixed; bottom: 80px; right: 16px; width: 50px; height: 50px;
+      border-radius: 16px; background: var(--card-elev); color: var(--accent-bright);
+      border: 1px solid rgba(52, 211, 153, 0.45); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 55; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
     .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #0b1120;
-      border-top: 2px solid var(--accent); padding: 10px 16px; display: flex;
-      justify-content: space-between; align-items: center; z-index: 50;
-      box-shadow: 0 -6px 20px rgba(0,0,0,0.45);
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(11, 20, 30, 0.92); backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(52, 211, 153, 0.35); padding: 11px 16px; z-index: 50;
     }
+    .bottom-bar-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
     .bb-label { font-size: 0.74rem; color: var(--muted); }
-    .bb-total { font-size: 1.25rem; font-weight: 800; color: #4ade80; }
+    .bb-total { font-size: 1.24rem; font-weight: 800; color: var(--accent-bright); }
     .bb-count { font-size: 0.84rem; font-weight: 700; color: var(--text); text-align: right; }
-    .fab-calc {
-      position: fixed; bottom: 72px; right: 14px; width: 48px; height: 48px;
-      border-radius: 50%; background: var(--info); color: #0b1120; border: none;
-      font-size: 1.3rem; font-weight: 800; cursor: pointer; z-index: 55;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
-    }
     .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      z-index: 60; align-items: center; justify-content: center; padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 12, 0.76);
+      backdrop-filter: blur(4px); z-index: 60; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 16px;
+      background: var(--header-bg); border: 1px solid var(--border); border-radius: 18px;
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 18px;
     }
-    .modal h2 { font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-    .field { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.88rem; margin-bottom: 8px; }
+    .modal h2 { font-size: 1rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .field { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.88rem; margin-bottom: 9px; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .catalog-hint {
+      font-size: 0.74rem; color: var(--info); background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
+    }
+    .btn-del-cat { background: transparent; border: 1px solid rgba(248, 113, 113, 0.4); color: var(--danger); font-size: 0.76rem; padding: 8px 11px; border-radius: 10px; cursor: pointer; }
     .calc-disp {
-      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: #0f172a; color: #4ade80; font-size: 1.2rem; text-align: right; margin-bottom: 8px;
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--accent-bright); font-size: 1.25rem; text-align: right; margin-bottom: 10px;
     }
     .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .calc-grid button { padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .calc-grid button { padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer; }
     .comp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .comp-row input { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); }
-    .comp-res { font-size: 0.86rem; background: #052e16; border: 1px solid var(--accent); border-radius: 8px; padding: 8px; margin-top: 8px; }
+    .comp-res { font-size: 0.86rem; background: var(--accent-soft); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 10px; padding: 10px; margin-top: 8px; }
   </style>
 </head>
 <body>
   <header>
-    <h1>
-      <span>🛒 COMPARAAÍ</span>
-      <span class="header-right">
-        <button class="btn-update" type="button" id="btnCheckUpdate" onclick="checkAppUpdate()" title="Verificar e atualizar app">↻ Atualizar</button>
-        <span class="badge-v">v45</span>
-      </span>
-    </h1>
-    <div class="update-banner" id="updateBanner">
-      <span>Nova versão disponível!</span>
-      <button class="btn btn-primary" type="button" style="padding:4px 10px;font-size:0.76rem;" onclick="applyPendingUpdate()">Atualizar agora</button>
-    </div>
-    <div class="controls">
-      <input type="text" id="searchInput" placeholder="Buscar produto...">
-      <button class="btn active" id="btnChecklist" onclick="setView('checklist')">Checklist</button>
-      <button class="btn" id="btnTable" onclick="setView('table')">Tabela</button>
-      <button class="btn btn-primary" type="button" onclick="toggleAddModal(true)">+ Produto</button>
-    </div>
-    <div class="filters">
-      <button class="btn active" id="filterAllBtn" data-f="all" onclick="setFilter('all', this)">Todos</button>
-      <button class="btn" data-f="checked" onclick="setFilter('checked', this)">Marcados</button>
-      <button class="btn" data-f="pending" onclick="setFilter('pending', this)">Pendentes</button>
-      <button class="btn" data-f="nooffer" onclick="setFilter('nooffer', this)">Sem oferta</button>
-    </div>
-    <div class="cat-filters" id="catFiltersBar"></div>
-    <div class="bulk-actions">
-      <button class="btn btn-warn" type="button" onclick="uncheckAll()">Desmarcar tudo</button>
-      <button class="btn btn-danger" type="button" onclick="clearAllList()">Excluir tudo</button>
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>
+            <path d="M2.5 3h3l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.5L21 7H6.4"/>
+          </svg>
+          <span>COMPARAAÍ</span>
+          <span class="badge-v">v46</span>
+        </div>
+        <div class="header-actions">
+          <button class="btn-update" type="button" id="btnCheckUpdate" onclick="checkAppUpdate()" title="Verificar e atualizar app">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+            </svg>
+            <span>Atualizar</span>
+          </button>
+          <button class="btn-icon" type="button" onclick="toggleAddModal(true)" title="Abrir catálogo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="update-banner" id="updateBanner">
+        <span>Nova versão disponível!</span>
+        <button class="btn btn-primary" type="button" style="padding:5px 11px;font-size:0.76rem;" onclick="applyPendingUpdate()">Atualizar agora</button>
+      </div>
+
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Buscar produto...">
+      </div>
+
+      <div class="action-bar">
+        <div class="segmented" role="tablist" aria-label="Modo de visualização">
+          <button class="seg-btn active" id="btnChecklist" type="button" onclick="setView('checklist')">Checklist</button>
+          <button class="seg-btn" id="btnTable" type="button" onclick="setView('table')">Tabela</button>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="toggleAddModal(true)">+ Adicionar Produto</button>
+      </div>
+
+      <div class="filters">
+        <button class="btn active" id="filterAllBtn" data-f="all" onclick="setFilter('all', this)">Todos</button>
+        <button class="btn" data-f="checked" onclick="setFilter('checked', this)">Marcados</button>
+        <button class="btn" data-f="pending" onclick="setFilter('pending', this)">Pendentes</button>
+        <button class="btn" data-f="nooffer" onclick="setFilter('nooffer', this)">Sem oferta</button>
+      </div>
+
+      <div class="cat-filters" id="catFiltersBar"></div>
+
+      <div class="quick-actions" id="quickActionsBar">
+        <span class="quick-label">Ações Rápidas</span>
+        <div class="quick-links">
+          <button class="quick-link warn" type="button" onclick="uncheckAll()">Desmarcar tudo</button>
+          <button class="quick-link danger" type="button" onclick="clearAllList()">Limpar lista</button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <div style="max-width:960px;margin:10px auto 0;padding:0 14px;">
-    <div class="store-summary" id="storeSummaryBox"></div>
+  <div class="wrap-main">
+    <div style="padding:0 16px;">
+      <div class="store-summary" id="storeSummaryBox"></div>
+    </div>
   </div>
   <main id="appContainer"></main>
 
-  <button class="fab-calc" onclick="toggleCalc(true)" title="Calculadora">🧮</button>
+  <button class="fab-calc" type="button" onclick="toggleCalc(true)" title="Calculadora">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="2" width="16" height="20" rx="2.5"/><line x1="8" y1="6.5" x2="16" y2="6.5"/>
+      <circle cx="8.5" cy="11.5" r="1"/><circle cx="12" cy="11.5" r="1"/><circle cx="15.5" cy="11.5" r="1"/>
+      <circle cx="8.5" cy="15.5" r="1"/><circle cx="12" cy="15.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/>
+    </svg>
+  </button>
 
   <div class="bottom-bar">
-    <div>
-      <div class="bb-label">Total Real (Marcados)</div>
-      <div class="bb-total" id="bbTotal">R$ 0,00</div>
-    </div>
-    <div class="bb-count">
-      <div id="bbCount">0 / 0 marcados</div>
-      <div class="bb-label" id="bbRef">Ref. lista: R$ 0,00</div>
+    <div class="bottom-bar-inner">
+      <div>
+        <div class="bb-label">Total Real (Marcados)</div>
+        <div class="bb-total" id="bbTotal">R$ 0,00</div>
+      </div>
+      <div class="bb-count">
+        <div id="bbCount">0 / 0 marcados</div>
+        <div class="bb-label" id="bbRef">Ref. lista: R$ 0,00</div>
+      </div>
     </div>
   </div>
 
@@ -271,7 +340,7 @@
           <button onclick="cPress('7')">7</button><button onclick="cPress('8')">8</button><button onclick="cPress('9')">9</button><button onclick="cPress('*')">×</button>
           <button onclick="cPress('4')">4</button><button onclick="cPress('5')">5</button><button onclick="cPress('6')">6</button><button onclick="cPress('-')">−</button>
           <button onclick="cPress('1')">1</button><button onclick="cPress('2')">2</button><button onclick="cPress('3')">3</button><button onclick="cPress('+')">+</button>
-          <button onclick="cPress('0')">0</button><button onclick="cPress('.')">.</button><button onclick="cPress('BS')">⌫</button><button style="background:#16a34a;color:#fff" onclick="cPress('=')">=</button>
+          <button onclick="cPress('0')">0</button><button onclick="cPress('.')">.</button><button onclick="cPress('BS')">⌫</button><button style="background:var(--accent);color:#052e16" onclick="cPress('=')">=</button>
         </div>
       </div>
       <div id="calcComp" style="display:none;">
@@ -288,15 +357,15 @@
     </div>
   </div>
 
-  <!-- Cadastrar Produto / Oferta -->
+  <!-- Cadastrar Produto / Catálogo -->
   <div class="modal-bg" id="addModal">
     <div class="modal">
       <h2>
-        <span>➕ Cadastrar Preço / Produto</span>
+        <span>Cadastrar Preço / Produto</span>
         <button class="btn" type="button" onclick="toggleAddModal(false)">✕</button>
       </h2>
       <div class="tabs">
-        <button class="btn active" id="tabAddExisting" type="button" onclick="setAddTab('existing')">Produto já listado</button>
+        <button class="btn active" id="tabAddExisting" type="button" onclick="setAddTab('existing')">Do catálogo</button>
         <button class="btn" id="tabAddNew" type="button" onclick="setAddTab('new')">Novo produto</button>
       </div>
 
@@ -324,12 +393,12 @@
           </div>
         </div>
 
-        <label class="item-sub" for="exNote">Observação (opcional — marca, peso, atacado):</label>
+        <label class="item-sub" for="exNote">Observação (opcional):</label>
         <input class="field" type="text" id="exNote" placeholder="Ex.: 5kg / oferta do dia">
 
         <div class="modal-actions">
           <button class="btn btn-primary" type="button" onclick="saveExistingProductOffer()">Adicionar à lista</button>
-          <button class="btn-del-cat" type="button" onclick="removeSelectedFromCatalog()" title="Apagar este item do catálogo permanente">Apagar do catálogo</button>
+          <button class="btn-del-cat" type="button" onclick="removeSelectedFromCatalog()">Apagar do catálogo</button>
           <button class="btn" type="button" onclick="toggleAddModal(false)">Cancelar</button>
         </div>
       </div>
@@ -389,14 +458,12 @@
   <div class="modal-bg" id="editModal">
     <div class="modal">
       <h2>
-        <span>✎ Editar Produto</span>
+        <span>Editar Produto</span>
         <button class="btn" type="button" onclick="toggleEditModal(false)">✕</button>
       </h2>
       <input type="hidden" id="edItemId">
-
       <label class="item-sub" for="edName">Nome do produto:</label>
       <input class="field" type="text" id="edName">
-
       <div class="field-row">
         <div>
           <label class="item-sub" for="edCategory">Categoria:</label>
@@ -417,11 +484,9 @@
           </select>
         </div>
       </div>
-
       <label class="item-sub" for="edStore">Mercado (vincular ou trocar):</label>
       <select class="field" id="edStore" onchange="handleStoreSelectChange('edStore','edCustomStore')"></select>
       <input class="field" type="text" id="edCustomStore" placeholder="Nome do novo mercado..." style="display:none;">
-
       <div class="field-row">
         <div>
           <label class="item-sub" for="edPrice">Preço unit./kg/L (R$):</label>
@@ -432,10 +497,8 @@
           <input class="field" type="number" step="0.1" id="edQty" min="0.1">
         </div>
       </div>
-
       <label class="item-sub" for="edNote">Observação:</label>
       <input class="field" type="text" id="edNote" placeholder="Ex.: oferta, marca, embalagem">
-
       <div class="modal-actions">
         <button class="btn btn-primary" type="button" onclick="saveEditedItem()">Salvar alterações</button>
         <button class="btn" type="button" onclick="toggleEditModal(false)">Cancelar</button>
@@ -444,25 +507,18 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v45';
+    const STORAGE_KEY = 'lista_compras_brusque_v46';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
     const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
-    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v45';
-    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v45';
+    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v46';
+    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v46';
     const CATALOG_KEY = 'comparaai_catalog_v45';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v44','lista_compras_brusque_v43',
-      'lista_compras_brusque_v42','lista_compras_brusque_v41','lista_compras_brusque_v40','lista_compras_brusque_v39'
+      'lista_compras_brusque_user_state','lista_compras_brusque_v45','lista_compras_brusque_v44',
+      'lista_compras_brusque_v43','lista_compras_brusque_v42','lista_compras_brusque_v41'
     ];
 
-    const BASE_STORES = [
-      'Komprão',
-      'Komprão (Clube K)',
-      'Fort Atacadista',
-      'Archer',
-      'Stock Archer'
-    ];
-
+    const BASE_STORES = ['Komprão', 'Komprão (Clube K)', 'Fort Atacadista', 'Archer', 'Stock Archer'];
     const CATEGORIES = [
       { id: 'all', label: 'Todas categorias' },
       { id: 'basicos', label: 'Itens básicos' },
@@ -591,23 +647,15 @@
     let currentCategory = 'all';
     let waitingWorker = null;
 
-    
-    function normalizeItemKey(name) {
-      return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
-    }
-
-    function saveCatalog() {
-      try { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); } catch(e){}
-    }
-
+    function normalizeItemKey(name) { return String(name || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+    function saveCatalog() { try { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); } catch(e){} }
     function upsertCatalogEntry(entry) {
       const name = String(entry.name || '').trim();
       if (!name) return;
       const key = normalizeItemKey(name);
       const existing = catalog.find(c => normalizeItemKey(c.name) === key);
       const payload = {
-        key,
-        name,
+        key, name,
         category: entry.category || 'outros',
         unit: entry.unit || 'un',
         lastPrice: (typeof entry.lastPrice === 'number' && !Number.isNaN(entry.lastPrice)) ? Number(entry.lastPrice.toFixed(2)) : 0,
@@ -616,19 +664,18 @@
         updatedAt: Date.now()
       };
       if (existing) {
-        existing.name = payload.name;
-        existing.category = payload.category;
-        existing.unit = payload.unit;
-        if (payload.lastPrice > 0) existing.lastPrice = payload.lastPrice;
-        if (payload.lastStore) existing.lastStore = payload.lastStore;
-        if (payload.lastNote) existing.lastNote = payload.lastNote;
-        existing.updatedAt = payload.updatedAt;
+        Object.assign(existing, {
+          name: payload.name, category: payload.category, unit: payload.unit,
+          lastPrice: payload.lastPrice > 0 ? payload.lastPrice : existing.lastPrice,
+          lastStore: payload.lastStore || existing.lastStore,
+          lastNote: payload.lastNote || existing.lastNote,
+          updatedAt: payload.updatedAt
+        });
       } else {
         catalog.unshift(payload);
       }
       saveCatalog();
     }
-
     function loadCatalog() {
       try {
         const raw = localStorage.getItem(CATALOG_KEY);
@@ -637,39 +684,25 @@
           catalog = Array.isArray(parsed) ? parsed.filter(c => c && c.name) : [];
         }
       } catch(e){ catalog = []; }
-      // Seed catalog with any active ITEMS that aren't in catalog yet
       ITEMS.forEach(it => {
         const key = normalizeItemKey(it.name);
         if (!catalog.some(c => normalizeItemKey(c.name) === key)) {
           const off = (it.offers && it.offers.length) ? (it.offers.find(o => o.rec) || it.offers[0]) : null;
           catalog.push({
-            key,
-            name: it.name,
-            category: it.category || 'outros',
-            unit: it.unit || 'un',
-            lastPrice: off ? off.price : (it.aprox || 0),
-            lastStore: off ? off.store : '',
-            lastNote: off ? (off.note || '') : '',
-            updatedAt: 0
+            key, name: it.name, category: it.category || 'outros', unit: it.unit || 'un',
+            lastPrice: off ? off.price : (it.aprox || 0), lastStore: off ? off.store : '',
+            lastNote: off ? (off.note || '') : '', updatedAt: 0
           });
         }
       });
       saveCatalog();
     }
-
-    function getCategoryLabel(id) {
-      const found = CATEGORIES.find(c => c.id === id);
-      return found ? found.label : 'Outros';
-    }
-
+    function getCategoryLabel(id) { const found = CATEGORIES.find(c => c.id === id); return found ? found.label : 'Outros'; }
     function getAllStoresList() {
       const list = [...BASE_STORES];
-      customStores.forEach(s => {
-        if (s && !list.some(b => b.toLowerCase() === s.toLowerCase())) list.push(s);
-      });
+      customStores.forEach(s => { if (s && !list.some(b => b.toLowerCase() === s.toLowerCase())) list.push(s); });
       return list;
     }
-
     function populateStoreSelect(selectId, selectedVal, includeEmpty) {
       const sel = document.getElementById(selectId);
       if (!sel) return;
@@ -678,18 +711,14 @@
       html += stores.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
       html += '<option value="__new__">+ Novo mercado...</option>';
       sel.innerHTML = html;
-      if (selectedVal && [...sel.options].some(o => o.value === selectedVal)) {
-        sel.value = selectedVal;
-      } else if (selectedVal && selectedVal !== '__new__') {
+      if (selectedVal && [...sel.options].some(o => o.value === selectedVal)) sel.value = selectedVal;
+      else if (selectedVal && selectedVal !== '__new__') {
         customStores.push(selectedVal);
         const opt = document.createElement('option');
-        opt.value = selectedVal;
-        opt.textContent = selectedVal;
-        sel.insertBefore(opt, sel.lastElementChild);
-        sel.value = selectedVal;
+        opt.value = selectedVal; opt.textContent = selectedVal;
+        sel.insertBefore(opt, sel.lastElementChild); sel.value = selectedVal;
       }
     }
-
     function handleStoreSelectChange(selectId, inputId) {
       const sel = document.getElementById(selectId);
       const inp = document.getElementById(inputId);
@@ -698,107 +727,59 @@
       inp.style.display = isNew ? 'block' : 'none';
       if (isNew) inp.focus();
     }
-
     function resolveStoreFromForm(selectId, inputId) {
       const sel = document.getElementById(selectId);
       if (!sel) return '';
       if (sel.value === '__new__') {
         const val = (document.getElementById(inputId).value || '').trim();
-        if (val && !customStores.some(s => s.toLowerCase() === val.toLowerCase())) {
-          customStores.push(val);
-        }
+        if (val && !customStores.some(s => s.toLowerCase() === val.toLowerCase())) customStores.push(val);
         return val;
       }
       return sel.value;
     }
-
     function suggestUnitByCategory(catId, unitId) {
       const cat = document.getElementById(catId)?.value;
       const unitEl = document.getElementById(unitId);
-      if (!unitEl) return;
-      if (cat === 'verduras' || cat === 'carnes') {
-        unitEl.value = 'kg';
-      }
+      if (unitEl && (cat === 'verduras' || cat === 'carnes')) unitEl.value = 'kg';
     }
-
     function loadState() {
       let loaded = null;
-      try {
-        if (location.hash && location.hash.startsWith('#state=')) {
-          loaded = JSON.parse(decodeURIComponent(location.hash.slice(7)));
-        }
-      } catch(e){}
-      if (!loaded) {
-        try {
-          if (window.name && window.name.startsWith('LCB_STATE:')) {
-            loaded = JSON.parse(window.name.slice(10));
-          }
-        } catch(e){}
-      }
+      try { if (location.hash && location.hash.startsWith('#state=')) loaded = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch(e){}
+      if (!loaded) { try { if (window.name && window.name.startsWith('LCB_STATE:')) loaded = JSON.parse(window.name.slice(10)); } catch(e){} }
       if (!loaded) {
         for (const k of [STORAGE_KEY, ...OLD_KEYS]) {
-          try {
-            const raw = localStorage.getItem(k);
-            if (raw) { loaded = JSON.parse(raw); break; }
-          } catch(e){}
+          try { const raw = localStorage.getItem(k); if (raw) { loaded = JSON.parse(raw); break; } } catch(e){}
         }
       }
       try {
         const rawCustom = localStorage.getItem(CUSTOM_DATA_KEY);
         if (rawCustom) {
-          const parsed = JSON.parse(rawCustom);
+          const p = JSON.parse(rawCustom);
           customData = {
-            newItems: Array.isArray(parsed.newItems) ? parsed.newItems : [],
-            extraOffers: (parsed.extraOffers && typeof parsed.extraOffers === 'object') ? parsed.extraOffers : {},
-            itemMeta: (parsed.itemMeta && typeof parsed.itemMeta === 'object') ? parsed.itemMeta : {}
+            newItems: Array.isArray(p.newItems) ? p.newItems : [],
+            extraOffers: (p.extraOffers && typeof p.extraOffers === 'object') ? p.extraOffers : {},
+            itemMeta: (p.itemMeta && typeof p.itemMeta === 'object') ? p.itemMeta : {}
           };
         }
       } catch(e){}
       try {
         const rawDel = localStorage.getItem(DELETED_IDS_KEY);
-        if (rawDel) {
-          const parsedDel = JSON.parse(rawDel);
-          deletedIds = Array.isArray(parsedDel) ? parsedDel.map(Number) : [];
-        }
+        if (rawDel) { const p = JSON.parse(rawDel); deletedIds = Array.isArray(p) ? p.map(Number) : []; }
       } catch(e){}
       try {
-        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43', 'lista_compras_brusque_custom_stores_v42']) {
+        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v45', 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43']) {
           const rawStores = localStorage.getItem(sk);
-          if (rawStores) {
-            const parsedStores = JSON.parse(rawStores);
-            customStores = Array.isArray(parsedStores) ? parsedStores.filter(Boolean) : [];
-            break;
-          }
+          if (rawStores) { const p = JSON.parse(rawStores); customStores = Array.isArray(p) ? p.filter(Boolean) : []; break; }
         }
       } catch(e){}
-
-      // Merge extra offers onto base ITEMS
       Object.keys(customData.extraOffers).forEach(idStr => {
-        const idNum = Number(idStr);
-        const it = ITEMS.find(x => x.id === idNum);
+        const it = ITEMS.find(x => x.id === Number(idStr));
         const list = customData.extraOffers[idStr];
-        if (it && Array.isArray(list)) {
-          list.forEach(off => {
-            if (!it.offers.some(o => o.id === off.id)) {
-              it.offers.unshift(off);
-            }
-          });
-        }
+        if (it && Array.isArray(list)) list.forEach(off => { if (!it.offers.some(o => o.id === off.id)) it.offers.unshift(off); });
       });
-
-      // Append custom new items
       customData.newItems.forEach(ni => {
-        if (!ITEMS.some(x => x.id === ni.id)) {
-          ITEMS.push({
-            ...ni,
-            category: ni.category || 'outros',
-            unit: ni.unit || 'un',
-            offers: Array.isArray(ni.offers) ? ni.offers : []
-          });
-        }
+        if (!ITEMS.some(x => x.id === ni.id)) ITEMS.push({ ...ni, category: ni.category || 'outros', unit: ni.unit || 'un', offers: Array.isArray(ni.offers) ? ni.offers : [] });
       });
-
-      // Apply saved itemMeta edits (name, category, unit, aprox)
       Object.keys(customData.itemMeta || {}).forEach(idStr => {
         const it = ITEMS.find(x => x.id === Number(idStr));
         const meta = customData.itemMeta[idStr];
@@ -809,14 +790,10 @@
           if (typeof meta.aprox === 'number' && !Number.isNaN(meta.aprox)) it.aprox = meta.aprox;
         }
       });
-
       if (deletedIds.length > 0) {
         const delSet = new Set(deletedIds);
-        for (let i = ITEMS.length - 1; i >= 0; i--) {
-          if (delSet.has(ITEMS[i].id)) ITEMS.splice(i, 1);
-        }
+        for (let i = ITEMS.length - 1; i >= 0; i--) if (delSet.has(ITEMS[i].id)) ITEMS.splice(i, 1);
       }
-
       loadCatalog();
       state = loaded || {};
       ITEMS.forEach(it => {
@@ -831,7 +808,6 @@
         }
       });
     }
-
     function saveState() {
       const json = JSON.stringify(state);
       try { localStorage.setItem(STORAGE_KEY, json); } catch(e){}
@@ -842,63 +818,34 @@
       try { localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(deletedIds)); } catch(e){}
       try { localStorage.setItem(CUSTOM_STORES_KEY, JSON.stringify(customStores)); } catch(e){}
     }
-
     function fmt(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
     function fmtQty(q, unit) {
       const n = Number(q || 1);
       const val = Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
-      if (unit === 'kg') return val + ' kg';
-      if (unit === 'L') return val + ' L';
-      return val;
+      return unit === 'kg' ? val + ' kg' : (unit === 'L' ? val + ' L' : val);
     }
-
     function getUnitPrice(item, st) {
       if (typeof st.customUnit === 'number' && !Number.isNaN(st.customUnit)) return st.customUnit;
       if (!item.offers || item.offers.length === 0) return item.aprox || 0;
       const off = item.offers.find(o => o.id === st.offerId) || item.offers[0];
-      if (off.wholesaleMin && st.qty >= off.wholesaleMin) return off.wholesalePrice;
-      return off.price;
+      return (off.wholesaleMin && st.qty >= off.wholesaleMin) ? off.wholesalePrice : off.price;
     }
-
-    function getLineTotal(item, st) {
-      return Number((getUnitPrice(item, st) * st.qty).toFixed(2));
-    }
-
+    function getLineTotal(item, st) { return Number((getUnitPrice(item, st) * st.qty).toFixed(2)); }
     function renderCategoryFilters() {
       const bar = document.getElementById('catFiltersBar');
       if (!bar) return;
-      if (ITEMS.length === 0) {
-        currentCategory = 'all';
-        bar.innerHTML = '';
-        bar.classList.add('is-hidden');
-        return;
-      }
+      if (ITEMS.length === 0) { currentCategory = 'all'; bar.innerHTML = ''; bar.classList.add('is-hidden'); return; }
       const present = new Set(ITEMS.map(it => it.category || 'outros'));
       const activeCats = CATEGORIES.filter(c => c.id !== 'all' && present.has(c.id));
-      if (currentCategory !== 'all' && !present.has(currentCategory)) {
-        currentCategory = 'all';
-      }
-      if (activeCats.length <= 1) {
-        bar.innerHTML = '';
-        bar.classList.add('is-hidden');
-        return;
-      }
+      if (currentCategory !== 'all' && !present.has(currentCategory)) currentCategory = 'all';
+      if (activeCats.length <= 1) { bar.innerHTML = ''; bar.classList.add('is-hidden'); return; }
       bar.classList.remove('is-hidden');
       bar.innerHTML = [
         `<button class="btn ${currentCategory === 'all' ? 'active' : ''}" type="button" onclick="setCategory('all')">Todas (${ITEMS.length})</button>`,
-        ...activeCats.map(c => {
-          const count = ITEMS.filter(it => (it.category || 'outros') === c.id).length;
-          return `<button class="btn ${currentCategory === c.id ? 'active' : ''}" type="button" onclick="setCategory('${c.id}')">${c.label} (${count})</button>`;
-        })
+        ...activeCats.map(c => `<button class="btn ${currentCategory === c.id ? 'active' : ''}" type="button" onclick="setCategory('${c.id}')">${c.label} (${ITEMS.filter(it => (it.category || 'outros') === c.id).length})</button>`)
       ].join('');
     }
-
-    function setCategory(catId) {
-      currentCategory = catId;
-      renderCategoryFilters();
-      render();
-    }
-
+    function setCategory(catId) { currentCategory = catId; renderCategoryFilters(); render(); }
     function normalizeStoreKey(storeName) {
       const s = String(storeName || '').toLowerCase();
       if (!s) return '';
@@ -908,18 +855,14 @@
       if (s.includes('archer')) return 'Archer';
       return storeName.trim();
     }
-
     function renderStoreSummary() {
       const box = document.getElementById('storeSummaryBox');
       if (!box) return;
       const checkedItems = ITEMS.filter(it => state[it.id] && state[it.id].checked);
       const targetItems = checkedItems.length > 0 ? checkedItems : ITEMS;
       const modeLabel = checkedItems.length > 0 ? checkedItems.length + ' marcado(s)' : 'toda a lista';
-
       let totalRef = 0;
       targetItems.forEach(it => { totalRef += getLineTotal(it, state[it.id]); });
-
-      // Group strictly by stores that actually have direct offers on targetItems
       const storeMap = {};
       targetItems.forEach(it => {
         const st = state[it.id];
@@ -928,7 +871,6 @@
           if (!key) return;
           if (!storeMap[key]) storeMap[key] = { label: key, sum: 0, matchedIds: new Set() };
           if (!storeMap[key].matchedIds.has(it.id)) {
-            // Best price in this store for this item
             const sameStoreOffers = it.offers.filter(o => normalizeStoreKey(o.store) === key);
             const best = sameStoreOffers.reduce((a, b) => {
               const pA = (a.wholesaleMin && st.qty >= a.wholesaleMin) ? a.wholesalePrice : a.price;
@@ -941,30 +883,27 @@
           }
         });
       });
-
       const activeStores = Object.values(storeMap)
         .map(s => ({ label: s.label, sum: s.sum, matched: s.matchedIds.size, total: targetItems.length }))
-        .filter(s => s.matched > 0)
-        .sort((a, b) => a.sum - b.sum);
+        .filter(s => s.matched > 0).sort((a, b) => a.sum - b.sum);
 
       if (activeStores.length === 0) {
         box.innerHTML = `
-          <div class="store-summary-title">
-            <span>Resumo (${modeLabel})</span>
-            <span>Nenhum mercado vinculado ainda</span>
+          <div class="store-summary-head">
+            <span class="store-summary-title">Resumo da Lista</span>
+            <span class="store-summary-meta">Resumo (${modeLabel}) · Nenhum mercado vinculado ainda</span>
           </div>
           <div class="summary-total-only">
             <span class="item-sub" style="margin:0;">Total estimado da lista</span>
-            <span class="store-pill-val" style="font-size:1.05rem;">${fmt(totalRef)}</span>
+            <span class="summary-total-val">${fmt(totalRef)}</span>
           </div>`;
         return;
       }
-
       const minSum = activeStores[0].sum;
       box.innerHTML = `
-        <div class="store-summary-title">
-          <span>Resumo por mercado (${modeLabel})</span>
-          <span style="color:#4ade80;">Somente redes com oferta cadastrada</span>
+        <div class="store-summary-head">
+          <span class="store-summary-title">Resumo por mercado</span>
+          <span class="store-summary-meta">${modeLabel}</span>
         </div>
         <div class="store-grid">
           ${activeStores.map(t => `
@@ -976,7 +915,6 @@
           `).join('')}
         </div>`;
     }
-
     function render() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       const filtered = ITEMS.filter(it => {
@@ -989,7 +927,6 @@
         if (currentFilter === 'nooffer') return it.offers.length === 0;
         return true;
       });
-
       let totalChecked = 0, countChecked = 0, totalRef = 0;
       ITEMS.forEach(it => {
         const st = state[it.id];
@@ -997,12 +934,12 @@
         totalRef += line;
         if (st.checked) { totalChecked += line; countChecked++; }
       });
-
       document.getElementById('bbTotal').textContent = fmt(totalChecked);
       document.getElementById('bbCount').textContent = countChecked + ' / ' + ITEMS.length + ' marcados';
       document.getElementById('bbRef').textContent = 'Ref. lista: ' + fmt(totalRef);
       const fab = document.getElementById('filterAllBtn');
       if (fab) fab.textContent = 'Todos (' + ITEMS.length + ')';
+      document.getElementById('quickActionsBar')?.classList.toggle('visible', ITEMS.length > 0);
       renderCategoryFilters();
       renderStoreSummary();
 
@@ -1011,20 +948,23 @@
         if (ITEMS.length === 0) {
           container.innerHTML = `
             <div class="empty-state">
-              <div class="empty-state-icon">🛒</div>
+              <div class="empty-state-icon">
+                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>
+                  <path d="M2.5 3h3l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.5L21 7H6.4"/>
+                </svg>
+              </div>
               <div class="empty-state-title">Sem itens listados</div>
-              <div class="empty-state-sub">Toque em <b>+ Produto</b> para adicionar itens ou puxar do catálogo salvo.</div>
+              <div class="empty-state-sub">Toque em + Adicionar Produto para incluir itens ou buscar do catálogo salvo.</div>
+              <div class="empty-actions">
+                <button class="btn" type="button" onclick="openCatalogModal()">+ Adicionar do Catálogo</button>
+              </div>
             </div>`;
         } else {
-          container.innerHTML = `
-            <div class="empty-state" style="padding:24px 16px;">
-              <div class="empty-state-icon" style="font-size:2rem;">🔎</div>
-              <div class="empty-state-title">Nenhum produto encontrado neste filtro</div>
-            </div>`;
+          container.innerHTML = `<div class="empty-state" style="padding:26px 18px;"><div class="empty-state-title">Nenhum produto encontrado neste filtro</div></div>`;
         }
         return;
       }
-
       if (currentView === 'checklist') {
         container.innerHTML = filtered.map(it => {
           const st = state[it.id];
@@ -1054,8 +994,8 @@
                   <div class="item-title">
                     <span>${it.id}. ${it.name}</span>
                     <span class="item-title-actions">
-                      <button type="button" class="btn-edit-item" onclick="openEditModal(${it.id})" title="Editar item">✎ Editar</button>
-                      <button type="button" class="btn-del-item" onclick="deleteItem(${it.id})" title="Excluir item">Excluir</button>
+                      <button type="button" class="btn-edit-item" onclick="openEditModal(${it.id})">Editar</button>
+                      <button type="button" class="btn-del-item" onclick="deleteItem(${it.id})">Excluir</button>
                     </span>
                   </div>
                   <div class="item-meta">
@@ -1071,8 +1011,8 @@
                     <span class="item-sub">Unit.: ${fmt(unit)}${unitLabel}</span>
                     <span class="real-price-wrap">
                       ${selectedOffer ? `<span class="store-badge-chip">${selectedOffer.store}</span>` : ''}
-                      <button type="button" class="real-price-btn" onclick="editRealPrice(${it.id})" title="Editar valor">${fmt(line)} ✎</button>
-                      ${hasCustom ? `<button type="button" class="clear-custom-btn" onclick="clearRealPrice(${it.id})" title="Voltar ao preço calculado">Auto</button>` : ''}
+                      <button type="button" class="real-price-btn" onclick="editRealPrice(${it.id})">${fmt(line)}</button>
+                      ${hasCustom ? `<button type="button" class="clear-custom-btn" onclick="clearRealPrice(${it.id})">Auto</button>` : ''}
                     </span>
                   </div>
                   ${offersHtml}
@@ -1086,96 +1026,58 @@
             const st = state[it.id];
             const off = it.offers.find(o => o.id === st.offerId) || it.offers[0];
             const line = getLineTotal(it, st);
-            return `<tr style="${st.checked ? 'background:#13221d;' : ''}">
+            return `<tr style="${st.checked ? 'background:rgba(16,185,129,0.08);' : ''}">
               <td><input type="checkbox" class="chk" ${st.checked ? 'checked' : ''} onchange="toggleCheck(${it.id})"></td>
-              <td><b>${it.id}.</b> ${it.name}<div class="item-sub" style="font-size:0.68rem;">${getCategoryLabel(it.category)} • ${it.unit}</div></td>
+              <td><b>${it.id}.</b> ${it.name}<div class="item-sub" style="font-size:0.68rem;">${getCategoryLabel(it.category)} · ${it.unit}</div></td>
               <td>${fmtQty(st.qty, it.unit)}</td>
               <td>${off ? off.store : '—'}</td>
-              <td style="color:#4ade80;font-weight:700;">${fmt(line)}</td>
+              <td style="color:var(--accent-bright);font-weight:700;">${fmt(line)}</td>
               <td style="white-space:nowrap;">
-                <button type="button" class="btn-edit-item" onclick="openEditModal(${it.id})">✎</button>
+                <button type="button" class="btn-edit-item" onclick="openEditModal(${it.id})">Editar</button>
                 <button type="button" class="btn-del-item" onclick="deleteItem(${it.id})">✕</button>
               </td>
             </tr>`;
           }).join('') + `</tbody></table>`;
       }
     }
-
     function toggleCheck(id) { state[id].checked = !state[id].checked; saveState(); render(); }
     function uncheckAll() {
-      if (!ITEMS.length) return;
-      if (!confirm('Desmarcar todos os itens da lista?')) return;
-      ITEMS.forEach(it => {
-        if (!state[it.id]) state[it.id] = { checked: false, qty: 1, offerId: null, customUnit: null };
-        state[it.id].checked = false;
-      });
-      saveState();
-      render();
+      if (!ITEMS.length || !confirm('Desmarcar todos os itens da lista?')) return;
+      ITEMS.forEach(it => { if (!state[it.id]) state[it.id] = { checked: false, qty: 1, offerId: null, customUnit: null }; state[it.id].checked = false; });
+      saveState(); render();
     }
     function deleteItem(id) {
       const it = ITEMS.find(x => x.id === id);
-      const label = it ? (it.id + '. ' + it.name) : ('Item ' + id);
-      if (!confirm('Excluir "' + label + '" da lista?')) return;
+      if (!confirm('Excluir "' + (it ? it.id + '. ' + it.name : 'Item ' + id) + '" da lista?')) return;
       const idx = ITEMS.findIndex(x => x.id === id);
       if (idx !== -1) ITEMS.splice(idx, 1);
       customData.newItems = customData.newItems.filter(x => x.id !== id);
-      delete customData.extraOffers[id];
-      delete customData.itemMeta[id];
-      delete state[id];
+      delete customData.extraOffers[id]; delete customData.itemMeta[id]; delete state[id];
       if (!deletedIds.includes(id)) deletedIds.push(id);
-      saveState();
-      render();
+      saveState(); render();
     }
     function clearAllList() {
-      if (!ITEMS.length) return;
-      if (!confirm('Excluir TODOS os itens da lista?')) return;
-      ITEMS.forEach(it => {
-        if (!deletedIds.includes(it.id)) deletedIds.push(it.id);
-        delete state[it.id];
-      });
-      ITEMS.length = 0;
-      customData.newItems = [];
-      customData.extraOffers = {};
-      customData.itemMeta = {};
-      saveState();
-      render();
+      if (!ITEMS.length || !confirm('Limpar TODOS os itens da lista ativa? O catálogo salvo será mantido.')) return;
+      ITEMS.forEach(it => { if (!deletedIds.includes(it.id)) deletedIds.push(it.id); delete state[it.id]; });
+      ITEMS.length = 0; customData.newItems = []; customData.extraOffers = {}; customData.itemMeta = {};
+      saveState(); render();
     }
     function chgQty(id, d) {
       const it = ITEMS.find(x => x.id === id);
       const step = (it && (it.unit === 'kg' || it.unit === 'L') && !Number.isInteger(state[id].qty)) ? 0.5 : 1;
       state[id].qty = Math.max(step === 0.5 ? 0.5 : 1, Number((state[id].qty + d * step).toFixed(2)));
-      saveState();
-      render();
+      saveState(); render();
     }
-    function selectOffer(id, offId) {
-      state[id].offerId = offId;
-      state[id].customUnit = null;
-      state[id].checked = true;
-      saveState();
-      render();
-    }
+    function selectOffer(id, offId) { state[id].offerId = offId; state[id].customUnit = null; state[id].checked = true; saveState(); render(); }
     function editRealPrice(id) {
-      const item = ITEMS.find(x => x.id === id);
-      const st = state[id];
-      const currentVal = getUnitPrice(item, st).toFixed(2).replace('.', ',');
-      const raw = prompt('Digite o valor unitário/' + item.unit + ' para "' + item.name + '" (ex.: 4,50):', currentVal);
+      const item = ITEMS.find(x => x.id === id); const st = state[id];
+      const raw = prompt('Digite o valor unitário/' + item.unit + ' para "' + item.name + '" (ex.: 4,50):', getUnitPrice(item, st).toFixed(2).replace('.', ','));
       if (raw === null) return;
-      const cleaned = raw.replace(/[^0-9,.-]/g, '').replace(',', '.');
-      const parsed = parseFloat(cleaned);
-      if (Number.isNaN(parsed) || parsed < 0) {
-        alert('Valor inválido. Digite um número como 4,50.');
-        return;
-      }
-      st.customUnit = Number(parsed.toFixed(2));
-      st.checked = true;
-      saveState();
-      render();
+      const parsed = parseFloat(raw.replace(/[^0-9,.-]/g, '').replace(',', '.'));
+      if (Number.isNaN(parsed) || parsed < 0) { alert('Valor inválido.'); return; }
+      st.customUnit = Number(parsed.toFixed(2)); st.checked = true; saveState(); render();
     }
-    function clearRealPrice(id) {
-      state[id].customUnit = null;
-      saveState();
-      render();
-    }
+    function clearRealPrice(id) { state[id].customUnit = null; saveState(); render(); }
     function setView(v) {
       currentView = v;
       document.getElementById('btnChecklist').classList.toggle('active', v === 'checklist');
@@ -1185,11 +1087,8 @@
     function setFilter(f, el) {
       currentFilter = f;
       document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
-      el.classList.add('active');
-      render();
+      el.classList.add('active'); render();
     }
-
-    // Calculadora
     function toggleCalc(open) { document.getElementById('calcModal').classList.toggle('open', open); }
     function setCalcTab(t) {
       document.getElementById('calcStd').style.display = t === 'std' ? 'block' : 'none';
@@ -1201,61 +1100,42 @@
       const d = document.getElementById('calcDisp');
       if (k === 'C') d.value = '0';
       else if (k === 'BS') d.value = d.value.length > 1 ? d.value.slice(0, -1) : '0';
-      else if (k === '=') { try { d.value = Function('"use strict";return (' + d.value + ')')(); } catch(e) { d.value = 'Erro'; } }
-      else { d.value = (d.value === '0' || d.value === 'Erro') ? k : d.value + k; }
+      else if (k === '=') { try { d.value = Function('"use strict";return (' + d.value + ')')(); } catch(e){ d.value = 'Erro'; } }
+      else d.value = (d.value === '0' || d.value === 'Erro') ? k : d.value + k;
     }
     function calcCompare() {
-      const pA = parseFloat(document.getElementById('pA').value);
-      const qA = parseFloat(document.getElementById('qA').value);
-      const pB = parseFloat(document.getElementById('pB').value);
-      const qB = parseFloat(document.getElementById('qB').value);
+      const pA = parseFloat(document.getElementById('pA').value), qA = parseFloat(document.getElementById('qA').value);
+      const pB = parseFloat(document.getElementById('pB').value), qB = parseFloat(document.getElementById('qB').value);
       const out = document.getElementById('compRes');
       if (!pA || !qA || !pB || !qB) { out.textContent = 'Preencha os dois produtos para comparar o valor por kg/L.'; return; }
-      const uA = (pA / qA) * 1000;
-      const uB = (pB / qB) * 1000;
+      const uA = (pA / qA) * 1000, uB = (pB / qB) * 1000;
       const win = uA < uB ? 'Produto A é mais barato!' : (uB < uA ? 'Produto B é mais barato!' : 'Mesmo preço por unidade.');
-      out.innerHTML = `A: <b>${fmt(uA)}/kg ou L</b><br>B: <b>${fmt(uB)}/kg ou L</b><br><span style="color:#4ade80;font-weight:700;">${win}</span>`;
+      out.innerHTML = `A: <b>${fmt(uA)}/kg ou L</b><br>B: <b>${fmt(uB)}/kg ou L</b><br><span style="color:var(--accent-bright);font-weight:700;">${win}</span>`;
     }
-
-    // Cadastro
     function fillCatalogSelect() {
       const sel = document.getElementById('exItemSelect');
       if (!sel) return;
-      if (!catalog.length) {
-        sel.innerHTML = '<option value="">Catálogo vazio — cadastre um novo produto</option>';
-        return;
-      }
+      if (!catalog.length) { sel.innerHTML = '<option value="">Catálogo vazio — cadastre um novo produto</option>'; return; }
       const sorted = [...catalog].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-      sel.innerHTML = sorted.map(c => {
-        const priceTxt = c.lastPrice > 0 ? ` — últ.: ${fmt(c.lastPrice)}/${c.unit}` : '';
-        const storeTxt = c.lastStore ? ` (${c.lastStore})` : '';
-        return `<option value="${c.key.replace(/"/g, '&quot;')}">${c.name}${priceTxt}${storeTxt}</option>`;
-      }).join('');
+      sel.innerHTML = sorted.map(c => `<option value="${c.key.replace(/"/g, '&quot;')}">${c.name}${c.lastPrice > 0 ? ` — últ.: ${fmt(c.lastPrice)}/${c.unit}` : ''}${c.lastStore ? ` (${c.lastStore})` : ''}</option>`).join('');
       applySelectedCatalogDefaults();
     }
-
     function applySelectedCatalogDefaults() {
       const sel = document.getElementById('exItemSelect');
-      if (!sel || !sel.value) return;
-      const entry = catalog.find(c => c.key === sel.value);
+      const entry = catalog.find(c => c.key === sel?.value);
       if (!entry) return;
       if (entry.lastPrice > 0) document.getElementById('exPrice').value = entry.lastPrice.toFixed(2);
       document.getElementById('exUnit').value = entry.unit || 'un';
       document.getElementById('exNote').value = entry.lastNote || '';
       populateStoreSelect('exStore', entry.lastStore || 'Komprão', true);
     }
-
     function removeSelectedFromCatalog() {
       const sel = document.getElementById('exItemSelect');
-      if (!sel || !sel.value) return;
-      const entry = catalog.find(c => c.key === sel.value);
-      if (!entry) return;
-      if (!confirm('Apagar "' + entry.name + '" permanentemente do catálogo?')) return;
+      const entry = catalog.find(c => c.key === sel?.value);
+      if (!entry || !confirm('Apagar "' + entry.name + '" permanentemente do catálogo?')) return;
       catalog = catalog.filter(c => c.key !== entry.key);
-      saveCatalog();
-      fillCatalogSelect();
+      saveCatalog(); fillCatalogSelect();
     }
-
     function toggleAddModal(open) {
       if (open) {
         populateStoreSelect('exStore', 'Komprão', true);
@@ -1266,7 +1146,7 @@
       }
       document.getElementById('addModal').classList.toggle('open', open);
     }
-
+    function openCatalogModal() { toggleAddModal(true); setAddTab('existing'); }
     function setAddTab(tab) {
       const isEx = tab === 'existing';
       document.getElementById('addExistingForm').style.display = isEx ? 'block' : 'none';
@@ -1274,37 +1154,24 @@
       document.getElementById('tabAddExisting').classList.toggle('active', isEx);
       document.getElementById('tabAddNew').classList.toggle('active', !isEx);
     }
-
     function saveExistingProductOffer() {
-      const key = document.getElementById('exItemSelect').value;
-      const entry = catalog.find(c => c.key === key);
-      if (!entry) {
-        alert('Escolha um produto do catálogo ou cadastre um novo.');
-        return;
-      }
+      const entry = catalog.find(c => c.key === document.getElementById('exItemSelect').value);
+      if (!entry) { alert('Escolha um produto do catálogo ou cadastre um novo.'); return; }
       const store = resolveStoreFromForm('exStore', 'exCustomStore');
       const priceRaw = parseFloat(document.getElementById('exPrice').value);
       const unit = document.getElementById('exUnit').value || entry.unit || 'un';
       const note = (document.getElementById('exNote').value || '').trim() || entry.lastNote || 'Cadastrado manualmente';
       const price = (!Number.isNaN(priceRaw) && priceRaw > 0) ? Number(priceRaw.toFixed(2)) : (entry.lastPrice || 0);
-
       let item = ITEMS.find(it => normalizeItemKey(it.name) === entry.key);
       if (!item) {
-        // Re-create in active list from catalog
         const nextId = ITEMS.reduce((mx, it) => Math.max(mx, it.id), 0) + 1;
-        const offers = [];
-        let offerId = null;
-        if (store && price > 0) {
-          offerId = 'cat_' + Date.now();
-          offers.push({ id: offerId, store, price, note, rec: true });
-        }
+        const offers = []; let offerId = null;
+        if (store && price > 0) { offerId = 'cat_' + Date.now(); offers.push({ id: offerId, store, price, note, rec: true }); }
         item = { id: nextId, name: entry.name, category: entry.category || 'outros', unit, aprox: price, offers };
-        ITEMS.push(item);
-        customData.newItems.push(item);
+        ITEMS.push(item); customData.newItems.push(item);
         state[nextId] = { checked: Boolean(store && price > 0), qty: 1, offerId, customUnit: null };
       } else {
-        item.unit = unit;
-        item.aprox = price > 0 ? price : item.aprox;
+        item.unit = unit; item.aprox = price > 0 ? price : item.aprox;
         customData.itemMeta[item.id] = { ...(customData.itemMeta[item.id] || {}), unit, aprox: item.aprox };
         if (store && price > 0) {
           const offId = 'manual_' + Date.now();
@@ -1312,84 +1179,39 @@
           item.offers.unshift(newOffer);
           if (!customData.extraOffers[item.id]) customData.extraOffers[item.id] = [];
           customData.extraOffers[item.id].unshift(newOffer);
-          state[item.id].offerId = offId;
-          state[item.id].customUnit = null;
-          state[item.id].checked = true;
+          state[item.id].offerId = offId; state[item.id].customUnit = null; state[item.id].checked = true;
         }
       }
-
-      upsertCatalogEntry({
-        name: entry.name,
-        category: item.category || entry.category,
-        unit,
-        lastPrice: price,
-        lastStore: store,
-        lastNote: note
-      });
-
-      document.getElementById('exPrice').value = '';
-      document.getElementById('exNote').value = '';
-      saveState();
-      render();
-      toggleAddModal(false);
+      upsertCatalogEntry({ name: entry.name, category: item.category || entry.category, unit, lastPrice: price, lastStore: store, lastNote: note });
+      document.getElementById('exPrice').value = ''; document.getElementById('exNote').value = '';
+      saveState(); render(); toggleAddModal(false);
     }
-
     function saveNewProduct() {
       const name = (document.getElementById('nwName').value || '').trim();
+      if (!name) { alert('Digite o nome do novo produto.'); return; }
       const category = document.getElementById('nwCategory').value || 'outros';
       const unit = document.getElementById('nwUnit').value || 'un';
       const store = resolveStoreFromForm('nwStore', 'nwCustomStore');
       const priceRaw = parseFloat(document.getElementById('nwPrice').value);
       const qtyRaw = parseFloat(document.getElementById('nwQty').value);
       const note = (document.getElementById('nwNote').value || '').trim() || 'Cadastrado manualmente';
-
-      if (!name) {
-        alert('Digite o nome do novo produto.');
-        return;
-      }
       const qty = (!Number.isNaN(qtyRaw) && qtyRaw > 0) ? Number(qtyRaw.toFixed(2)) : 1;
       const price = (!Number.isNaN(priceRaw) && priceRaw > 0) ? Number(priceRaw.toFixed(2)) : 0;
-
       const nextId = ITEMS.reduce((mx, it) => Math.max(mx, it.id), 0) + 1;
-      const offers = [];
-      let offerId = null;
-      if (store && price > 0) {
-        offerId = 'manual_new_' + Date.now();
-        offers.push({ id: offerId, store, price, note, rec: true });
-      }
-
+      const offers = []; let offerId = null;
+      if (store && price > 0) { offerId = 'manual_new_' + Date.now(); offers.push({ id: offerId, store, price, note, rec: true }); }
       const newItem = { id: nextId, name, category, unit, aprox: price, offers };
-      ITEMS.push(newItem);
-      customData.newItems.push(newItem);
+      ITEMS.push(newItem); customData.newItems.push(newItem);
       upsertCatalogEntry({ name, category, unit, lastPrice: price, lastStore: store, lastNote: note });
-
-      state[nextId] = {
-        checked: Boolean(store && price > 0),
-        qty,
-        offerId,
-        customUnit: null
-      };
-
-      document.getElementById('nwName').value = '';
-      document.getElementById('nwPrice').value = '';
-      document.getElementById('nwNote').value = '';
-      document.getElementById('nwQty').value = '1';
-      saveState();
-      render();
-      toggleAddModal(false);
+      state[nextId] = { checked: Boolean(store && price > 0), qty, offerId, customUnit: null };
+      document.getElementById('nwName').value = ''; document.getElementById('nwPrice').value = '';
+      document.getElementById('nwNote').value = ''; document.getElementById('nwQty').value = '1';
+      saveState(); render(); toggleAddModal(false);
     }
-
-    // Edição de item existente
-    function toggleEditModal(open) {
-      document.getElementById('editModal').classList.toggle('open', open);
-    }
-
+    function toggleEditModal(open) { document.getElementById('editModal').classList.toggle('open', open); }
     function openEditModal(id) {
-      const it = ITEMS.find(x => x.id === id);
-      if (!it) return;
-      const st = state[id];
-      const off = it.offers.find(o => o.id === st.offerId) || it.offers[0];
-
+      const it = ITEMS.find(x => x.id === id); if (!it) return;
+      const st = state[id]; const off = it.offers.find(o => o.id === st.offerId) || it.offers[0];
       document.getElementById('edItemId').value = String(id);
       document.getElementById('edName').value = it.name || '';
       document.getElementById('edCategory').value = it.category || 'outros';
@@ -1400,44 +1222,29 @@
       document.getElementById('edCustomStore').style.display = 'none';
       document.getElementById('edCustomStore').value = '';
       populateStoreSelect('edStore', off ? off.store : '', true);
-
       toggleEditModal(true);
     }
-
     function saveEditedItem() {
       const id = Number(document.getElementById('edItemId').value);
-      const it = ITEMS.find(x => x.id === id);
-      if (!it) return;
-
+      const it = ITEMS.find(x => x.id === id); if (!it) return;
       const name = (document.getElementById('edName').value || '').trim();
+      if (!name) { alert('O nome do produto não pode ficar vazio.'); return; }
       const category = document.getElementById('edCategory').value || 'outros';
       const unit = document.getElementById('edUnit').value || 'un';
       const store = resolveStoreFromForm('edStore', 'edCustomStore');
       const priceRaw = parseFloat(document.getElementById('edPrice').value);
       const qtyRaw = parseFloat(document.getElementById('edQty').value);
       const note = (document.getElementById('edNote').value || '').trim() || 'Editado';
-
-      if (!name) { alert('O nome do produto não pode ficar vazio.'); return; }
       const price = (!Number.isNaN(priceRaw) && priceRaw >= 0) ? Number(priceRaw.toFixed(2)) : (it.aprox || 0);
       const qty = (!Number.isNaN(qtyRaw) && qtyRaw > 0) ? Number(qtyRaw.toFixed(2)) : 1;
-
-      it.name = name;
-      it.category = category;
-      it.unit = unit;
-      it.aprox = price;
+      it.name = name; it.category = category; it.unit = unit; it.aprox = price;
       customData.itemMeta[id] = { name, category, unit, aprox: price };
       upsertCatalogEntry({ name, category, unit, lastPrice: price, lastStore: store, lastNote: note });
-
-      state[id].qty = qty;
-      state[id].customUnit = null;
-
+      state[id].qty = qty; state[id].customUnit = null;
       if (store && price > 0) {
         const currentOff = it.offers.find(o => o.id === state[id].offerId && normalizeStoreKey(o.store) === normalizeStoreKey(store));
-        if (currentOff) {
-          currentOff.store = store;
-          currentOff.price = price;
-          currentOff.note = note;
-        } else {
+        if (currentOff) { currentOff.store = store; currentOff.price = price; currentOff.note = note; }
+        else {
           const newOffId = 'edit_' + Date.now();
           const newOffer = { id: newOffId, store, price, note, rec: false };
           it.offers.unshift(newOffer);
@@ -1446,78 +1253,41 @@
           state[id].offerId = newOffId;
         }
       }
-
-      saveState();
-      render();
-      toggleEditModal(false);
+      saveState(); render(); toggleEditModal(false);
     }
-
-    // Atualização 1 clique (Service Worker)
-    function showUpdateBanner(worker) {
-      waitingWorker = worker;
-      const b = document.getElementById('updateBanner');
-      if (b) b.classList.add('show');
-    }
-
-    function applyPendingUpdate() {
-      if (waitingWorker) {
-        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-      } else {
-        window.location.reload();
-      }
-    }
-
+    function showUpdateBanner(worker) { waitingWorker = worker; document.getElementById('updateBanner')?.classList.add('show'); }
+    function applyPendingUpdate() { if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' }); else window.location.reload(); }
     async function checkAppUpdate() {
       const btn = document.getElementById('btnCheckUpdate');
-      if (!('serviceWorker' in navigator)) {
-        window.location.reload();
-        return;
-      }
-      if (btn) btn.textContent = 'Buscando...';
+      const label = btn?.querySelector('span');
+      if (!('serviceWorker' in navigator)) { window.location.reload(); return; }
+      if (label) label.textContent = 'Buscando...';
       try {
         const reg = await navigator.serviceWorker.getRegistration();
-        if (!reg) {
-          window.location.reload();
-          return;
-        }
+        if (!reg) { window.location.reload(); return; }
         await reg.update();
-        if (reg.waiting) {
-          showUpdateBanner(reg.waiting);
-          applyPendingUpdate();
-          return;
-        }
-        if (btn) btn.textContent = '↻ Atualizado!';
-        setTimeout(() => { if (btn) btn.textContent = '↻ Atualizar'; }, 2000);
+        if (reg.waiting) { showUpdateBanner(reg.waiting); applyPendingUpdate(); return; }
+        if (label) label.textContent = 'Atualizado';
+        setTimeout(() => { if (label) label.textContent = 'Atualizar'; }, 2000);
       } catch (e) {
-        if (btn) btn.textContent = '↻ Atualizar';
+        if (label) label.textContent = 'Atualizar';
         window.location.reload();
       }
     }
-
     if ('serviceWorker' in navigator) {
       let refreshing = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (refreshing) return;
-        refreshing = true;
-        window.location.reload();
-      });
-
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (refreshing) return; refreshing = true; window.location.reload(); });
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then((reg) => {
           if (reg.waiting) showUpdateBanner(reg.waiting);
           reg.addEventListener('updatefound', () => {
-            const newWorker = reg.installing;
-            if (!newWorker) return;
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                showUpdateBanner(newWorker);
-              }
-            });
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(nw); });
           });
         }).catch(() => {});
       });
     }
-
     document.getElementById('searchInput').addEventListener('input', render);
     loadState();
     renderCategoryFilters();
