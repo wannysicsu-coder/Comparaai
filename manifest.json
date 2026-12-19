@@ -1,7 +1,7 @@
 {
   "name": "COMPARAAÍ",
   "short_name": "COMPARAAÍ",
-  "description": "Comparador de preços, lista de compras e catálogo persistente.",
+  "description": "Comparador de preços, lista de compras, catálogo persistente e histórico de compras.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#09111a",

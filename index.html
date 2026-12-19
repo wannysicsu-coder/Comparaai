@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>COMPARAAÍ (v46)</title>
+  <title>COMPARAAÍ (v47)</title>
   <meta name="application-name" content="COMPARAAÍ">
   <meta name="apple-mobile-web-app-title" content="COMPARAAÍ">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -225,6 +225,42 @@
     .calc-grid button { padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer; }
     .comp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .comp-res { font-size: 0.86rem; background: var(--accent-soft); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 10px; padding: 10px; margin-top: 8px; }
+
+    .budget-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+      background: rgba(7, 13, 20, 0.55); border: 1px solid var(--border);
+    }
+    .budget-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .budget-input-wrap { display: inline-flex; align-items: center; gap: 6px; }
+    .budget-input-wrap input { width: 110px; padding: 6px 8px; font-size: 0.82rem; border-radius: 8px; }
+    .budget-track { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; margin-top: 8px; }
+    .budget-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.25s ease, background 0.25s ease; }
+    .budget-fill.warn { background: var(--warn); }
+    .budget-fill.over { background: var(--danger); }
+    .budget-status { font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; }
+    .budget-status.over { color: var(--danger); }
+    .budget-status.ok { color: var(--accent-bright); }
+    .budget-status.warn { color: var(--warn); }
+    .voice-row { display: flex; gap: 6px; align-items: center; margin-bottom: 9px; }
+    .voice-row .field { margin-bottom: 0; flex: 1; }
+    .btn-voice {
+      width: 40px; height: 38px; border-radius: 10px; border: 1px solid rgba(52, 211, 153, 0.45);
+      background: var(--accent-soft); color: var(--accent-bright); font-size: 1rem;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .btn-voice.listening { background: rgba(248, 113, 113, 0.2); border-color: var(--danger); color: var(--danger); }
+    .hist-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px; margin-bottom: 9px;
+    }
+    .hist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .hist-title { font-weight: 700; font-size: 0.88rem; color: var(--text); }
+    .hist-total { font-weight: 800; font-size: 0.92rem; color: var(--accent-bright); }
+    .hist-meta { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+    .hist-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .diff-up { color: var(--danger); font-weight: 700; font-size: 0.72rem; }
+    .diff-down { color: var(--accent-bright); font-weight: 700; font-size: 0.72rem; }
+    .diff-eq { color: var(--muted); font-size: 0.72rem; }
   </style>
 </head>
 <body>
@@ -237,7 +273,7 @@
             <path d="M2.5 3h3l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.5L21 7H6.4"/>
           </svg>
           <span>COMPARAAÍ</span>
-          <span class="badge-v">v46</span>
+          <span class="badge-v">v47</span>
         </div>
         <div class="header-actions">
           <button class="btn-update" type="button" id="btnCheckUpdate" onclick="checkAppUpdate()" title="Verificar e atualizar app">
@@ -246,6 +282,11 @@
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
             </svg>
             <span>Atualizar</span>
+          </button>
+          <button class="btn-icon" type="button" onclick="openHistoryModal()" title="Histórico de compras">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>
+            </svg>
           </button>
           <button class="btn-icon" type="button" onclick="toggleAddModal(true)" title="Abrir catálogo">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -287,6 +328,7 @@
       <div class="quick-actions" id="quickActionsBar">
         <span class="quick-label">Ações Rápidas</span>
         <div class="quick-links">
+          <button class="quick-link" style="color:var(--accent-bright);" type="button" onclick="saveCurrentPurchasePrompt()">Salvar compra</button>
           <button class="quick-link warn" type="button" onclick="uncheckAll()">Desmarcar tudo</button>
           <button class="quick-link danger" type="button" onclick="clearAllList()">Limpar lista</button>
         </div>
@@ -297,6 +339,17 @@
   <div class="wrap-main">
     <div style="padding:0 16px;">
       <div class="store-summary" id="storeSummaryBox"></div>
+      <div class="budget-box" id="budgetBox">
+        <div class="budget-row">
+          <span class="item-sub" style="margin:0;font-weight:700;color:var(--text);">Meta / Teto de gastos</span>
+          <div class="budget-input-wrap">
+            <input type="number" step="0.01" min="0" id="budgetInput" placeholder="Ex.: 450,00" oninput="onBudgetInputChange()">
+            <button class="clear-custom-btn" type="button" onclick="clearBudget()" title="Limpar meta">Limpar</button>
+          </div>
+        </div>
+        <div class="budget-track" id="budgetTrack" style="display:none;"><div class="budget-fill" id="budgetFill" style="width:0%;"></div></div>
+        <div class="budget-status" id="budgetStatus">Defina um valor pretendido para acompanhar seu saldo durante as compras.</div>
+      </div>
     </div>
   </div>
   <main id="appContainer"></main>
@@ -405,7 +458,7 @@
 
       <div id="addNewForm" style="display:none;">
         <label class="item-sub" for="nwName">Nome do novo produto:</label>
-        <input class="field" type="text" id="nwName" placeholder="Ex.: Tomate italiano">
+        <div class="voice-row"><input class="field" type="text" id="nwName" placeholder="Ex.: Tomate italiano"><button class="btn-voice" type="button" id="btnVoiceNew" onclick="startVoiceProductInput('new')" title="Falar produto, preço e mercado">🎤</button></div>
 
         <div class="field-row">
           <div>
@@ -463,7 +516,7 @@
       </h2>
       <input type="hidden" id="edItemId">
       <label class="item-sub" for="edName">Nome do produto:</label>
-      <input class="field" type="text" id="edName">
+      <div class="voice-row"><input class="field" type="text" id="edName"><button class="btn-voice" type="button" id="btnVoiceEdit" onclick="startVoiceProductInput('edit')" title="Falar produto, preço e mercado">🎤</button></div>
       <div class="field-row">
         <div>
           <label class="item-sub" for="edCategory">Categoria:</label>
@@ -506,15 +559,33 @@
     </div>
   </div>
 
+
+  <!-- Histórico de Compras -->
+  <div class="modal-bg" id="historyModal">
+    <div class="modal">
+      <h2>
+        <span>Histórico de Compras</span>
+        <button class="btn" type="button" onclick="toggleHistoryModal(false)">✕</button>
+      </h2>
+      <div class="modal-actions" style="margin-top:0;margin-bottom:10px;">
+        <button class="btn btn-primary" type="button" onclick="saveCurrentPurchasePrompt()">+ Salvar lista atual</button>
+        <button class="btn" type="button" onclick="clearAllHistory()">Limpar histórico</button>
+      </div>
+      <div id="historyListContainer"></div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v46';
+    const STORAGE_KEY = 'lista_compras_brusque_v47';
+    const BUDGET_KEY = 'comparaai_budget_v47';
+    const HISTORY_KEY = 'comparaai_history_v47';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
     const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
-    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v46';
-    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v46';
+    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v47';
+    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v47';
     const CATALOG_KEY = 'comparaai_catalog_v45';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v45','lista_compras_brusque_v44',
+      'lista_compras_brusque_user_state','lista_compras_brusque_v46','lista_compras_brusque_v45','lista_compras_brusque_v44',
       'lista_compras_brusque_v43','lista_compras_brusque_v42','lista_compras_brusque_v41'
     ];
 
@@ -767,7 +838,7 @@
         if (rawDel) { const p = JSON.parse(rawDel); deletedIds = Array.isArray(p) ? p.map(Number) : []; }
       } catch(e){}
       try {
-        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v45', 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43']) {
+        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v46','lista_compras_brusque_custom_stores_v45', 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43']) {
           const rawStores = localStorage.getItem(sk);
           if (rawStores) { const p = JSON.parse(rawStores); customStores = Array.isArray(p) ? p.filter(Boolean) : []; break; }
         }
@@ -942,6 +1013,7 @@
       document.getElementById('quickActionsBar')?.classList.toggle('visible', ITEMS.length > 0);
       renderCategoryFilters();
       renderStoreSummary();
+      renderBudgetStatus();
 
       const container = document.getElementById('appContainer');
       if (!filtered.length) {
@@ -1288,8 +1360,257 @@
         }).catch(() => {});
       });
     }
+
+    let budgetLimit = 0;
+    let purchaseHistory = [];
+
+    function loadBudgetAndHistory() {
+      try {
+        const b = parseFloat(localStorage.getItem(BUDGET_KEY) || '0');
+        budgetLimit = (!Number.isNaN(b) && b > 0) ? b : 0;
+      } catch(e){ budgetLimit = 0; }
+      const inp = document.getElementById('budgetInput');
+      if (inp) inp.value = budgetLimit > 0 ? budgetLimit.toFixed(2) : '';
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        purchaseHistory = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(purchaseHistory)) purchaseHistory = [];
+      } catch(e){ purchaseHistory = []; }
+    }
+    function saveBudget() {
+      try { localStorage.setItem(BUDGET_KEY, String(budgetLimit || 0)); } catch(e){}
+    }
+    function saveHistory() {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(purchaseHistory)); } catch(e){}
+    }
+    function onBudgetInputChange() {
+      const val = parseFloat(document.getElementById('budgetInput')?.value);
+      budgetLimit = (!Number.isNaN(val) && val > 0) ? Number(val.toFixed(2)) : 0;
+      saveBudget();
+      renderBudgetStatus();
+    }
+    function clearBudget() {
+      budgetLimit = 0;
+      const inp = document.getElementById('budgetInput');
+      if (inp) inp.value = '';
+      saveBudget();
+      renderBudgetStatus();
+    }
+    function renderBudgetStatus() {
+      const track = document.getElementById('budgetTrack');
+      const fill = document.getElementById('budgetFill');
+      const stEl = document.getElementById('budgetStatus');
+      if (!track || !fill || !stEl) return;
+      if (budgetLimit <= 0) {
+        track.style.display = 'none';
+        stEl.className = 'budget-status';
+        stEl.textContent = 'Defina um valor pretendido para acompanhar seu saldo durante as compras.';
+        return;
+      }
+      let checkedTotal = 0, refTotal = 0, checkedCount = 0;
+      ITEMS.forEach(it => {
+        const st = state[it.id];
+        if (!st) return;
+        const line = getLineTotal(it, st);
+        refTotal += line;
+        if (st.checked) { checkedTotal += line; checkedCount++; }
+      });
+      const baseVal = checkedCount > 0 ? checkedTotal : refTotal;
+      const baseLabel = checkedCount > 0 ? 'Marcados' : 'Ref. lista';
+      const pct = Math.min(100, Math.round((baseVal / budgetLimit) * 100));
+      const diff = budgetLimit - baseVal;
+      track.style.display = 'block';
+      fill.style.width = pct + '%';
+      if (diff < 0) {
+        fill.className = 'budget-fill over';
+        stEl.className = 'budget-status over';
+        stEl.innerHTML = `<span>${baseLabel}: ${fmt(baseVal)} (${pct}%)</span><span>Estouro: +${fmt(Math.abs(diff))}</span>`;
+      } else if (pct >= 85) {
+        fill.className = 'budget-fill warn';
+        stEl.className = 'budget-status warn';
+        stEl.innerHTML = `<span>${baseLabel}: ${fmt(baseVal)} (${pct}%)</span><span>Restante: ${fmt(diff)}</span>`;
+      } else {
+        fill.className = 'budget-fill';
+        stEl.className = 'budget-status ok';
+        stEl.innerHTML = `<span>${baseLabel}: ${fmt(baseVal)} (${pct}%)</span><span>Restante: ${fmt(diff)}</span>`;
+      }
+    }
+
+    function parseVoiceDraft(transcript) {
+      const text = String(transcript || '').trim();
+      const priceMatch = text.match(/(?:r\$|reais)?\s*(\d+(?:[.,]\d{1,2})?)/i);
+      const price = priceMatch ? priceMatch[1].replace(',', '.') : '';
+      const storeMatch = text.match(/\b(?:no|na|do|da)\s+(kompr[aã]o|fort(?:\s+atacadista)?|archer|stock(?:\s+archer)?)\b/i);
+      let store = '';
+      if (storeMatch) {
+        const s = storeMatch[1].toLowerCase();
+        if (s.includes('kompr')) store = 'Komprão';
+        else if (s.includes('fort')) store = 'Fort Atacadista';
+        else if (s.includes('stock')) store = 'Stock Archer';
+        else if (s.includes('archer')) store = 'Archer';
+      }
+      let name = text
+        .replace(priceMatch ? priceMatch[0] : '', '')
+        .replace(storeMatch ? storeMatch[0] : '', '')
+        .replace(/\b(pre[cç]o|valor|por|reais|real)\b/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      return { name: name || text, price, store };
+    }
+    function startVoiceProductInput(mode) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert('Reconhecimento de voz não suportado neste navegador. Use o Chrome no Android/Desktop.');
+        return;
+      }
+      const btn = document.getElementById(mode === 'new' ? 'btnVoiceNew' : 'btnVoiceEdit');
+      const rec = new SR();
+      rec.lang = 'pt-BR';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      if (btn) { btn.classList.add('listening'); btn.textContent = '⏺'; }
+      rec.onresult = (event) => {
+        const transcript = (event.results && event.results[0] && event.results[0][0]) ? event.results[0][0].transcript : '';
+        const parsed = parseVoiceDraft(transcript);
+        if (mode === 'new') {
+          document.getElementById('nwName').value = parsed.name;
+          if (parsed.price) document.getElementById('nwPrice').value = parsed.price;
+          if (parsed.store) { populateStoreSelect('nwStore', parsed.store, true); document.getElementById('nwStore').value = parsed.store; }
+        } else {
+          document.getElementById('edName').value = parsed.name;
+          if (parsed.price) document.getElementById('edPrice').value = parsed.price;
+          if (parsed.store) { populateStoreSelect('edStore', parsed.store, true); document.getElementById('edStore').value = parsed.store; }
+        }
+      };
+      rec.onerror = () => alert('Não foi possível captar a voz. Verifique a permissão do microfone.');
+      rec.onend = () => { if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤'; } };
+      rec.start();
+    }
+
+    function toggleHistoryModal(open) {
+      document.getElementById('historyModal')?.classList.toggle('open', open);
+    }
+    function openHistoryModal() {
+      renderHistoryList();
+      toggleHistoryModal(true);
+    }
+    function saveCurrentPurchasePrompt() {
+      if (!ITEMS.length) { alert('Adicione pelo menos um item antes de salvar a lista.'); return; }
+      const checkedItems = ITEMS.filter(it => state[it.id] && state[it.id].checked);
+      const target = checkedItems.length > 0 ? checkedItems : ITEMS;
+      const defaultTitle = 'Compra ' + new Date().toLocaleDateString('pt-BR');
+      const title = prompt('Nome para identificar esta compra no histórico:', defaultTitle);
+      if (title === null) return;
+      let total = 0;
+      const storesSet = new Set();
+      const snapshot = target.map(it => {
+        const st = state[it.id];
+        const unitPrice = getUnitPrice(it, st);
+        const lineTotal = getLineTotal(it, st);
+        const off = it.offers.find(o => o.id === st.offerId) || it.offers[0];
+        const store = off ? off.store : '';
+        if (store) storesSet.add(store);
+        total += lineTotal;
+        return {
+          name: it.name,
+          category: it.category || 'outros',
+          unit: it.unit || 'un',
+          qty: st.qty || 1,
+          unitPrice: Number(unitPrice.toFixed(2)),
+          lineTotal: Number(lineTotal.toFixed(2)),
+          store,
+          note: off ? (off.note || '') : ''
+        };
+      });
+      purchaseHistory.unshift({
+        id: 'hist_' + Date.now(),
+        title: title.trim() || defaultTitle,
+        date: new Date().toISOString(),
+        budget: budgetLimit || 0,
+        total: Number(total.toFixed(2)),
+        stores: [...storesSet],
+        items: snapshot
+      });
+      saveHistory();
+      alert('Compra salva no histórico (' + snapshot.length + ' itens — ' + fmt(total) + ').');
+      if (document.getElementById('historyModal')?.classList.contains('open')) renderHistoryList();
+    }
+    function getLastPaidPriceBefore(itemName, histIndex) {
+      const key = normalizeItemKey(itemName);
+      for (let i = histIndex + 1; i < purchaseHistory.length; i++) {
+        const found = (purchaseHistory[i].items || []).find(x => normalizeItemKey(x.name) === key);
+        if (found && found.unitPrice > 0) return found.unitPrice;
+      }
+      return null;
+    }
+    function renderHistoryList() {
+      const box = document.getElementById('historyListContainer');
+      if (!box) return;
+      if (!purchaseHistory.length) {
+        box.innerHTML = '<div class="empty-state" style="padding:24px 14px;"><div class="empty-state-title">Nenhuma compra salva ainda</div><div class="empty-state-sub">Toque em "Salvar lista atual" para registrar seus gastos e comparar preços depois.</div></div>';
+        return;
+      }
+      box.innerHTML = purchaseHistory.map((h, idx) => {
+        const dt = new Date(h.date).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+        const itemsPreview = (h.items || []).map(it => {
+          const prev = getLastPaidPriceBefore(it.name, idx);
+          let diffHtml = '';
+          if (prev !== null) {
+            const d = it.unitPrice - prev;
+            if (d > 0.009) diffHtml = ` <span class="diff-up">▲ +${fmt(d)}</span>`;
+            else if (d < -0.009) diffHtml = ` <span class="diff-down">▼ -${fmt(Math.abs(d))}</span>`;
+            else diffHtml = ` <span class="diff-eq">=</span>`;
+          }
+          return `<div style="display:flex;justify-content:space-between;gap:6px;font-size:0.74rem;padding:2px 0;border-bottom:1px solid rgba(148,163,184,0.08);">
+            <span>${it.name} (${fmtQty(it.qty, it.unit)})</span>
+            <span><b>${fmt(it.unitPrice)}/${it.unit}</b>${diffHtml}</span>
+          </div>`;
+        }).join('');
+        return `<div class="hist-card">
+          <div class="hist-head">
+            <span class="hist-title">${h.title}</span>
+            <span class="hist-total">${fmt(h.total)}</span>
+          </div>
+          <div class="hist-meta">${dt} · ${(h.items || []).length} itens${h.budget > 0 ? ' · Meta: ' + fmt(h.budget) : ''}${(h.stores && h.stores.length) ? ' · ' + h.stores.join(', ') : ''}</div>
+          <div style="margin-top:7px;">${itemsPreview}</div>
+          <div class="hist-actions">
+            <button class="btn btn-primary" type="button" style="padding:5px 10px;font-size:0.74rem;" onclick="reuseHistoryList('${h.id}')">Reutilizar na lista</button>
+            <button class="btn-del-item" type="button" onclick="deleteHistoryEntry('${h.id}')">Excluir</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function reuseHistoryList(histId) {
+      const h = purchaseHistory.find(x => x.id === histId);
+      if (!h) return;
+      (h.items || []).forEach(it => {
+        const key = normalizeItemKey(it.name);
+        let existing = ITEMS.find(x => normalizeItemKey(x.name) === key);
+        if (!existing) {
+          const nextId = ITEMS.reduce((mx, x) => Math.max(mx, x.id), 0) + 1;
+          const offers = (it.store && it.unitPrice > 0) ? [{ id: 'reuse_' + Date.now() + '_' + nextId, store: it.store, price: it.unitPrice, note: it.note || 'Do histórico', rec: true }] : [];
+          existing = { id: nextId, name: it.name, category: it.category || 'outros', unit: it.unit || 'un', aprox: it.unitPrice || 0, offers };
+          ITEMS.push(existing);
+          customData.newItems.push(existing);
+          state[nextId] = { checked: false, qty: it.qty || 1, offerId: offers[0] ? offers[0].id : null, customUnit: null };
+        }
+      });
+      saveState(); render(); toggleHistoryModal(false);
+    }
+    function deleteHistoryEntry(histId) {
+      if (!confirm('Excluir este registro do histórico?')) return;
+      purchaseHistory = purchaseHistory.filter(x => x.id !== histId);
+      saveHistory(); renderHistoryList();
+    }
+    function clearAllHistory() {
+      if (!purchaseHistory.length || !confirm('Apagar todo o histórico de compras salvas?')) return;
+      purchaseHistory = [];
+      saveHistory(); renderHistoryList();
+    }
+
     document.getElementById('searchInput').addEventListener('input', render);
     loadState();
+    loadBudgetAndHistory();
     renderCategoryFilters();
     render();
   </script>
