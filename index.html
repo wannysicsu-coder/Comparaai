@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>COMPARAAÍ (v47)</title>
+  <title>COMPARAAÍ (v48)</title>
   <meta name="application-name" content="COMPARAAÍ">
   <meta name="apple-mobile-web-app-title" content="COMPARAAÍ">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -261,6 +261,13 @@
     .diff-up { color: var(--danger); font-weight: 700; font-size: 0.72rem; }
     .diff-down { color: var(--accent-bright); font-weight: 700; font-size: 0.72rem; }
     .diff-eq { color: var(--muted); font-size: 0.72rem; }
+
+    .voice-preview {
+      display: none; font-size: 0.76rem; color: var(--info);
+      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px; padding: 7px 10px; margin-bottom: 9px;
+    }
+    .voice-preview.show { display: block; }
   </style>
 </head>
 <body>
@@ -273,7 +280,7 @@
             <path d="M2.5 3h3l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.5L21 7H6.4"/>
           </svg>
           <span>COMPARAAÍ</span>
-          <span class="badge-v">v47</span>
+          <span class="badge-v">v48</span>
         </div>
         <div class="header-actions">
           <button class="btn-update" type="button" id="btnCheckUpdate" onclick="checkAppUpdate()" title="Verificar e atualizar app">
@@ -459,6 +466,7 @@
       <div id="addNewForm" style="display:none;">
         <label class="item-sub" for="nwName">Nome do novo produto:</label>
         <div class="voice-row"><input class="field" type="text" id="nwName" placeholder="Ex.: Tomate italiano"><button class="btn-voice" type="button" id="btnVoiceNew" onclick="startVoiceProductInput('new')" title="Falar produto, preço e mercado">🎤</button></div>
+        <div class="voice-preview" id="voicePreviewNew"></div>
 
         <div class="field-row">
           <div>
@@ -517,6 +525,7 @@
       <input type="hidden" id="edItemId">
       <label class="item-sub" for="edName">Nome do produto:</label>
       <div class="voice-row"><input class="field" type="text" id="edName"><button class="btn-voice" type="button" id="btnVoiceEdit" onclick="startVoiceProductInput('edit')" title="Falar produto, preço e mercado">🎤</button></div>
+      <div class="voice-preview" id="voicePreviewEdit"></div>
       <div class="field-row">
         <div>
           <label class="item-sub" for="edCategory">Categoria:</label>
@@ -576,16 +585,16 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v47';
-    const BUDGET_KEY = 'comparaai_budget_v47';
-    const HISTORY_KEY = 'comparaai_history_v47';
+    const STORAGE_KEY = 'lista_compras_brusque_v48';
+    const BUDGET_KEY = 'comparaai_budget_v48';
+    const HISTORY_KEY = 'comparaai_history_v48';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
     const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
-    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v47';
-    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v47';
+    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v48';
+    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v48';
     const CATALOG_KEY = 'comparaai_catalog_v45';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v46','lista_compras_brusque_v45','lista_compras_brusque_v44',
+      'lista_compras_brusque_user_state','lista_compras_brusque_v47','lista_compras_brusque_v46','lista_compras_brusque_v45','lista_compras_brusque_v44',
       'lista_compras_brusque_v43','lista_compras_brusque_v42','lista_compras_brusque_v41'
     ];
 
@@ -838,7 +847,7 @@
         if (rawDel) { const p = JSON.parse(rawDel); deletedIds = Array.isArray(p) ? p.map(Number) : []; }
       } catch(e){}
       try {
-        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v46','lista_compras_brusque_custom_stores_v45', 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43']) {
+        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v47','lista_compras_brusque_custom_stores_v46','lista_compras_brusque_custom_stores_v45', 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43']) {
           const rawStores = localStorage.getItem(sk);
           if (rawStores) { const p = JSON.parse(rawStores); customStores = Array.isArray(p) ? p.filter(Boolean) : []; break; }
         }
@@ -1436,54 +1445,158 @@
       }
     }
 
+    let activeVoiceRec = null;
+
     function parseVoiceDraft(transcript) {
-      const text = String(transcript || '').trim();
-      const priceMatch = text.match(/(?:r\$|reais)?\s*(\d+(?:[.,]\d{1,2})?)/i);
-      const price = priceMatch ? priceMatch[1].replace(',', '.') : '';
-      const storeMatch = text.match(/\b(?:no|na|do|da)\s+(kompr[aã]o|fort(?:\s+atacadista)?|archer|stock(?:\s+archer)?)\b/i);
+      let text = String(transcript || '').trim();
+      const rawText = text;
+
+      // 1. Detecta mercado (incluindo Clube K e mercados personalizados)
       let store = '';
-      if (storeMatch) {
-        const s = storeMatch[1].toLowerCase();
-        if (s.includes('kompr')) store = 'Komprão';
-        else if (s.includes('fort')) store = 'Fort Atacadista';
-        else if (s.includes('stock')) store = 'Stock Archer';
-        else if (s.includes('archer')) store = 'Archer';
+      const customList = getAllStoresList().filter(s => s && s !== 'Komprão (Clube K)');
+      const clubMatch = text.match(/\b(?:clube\s*k|kompr[aã]o\s*clube)\b/i);
+      if (clubMatch) {
+        store = 'Komprão (Clube K)';
+        text = text.replace(clubMatch[0], ' ');
+      } else {
+        const storeMatch = text.match(/\b(?:no|na|do|da)?\s*(kompr[aã]o|fort(?:\s+atacadista)?|stock(?:\s+archer)?|archer)\b/i);
+        if (storeMatch) {
+          const s = storeMatch[1].toLowerCase();
+          if (s.includes('kompr')) store = 'Komprão';
+          else if (s.includes('fort')) store = 'Fort Atacadista';
+          else if (s.includes('stock')) store = 'Stock Archer';
+          else if (s.includes('archer')) store = 'Archer';
+          text = text.replace(storeMatch[0], ' ');
+        } else {
+          for (const cs of customList) {
+            const esc = cs.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = new RegExp('\\b' + esc + '\\b', 'i');
+            if (re.test(text)) {
+              store = cs;
+              text = text.replace(re, ' ');
+              break;
+            }
+          }
+        }
       }
+
+      // 2. Detecta unidade/medida (ex.: 5kg, 500g, 2L, 900ml) sem confundir com preço
+      let unit = '';
+      let qty = '';
+      const measureRegex = /(\d+(?:[.,]\d+)?)\s*(kg|quilos?|g|gramas?|ml|l|litros?)\b/gi;
+      const measures = [];
+      const textWithoutMeasures = text.replace(measureRegex, (m, num, u) => {
+        measures.push(m);
+        const ul = u.toLowerCase();
+        if (!unit) {
+          if (ul.startsWith('k') || ul.startsWith('g')) unit = 'kg';
+          else if (ul.startsWith('l') || ul === 'ml') unit = 'L';
+        }
+        if (!qty) {
+          const n = parseFloat(num.replace(',', '.'));
+          if (!Number.isNaN(n) && n > 0) {
+            if (ul === 'g' || ul === 'gramas' || ul === 'grama') qty = String(Number((n / 1000).toFixed(3)));
+            else if (ul === 'ml') qty = String(Number((n / 1000).toFixed(3)));
+            else qty = String(n);
+          }
+        }
+        return ' ';
+      });
+
+      // 3. Só captura preço com marcador explícito ou formato decimal (ex.: 14,99)
+      const priceMatch = textWithoutMeasures.match(
+        /(?:r\$|reais|real|por|pre[cç]o|valor|custando)\s*(\d+(?:[.,]\d{1,2})?)|(\d+[.,]\d{1,2})/i
+      );
+      const price = priceMatch ? (priceMatch[1] || priceMatch[2]).replace(',', '.') : '';
+
+      // 4. Limpa ruídos mantendo o nome + medida (ex.: "arroz 5kg")
       let name = text
-        .replace(priceMatch ? priceMatch[0] : '', '')
-        .replace(storeMatch ? storeMatch[0] : '', '')
-        .replace(/\b(pre[cç]o|valor|por|reais|real)\b/gi, '')
+        .replace(priceMatch ? priceMatch[0] : '', ' ')
+        .replace(/\b(pre[cç]o|valor|por|reais|real|custando|n[eé]|tipo|ah|eh)\b/gi, ' ')
         .replace(/\s{2,}/g, ' ')
         .trim();
-      return { name: name || text, price, store };
+
+      return { name: name || rawText, price, store, unit, qty };
     }
+
+    function applyVoiceResultToForm(mode, transcript, isFinal) {
+      const prevEl = document.getElementById(mode === 'new' ? 'voicePreviewNew' : 'voicePreviewEdit');
+      if (prevEl) {
+        prevEl.classList.add('show');
+        prevEl.textContent = (isFinal ? 'Reconhecido: ' : 'Ouvindo: ') + '"' + transcript + '"';
+      }
+      const parsed = parseVoiceDraft(transcript);
+      if (mode === 'new') {
+        document.getElementById('nwName').value = parsed.name;
+        if (parsed.price) document.getElementById('nwPrice').value = parsed.price;
+        if (parsed.unit) document.getElementById('nwUnit').value = parsed.unit;
+        if (parsed.qty && isFinal) document.getElementById('nwQty').value = parsed.qty;
+        if (parsed.store) {
+          populateStoreSelect('nwStore', parsed.store, true);
+          document.getElementById('nwStore').value = parsed.store;
+        }
+      } else {
+        document.getElementById('edName').value = parsed.name;
+        if (parsed.price) document.getElementById('edPrice').value = parsed.price;
+        if (parsed.unit) document.getElementById('edUnit').value = parsed.unit;
+        if (parsed.qty && isFinal) document.getElementById('edQty').value = parsed.qty;
+        if (parsed.store) {
+          populateStoreSelect('edStore', parsed.store, true);
+          document.getElementById('edStore').value = parsed.store;
+        }
+      }
+    }
+
     function startVoiceProductInput(mode) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
         alert('Reconhecimento de voz não suportado neste navegador. Use o Chrome no Android/Desktop.');
         return;
       }
+      if (activeVoiceRec) {
+        try { activeVoiceRec.stop(); } catch(e){}
+        activeVoiceRec = null;
+        return;
+      }
       const btn = document.getElementById(mode === 'new' ? 'btnVoiceNew' : 'btnVoiceEdit');
+      const prevEl = document.getElementById(mode === 'new' ? 'voicePreviewNew' : 'voicePreviewEdit');
       const rec = new SR();
+      activeVoiceRec = rec;
       rec.lang = 'pt-BR';
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-      if (btn) { btn.classList.add('listening'); btn.textContent = '⏺'; }
+      rec.interimResults = true;
+      rec.maxAlternatives = 3;
+
+      if (btn) { btn.classList.add('listening'); btn.textContent = '⏹'; }
+      if (prevEl) { prevEl.classList.add('show'); prevEl.textContent = 'A ouvir... fale produto, peso, preço ou mercado.'; }
+
       rec.onresult = (event) => {
-        const transcript = (event.results && event.results[0] && event.results[0][0]) ? event.results[0][0].transcript : '';
-        const parsed = parseVoiceDraft(transcript);
-        if (mode === 'new') {
-          document.getElementById('nwName').value = parsed.name;
-          if (parsed.price) document.getElementById('nwPrice').value = parsed.price;
-          if (parsed.store) { populateStoreSelect('nwStore', parsed.store, true); document.getElementById('nwStore').value = parsed.store; }
-        } else {
-          document.getElementById('edName').value = parsed.name;
-          if (parsed.price) document.getElementById('edPrice').value = parsed.price;
-          if (parsed.store) { populateStoreSelect('edStore', parsed.store, true); document.getElementById('edStore').value = parsed.store; }
+        let interim = '';
+        let finalText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          const txt = (res[0] && res[0].transcript) ? res[0].transcript : '';
+          if (res.isFinal) finalText += txt + ' ';
+          else interim += txt + ' ';
         }
+        const combined = (finalText || interim).trim();
+        if (combined) applyVoiceResultToForm(mode, combined, Boolean(finalText.trim()));
       };
-      rec.onerror = () => alert('Não foi possível captar a voz. Verifique a permissão do microfone.');
-      rec.onend = () => { if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤'; } };
+      rec.onerror = (ev) => {
+        const code = ev && ev.error ? ev.error : 'desconhecido';
+        const msgMap = {
+          'not-allowed': 'Permissão do microfone negada.',
+          'no-speech': 'Nenhuma fala detetada. Tente novamente.',
+          'audio-capture': 'Microfone indisponível neste dispositivo.',
+          'network': 'Falha de rede no reconhecimento de voz.'
+        };
+        const msg = msgMap[code] || ('Erro no reconhecimento de voz (' + code + ').');
+        if (prevEl) { prevEl.classList.add('show'); prevEl.textContent = msg; }
+        else alert(msg);
+      };
+      rec.onend = () => {
+        activeVoiceRec = null;
+        if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤'; }
+      };
       rec.start();
     }
 
