@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>COMPARAAÍ (v48)</title>
+  <title>COMPARAAÍ (v49)</title>
   <meta name="application-name" content="COMPARAAÍ">
   <meta name="apple-mobile-web-app-title" content="COMPARAAÍ">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -268,6 +268,61 @@
       border-radius: 10px; padding: 7px 10px; margin-bottom: 9px;
     }
     .voice-preview.show { display: block; }
+
+    .quick-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      max-height: 52vh; overflow-y: auto; padding: 2px;
+    }
+    .quick-tile {
+      position: relative; background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 13px; padding: 10px 6px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      user-select: none; transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .quick-tile.selected {
+      border-color: var(--accent-bright); background: rgba(16, 185, 129, 0.16);
+      transform: scale(0.97);
+    }
+    .quick-tile.in-list { opacity: 0.72; }
+    .quick-tile-img {
+      width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+      background: rgba(148,163,184,0.12); display: flex; align-items: center; justify-content: center;
+      font-size: 1.55rem;
+    }
+    .quick-tile-name { font-size: 0.72rem; font-weight: 700; color: var(--text); line-height: 1.15; }
+    .quick-tile-badge {
+      position: absolute; top: 5px; right: 5px; font-size: 0.6rem; font-weight: 800;
+      padding: 1px 5px; border-radius: 999px; background: var(--accent); color: #052e16;
+    }
+    .quick-tile-badge.exists { background: rgba(56, 189, 248, 0.25); color: var(--info); }
+    .cat-store-chips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .cat-store-chips .btn { white-space: nowrap; font-size: 0.7rem; padding: 4px 9px; border-radius: 999px; }
+    .cat-visual-list { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 9px; }
+    .cat-row-card {
+      display: flex; align-items: center; gap: 9px; padding: 7px 9px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 11px; cursor: pointer;
+    }
+    .cat-row-card.selected { border-color: var(--accent-bright); background: rgba(16, 185, 129, 0.12); }
+    .cat-row-thumb {
+      width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+      background: rgba(148,163,184,0.12); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    }
+    .cat-row-info { flex: 1; min-width: 0; }
+    .cat-row-name { font-size: 0.8rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-row-sub { font-size: 0.69rem; color: var(--muted); }
+    .btn-card-voice {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(52, 211, 153, 0.45);
+      background: var(--accent-soft); color: var(--accent-bright); font-size: 0.86rem;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .btn-card-voice.listening { background: rgba(248, 113, 113, 0.2); border-color: var(--danger); color: var(--danger); }
+    .qty-locked-note { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    .photo-upload-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .photo-preview-box {
+      width: 40px; height: 40px; border-radius: 9px; object-fit: cover;
+      border: 1px solid var(--border); background: var(--bg);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; overflow: hidden; flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -280,7 +335,7 @@
             <path d="M2.5 3h3l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.5L21 7H6.4"/>
           </svg>
           <span>COMPARAAÍ</span>
-          <span class="badge-v">v48</span>
+          <span class="badge-v">v49</span>
         </div>
         <div class="header-actions">
           <button class="btn-update" type="button" id="btnCheckUpdate" onclick="checkAppUpdate()" title="Verificar e atualizar app">
@@ -425,14 +480,36 @@
         <button class="btn" type="button" onclick="toggleAddModal(false)">✕</button>
       </h2>
       <div class="tabs">
-        <button class="btn active" id="tabAddExisting" type="button" onclick="setAddTab('existing')">Do catálogo</button>
+        <button class="btn active" id="tabAddQuick" type="button" onclick="setAddTab('quick')">Álbum rápido</button>
+        <button class="btn" id="tabAddExisting" type="button" onclick="setAddTab('existing')">Do catálogo</button>
         <button class="btn" id="tabAddNew" type="button" onclick="setAddTab('new')">Novo produto</button>
+      </div>
+
+      <div id="addQuickForm">
+        <div class="catalog-hint">Toque para selecionar vários itens (estilo álbum de fotos). Preço e quantidade ficam para a hora do mercado.</div>
+        <div class="quick-grid" id="quickSelectGrid"></div>
+        <div class="modal-actions" style="margin-top:10px;justify-content:space-between;align-items:center;">
+          <span class="item-sub" id="quickSelCount" style="margin:0;font-weight:700;color:var(--accent-bright);">0 selecionados</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary" type="button" onclick="addQuickSelectedToList()">OK, adicionar à lista</button>
+            <button class="btn" type="button" onclick="toggleAddModal(false)">Fechar</button>
+          </div>
+        </div>
       </div>
 
       <div id="addExistingForm">
         <div class="catalog-hint">Itens salvos no catálogo continuam disponíveis aqui com o último preço mesmo após limpar a lista.</div>
-        <label class="item-sub" for="exItemSelect">Escolha um produto salvo no catálogo:</label>
-        <select class="field" id="exItemSelect" onchange="applySelectedCatalogDefaults()"></select>
+        <div class="cat-store-chips" id="catalogStoreChips"></div>
+        <div class="cat-visual-list" id="catalogVisualList"></div>
+        <select id="exItemSelect" style="display:none;" onchange="applySelectedCatalogDefaults()"></select>
+        <div class="photo-upload-row">
+          <div class="photo-preview-box" id="catPhotoPreview">📦</div>
+          <label class="btn" style="padding:5px 10px;font-size:0.74rem;cursor:pointer;">
+            + Foto (leve)
+            <input type="file" accept="image/*" style="display:none;" onchange="handleCatalogPhotoUpload(event)">
+          </label>
+          <button class="clear-custom-btn" type="button" onclick="removeCatalogPhoto()">Remover foto</button>
+        </div>
 
         <label class="item-sub" for="exStore">Mercado:</label>
         <select class="field" id="exStore" onchange="handleStoreSelectChange('exStore','exCustomStore')"></select>
@@ -499,8 +576,8 @@
             <input class="field" type="number" step="0.01" id="nwPrice" placeholder="Ex.: 8.99">
           </div>
           <div>
-            <label class="item-sub" for="nwQty">Qtd / peso inicial:</label>
-            <input class="field" type="number" step="0.1" id="nwQty" value="1" min="0.1">
+            <label class="item-sub" for="nwQty">Qtd inicial (fixa):</label>
+            <input class="field" type="number" step="1" id="nwQty" value="1" readonly style="opacity:0.75;cursor:not-allowed;" title="No cadastro inicial a quantidade é sempre 1. Ajuste na lista se levar mais de uma embalagem.">
           </div>
         </div>
 
@@ -585,16 +662,16 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v48';
-    const BUDGET_KEY = 'comparaai_budget_v48';
-    const HISTORY_KEY = 'comparaai_history_v48';
+    const STORAGE_KEY = 'lista_compras_brusque_v49';
+    const BUDGET_KEY = 'comparaai_budget_v49';
+    const HISTORY_KEY = 'comparaai_history_v49';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
     const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
-    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v48';
-    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v48';
+    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v49';
+    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v49';
     const CATALOG_KEY = 'comparaai_catalog_v45';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v47','lista_compras_brusque_v46','lista_compras_brusque_v45','lista_compras_brusque_v44',
+      'lista_compras_brusque_user_state','lista_compras_brusque_v48','lista_compras_brusque_v47','lista_compras_brusque_v46','lista_compras_brusque_v45','lista_compras_brusque_v44',
       'lista_compras_brusque_v43','lista_compras_brusque_v42','lista_compras_brusque_v41'
     ];
 
@@ -847,7 +924,7 @@
         if (rawDel) { const p = JSON.parse(rawDel); deletedIds = Array.isArray(p) ? p.map(Number) : []; }
       } catch(e){}
       try {
-        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v47','lista_compras_brusque_custom_stores_v46','lista_compras_brusque_custom_stores_v45', 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43']) {
+        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v48','lista_compras_brusque_custom_stores_v47','lista_compras_brusque_custom_stores_v46','lista_compras_brusque_custom_stores_v45', 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43']) {
           const rawStores = localStorage.getItem(sk);
           if (rawStores) { const p = JSON.parse(rawStores); customStores = Array.isArray(p) ? p.filter(Boolean) : []; break; }
         }
@@ -1038,7 +1115,8 @@
               <div class="empty-state-title">Sem itens listados</div>
               <div class="empty-state-sub">Toque em + Adicionar Produto para incluir itens ou buscar do catálogo salvo.</div>
               <div class="empty-actions">
-                <button class="btn" type="button" onclick="openCatalogModal()">+ Adicionar do Catálogo</button>
+                <button class="btn btn-primary" type="button" onclick="openQuickSelectModal()">Álbum rápido</button>
+                <button class="btn" type="button" onclick="openCatalogModal()">+ Do Catálogo</button>
               </div>
             </div>`;
         } else {
@@ -1075,6 +1153,7 @@
                   <div class="item-title">
                     <span>${it.id}. ${it.name}</span>
                     <span class="item-title-actions">
+                      <button type="button" class="btn-card-voice" id="btnCardVoice_${it.id}" onclick="startCardVoiceInput(${it.id})" title="Falar quantidade/peso e preço">🎤</button>
                       <button type="button" class="btn-edit-item" onclick="openEditModal(${it.id})">Editar</button>
                       <button type="button" class="btn-del-item" onclick="deleteItem(${it.id})">Excluir</button>
                     </span>
@@ -1194,12 +1273,41 @@
       out.innerHTML = `A: <b>${fmt(uA)}/kg ou L</b><br>B: <b>${fmt(uB)}/kg ou L</b><br><span style="color:var(--accent-bright);font-weight:700;">${win}</span>`;
     }
     function fillCatalogSelect() {
+      renderCatalogStoreChips();
       const sel = document.getElementById('exItemSelect');
+      const list = document.getElementById('catalogVisualList');
       if (!sel) return;
-      if (!catalog.length) { sel.innerHTML = '<option value="">Catálogo vazio — cadastre um novo produto</option>'; return; }
-      const sorted = [...catalog].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-      sel.innerHTML = sorted.map(c => `<option value="${c.key.replace(/"/g, '&quot;')}">${c.name}${c.lastPrice > 0 ? ` — últ.: ${fmt(c.lastPrice)}/${c.unit}` : ''}${c.lastStore ? ` (${c.lastStore})` : ''}</option>`).join('');
+      const filtered = catalog.filter(c => {
+        if (catalogStoreFilter === 'all') return true;
+        if (catalogStoreFilter === '__none__') return !c.lastStore;
+        return normalizeStoreKey(c.lastStore) === catalogStoreFilter;
+      }).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      if (!filtered.length) {
+        sel.innerHTML = '<option value="">Sem produtos neste filtro</option>';
+        if (list) list.innerHTML = '<div class="empty-state-sub" style="text-align:center;padding:12px;">Nenhum produto neste mercado.</div>';
+        updateCatalogPhotoPreview();
+        return;
+      }
+      sel.innerHTML = filtered.map(c => `<option value="${c.key.replace(/"/g, '&quot;')}">${c.name}</option>`).join('');
+      const activeKey = sel.value || filtered[0].key;
+      sel.value = activeKey;
+      if (list) {
+        list.innerHTML = filtered.map(c => {
+          const thumb = c.photo
+            ? `<img class="cat-row-thumb" src="${c.photo}" alt="${c.name}">`
+            : `<div class="cat-row-thumb">${getCategoryIcon(c.category)}</div>`;
+          const sub = `${c.lastPrice > 0 ? fmt(c.lastPrice) + '/' + c.unit : 'Sem preço'} · ${c.lastStore || 'Sem mercado'}`;
+          return `<div class="cat-row-card ${c.key === activeKey ? 'selected' : ''}" data-key="${c.key.replace(/"/g, '&quot;')}" onclick="selectCatalogCard('${c.key.replace(/'/g, "\'")}')">
+            ${thumb}
+            <div class="cat-row-info">
+              <div class="cat-row-name">${c.name}</div>
+              <div class="cat-row-sub">${sub}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }
       applySelectedCatalogDefaults();
+      updateCatalogPhotoPreview();
     }
     function applySelectedCatalogDefaults() {
       const sel = document.getElementById('exItemSelect');
@@ -1222,6 +1330,7 @@
         populateStoreSelect('exStore', 'Komprão', true);
         populateStoreSelect('nwStore', '', true);
         fillCatalogSelect();
+        renderQuickSelectGrid();
         document.getElementById('exCustomStore').style.display = 'none';
         document.getElementById('nwCustomStore').style.display = 'none';
       }
@@ -1229,11 +1338,17 @@
     }
     function openCatalogModal() { toggleAddModal(true); setAddTab('existing'); }
     function setAddTab(tab) {
+      const isQ = tab === 'quick';
       const isEx = tab === 'existing';
+      const isNw = tab === 'new';
+      document.getElementById('addQuickForm').style.display = isQ ? 'block' : 'none';
       document.getElementById('addExistingForm').style.display = isEx ? 'block' : 'none';
-      document.getElementById('addNewForm').style.display = isEx ? 'none' : 'block';
+      document.getElementById('addNewForm').style.display = isNw ? 'block' : 'none';
+      document.getElementById('tabAddQuick').classList.toggle('active', isQ);
       document.getElementById('tabAddExisting').classList.toggle('active', isEx);
-      document.getElementById('tabAddNew').classList.toggle('active', !isEx);
+      document.getElementById('tabAddNew').classList.toggle('active', isNw);
+      if (isQ) renderQuickSelectGrid();
+      if (isEx) fillCatalogSelect();
     }
     function saveExistingProductOffer() {
       const entry = catalog.find(c => c.key === document.getElementById('exItemSelect').value);
@@ -1528,9 +1643,9 @@
       const parsed = parseVoiceDraft(transcript);
       if (mode === 'new') {
         document.getElementById('nwName').value = parsed.name;
-        if (parsed.price) document.getElementById('nwPrice').value = parsed.price;
-        if (parsed.unit) document.getElementById('nwUnit').value = parsed.unit;
-        if (parsed.qty && isFinal) document.getElementById('nwQty').value = parsed.qty;
+        document.getElementById('nwPrice').value = parsed.price || '';
+        document.getElementById('nwUnit').value = parsed.unit || 'un';
+        document.getElementById('nwQty').value = '1';
         if (parsed.store) {
           populateStoreSelect('nwStore', parsed.store, true);
           document.getElementById('nwStore').value = parsed.store;
@@ -1538,8 +1653,7 @@
       } else {
         document.getElementById('edName').value = parsed.name;
         if (parsed.price) document.getElementById('edPrice').value = parsed.price;
-        if (parsed.unit) document.getElementById('edUnit').value = parsed.unit;
-        if (parsed.qty && isFinal) document.getElementById('edQty').value = parsed.qty;
+        document.getElementById('edUnit').value = parsed.unit || 'un';
         if (parsed.store) {
           populateStoreSelect('edStore', parsed.store, true);
           document.getElementById('edStore').value = parsed.store;
@@ -1719,6 +1833,260 @@
       if (!purchaseHistory.length || !confirm('Apagar todo o histórico de compras salvas?')) return;
       purchaseHistory = [];
       saveHistory(); renderHistoryList();
+    }
+
+
+    const QUICK_BASE_ITEMS = [
+      { name: 'Arroz', category: 'basicos', unit: 'un', icon: '🍚' },
+      { name: 'Feijão', category: 'basicos', unit: 'un', icon: '🫘' },
+      { name: 'Macarrão', category: 'basicos', unit: 'un', icon: '🍝' },
+      { name: 'Ovos', category: 'basicos', unit: 'un', icon: '🥚' },
+      { name: 'Leite', category: 'basicos', unit: 'L', icon: '🥛' },
+      { name: 'Óleo', category: 'basicos', unit: 'un', icon: '🫗' },
+      { name: 'Açúcar', category: 'basicos', unit: 'un', icon: '🧂' },
+      { name: 'Sal', category: 'basicos', unit: 'un', icon: '🧂' },
+      { name: 'Café', category: 'basicos', unit: 'un', icon: '☕' },
+      { name: 'Farinha de Trigo', category: 'basicos', unit: 'un', icon: '🌾' },
+      { name: 'Molho de Tomate', category: 'basicos', unit: 'un', icon: '🍅' },
+      { name: 'Leite Condensado', category: 'basicos', unit: 'un', icon: '🥫' },
+      { name: 'Creme de Leite', category: 'basicos', unit: 'un', icon: '🥛' },
+      { name: 'Margarina', category: 'basicos', unit: 'un', icon: '🧈' },
+      { name: 'Frango', category: 'carnes', unit: 'kg', icon: '🍗' },
+      { name: 'Coxinha de Frango', category: 'carnes', unit: 'kg', icon: '🍗' },
+      { name: 'Carne Moída', category: 'carnes', unit: 'kg', icon: '🥩' },
+      { name: 'Linguiça', category: 'carnes', unit: 'kg', icon: '🌭' },
+      { name: 'Calabresa', category: 'carnes', unit: 'kg', icon: '🌭' },
+      { name: 'Salsicha', category: 'carnes', unit: 'un', icon: '🌭' },
+      { name: 'Tomate', category: 'verduras', unit: 'kg', icon: '🍅' },
+      { name: 'Cebola', category: 'verduras', unit: 'kg', icon: '🧅' },
+      { name: 'Batata', category: 'verduras', unit: 'kg', icon: '🥔' },
+      { name: 'Alho', category: 'verduras', unit: 'kg', icon: '🧄' },
+      { name: 'Banana', category: 'verduras', unit: 'kg', icon: '🍌' },
+      { name: 'Maçã', category: 'verduras', unit: 'kg', icon: '🍎' },
+      { name: 'Lava Roupas', category: 'limpeza', unit: 'L', icon: '🧴' },
+      { name: 'Detergente', category: 'limpeza', unit: 'un', icon: '🧼' },
+      { name: 'Esponja', category: 'limpeza', unit: 'un', icon: '🧽' },
+      { name: 'Papel Higiênico', category: 'limpeza', unit: 'un', icon: '🧻' },
+      { name: 'Sabonete', category: 'limpeza', unit: 'un', icon: '🧼' },
+      { name: 'Pasta de Dente', category: 'limpeza', unit: 'un', icon: '🪥' }
+    ];
+
+    let quickSelectedKeys = new Set();
+    let catalogStoreFilter = 'all';
+    let activeCardVoiceRec = null;
+
+    function getCategoryIcon(cat) {
+      if (cat === 'carnes') return '🥩';
+      if (cat === 'verduras') return '🥬';
+      if (cat === 'limpeza') return '🧴';
+      if (cat === 'basicos') return '🛒';
+      return '📦';
+    }
+
+    function renderQuickSelectGrid() {
+      const grid = document.getElementById('quickSelectGrid');
+      const countEl = document.getElementById('quickSelCount');
+      if (!grid) return;
+      const merged = [...QUICK_BASE_ITEMS];
+      catalog.forEach(c => {
+        if (!merged.some(m => normalizeItemKey(m.name) === c.key)) {
+          merged.push({ name: c.name, category: c.category || 'outros', unit: c.unit || 'un', icon: getCategoryIcon(c.category), photo: c.photo || '' });
+        } else {
+          const hit = merged.find(m => normalizeItemKey(m.name) === c.key);
+          if (hit && c.photo) hit.photo = c.photo;
+        }
+      });
+      grid.innerHTML = merged.map(it => {
+        const key = normalizeItemKey(it.name);
+        const isSel = quickSelectedKeys.has(key);
+        const inList = ITEMS.some(x => normalizeItemKey(x.name) === key);
+        const imgHtml = it.photo
+          ? `<img class="quick-tile-img" src="${it.photo}" alt="${it.name}">`
+          : `<div class="quick-tile-img">${it.icon || getCategoryIcon(it.category)}</div>`;
+        const badgeHtml = isSel
+          ? `<span class="quick-tile-badge">✓</span>`
+          : (inList ? `<span class="quick-tile-badge exists">Na lista</span>` : '');
+        return `<div class="quick-tile ${isSel ? 'selected' : ''} ${inList ? 'in-list' : ''}" onclick="toggleQuickSelectItem('${key.replace(/'/g, "\'")}', '${it.name.replace(/'/g, "\'")}')">
+          ${badgeHtml}
+          ${imgHtml}
+          <div class="quick-tile-name">${it.name}</div>
+        </div>`;
+      }).join('');
+      if (countEl) countEl.textContent = quickSelectedKeys.size + ' selecionado(s)';
+    }
+
+    function toggleQuickSelectItem(key, name) {
+      if (quickSelectedKeys.has(key)) quickSelectedKeys.delete(key);
+      else quickSelectedKeys.add(key);
+      renderQuickSelectGrid();
+    }
+
+    function addQuickSelectedToList() {
+      if (!quickSelectedKeys.size) { alert('Toque em pelo menos um item para adicionar à lista.'); return; }
+      let added = 0;
+      quickSelectedKeys.forEach(key => {
+        if (ITEMS.some(x => normalizeItemKey(x.name) === key)) return;
+        const base = QUICK_BASE_ITEMS.find(m => normalizeItemKey(m.name) === key);
+        const cat = catalog.find(c => c.key === key);
+        const name = (cat && cat.name) || (base && base.name) || key;
+        const category = (cat && cat.category) || (base && base.category) || 'outros';
+        const unit = (cat && cat.unit) || (base && base.unit) || 'un';
+        const nextId = ITEMS.reduce((mx, x) => Math.max(mx, x.id), 0) + 1;
+        const newItem = { id: nextId, name, category, unit, aprox: 0, offers: [] };
+        ITEMS.push(newItem);
+        customData.newItems.push(newItem);
+        state[nextId] = { checked: false, qty: 1, offerId: null, customUnit: null };
+        upsertCatalogEntry({ name, category, unit, lastPrice: (cat && cat.lastPrice) || 0, lastStore: (cat && cat.lastStore) || '', lastNote: (cat && cat.lastNote) || '' });
+        added++;
+      });
+      quickSelectedKeys.clear();
+      saveState(); render(); toggleAddModal(false);
+      if (added === 0) alert('Os itens selecionados já estavam na lista.');
+    }
+
+    function openQuickSelectModal() { toggleAddModal(true); setAddTab('quick'); }
+
+    function renderCatalogStoreChips() {
+      const box = document.getElementById('catalogStoreChips');
+      if (!box) return;
+      const stores = new Set();
+      let hasNoStore = false;
+      catalog.forEach(c => {
+        if (!c.lastStore) hasNoStore = true;
+        else stores.add(normalizeStoreKey(c.lastStore));
+      });
+      const chips = [{ id: 'all', label: 'Todos' }];
+      if (hasNoStore) chips.push({ id: '__none__', label: 'Sem mercado' });
+      [...stores].sort((a, b) => a.localeCompare(b, 'pt-BR')).forEach(s => chips.push({ id: s, label: s }));
+      box.innerHTML = chips.map(ch => `<button class="btn ${catalogStoreFilter === ch.id ? 'active' : ''}" type="button" onclick="setCatalogStoreFilter('${ch.id.replace(/'/g, "\'")}')">${ch.label}</button>`).join('');
+    }
+
+    function setCatalogStoreFilter(f) {
+      catalogStoreFilter = f;
+      fillCatalogSelect();
+    }
+
+    function selectCatalogCard(key) {
+      const sel = document.getElementById('exItemSelect');
+      if (sel) sel.value = key;
+      document.querySelectorAll('.cat-row-card').forEach(el => el.classList.toggle('selected', el.dataset.key === key));
+      applySelectedCatalogDefaults();
+      updateCatalogPhotoPreview();
+    }
+
+    function updateCatalogPhotoPreview() {
+      const box = document.getElementById('catPhotoPreview');
+      const sel = document.getElementById('exItemSelect');
+      const entry = catalog.find(c => c.key === sel?.value);
+      if (!box) return;
+      if (entry && entry.photo) box.innerHTML = `<img src="${entry.photo}" style="width:100%;height:100%;object-fit:cover;">`;
+      else box.innerHTML = entry ? getCategoryIcon(entry.category) : '📦';
+    }
+
+    function handleCatalogPhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const sel = document.getElementById('exItemSelect');
+      const entry = catalog.find(c => c.key === sel?.value);
+      if (!entry) { alert('Selecione um produto do catálogo primeiro.'); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const max = 120;
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > max) { h = Math.round(h * (max / w)); w = max; } }
+          else { if (h > max) { w = Math.round(w * (max / h)); h = max; } }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          entry.photo = canvas.toDataURL('image/jpeg', 0.72);
+          saveCatalog();
+          fillCatalogSelect();
+          renderQuickSelectGrid();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeCatalogPhoto() {
+      const sel = document.getElementById('exItemSelect');
+      const entry = catalog.find(c => c.key === sel?.value);
+      if (!entry || !entry.photo) return;
+      delete entry.photo;
+      saveCatalog();
+      fillCatalogSelect();
+      renderQuickSelectGrid();
+    }
+
+    function startCardVoiceInput(itemId) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Reconhecimento de voz não suportado neste navegador.'); return; }
+      if (activeCardVoiceRec) {
+        try { activeCardVoiceRec.stop(); } catch(e){}
+        activeCardVoiceRec = null;
+        return;
+      }
+      const it = ITEMS.find(x => x.id === itemId);
+      if (!it) return;
+      const btn = document.getElementById('btnCardVoice_' + itemId);
+      const rec = new SR();
+      activeCardVoiceRec = rec;
+      rec.lang = 'pt-BR';
+      rec.interimResults = false;
+      rec.maxAlternatives = 2;
+      if (btn) { btn.classList.add('listening'); btn.textContent = '⏹'; }
+
+      rec.onresult = (event) => {
+        const transcript = (event.results && event.results[0] && event.results[0][0]) ? event.results[0][0].transcript : '';
+        if (!transcript) return;
+        let text = transcript.toLowerCase();
+        const wordNumMap = { 'um': '1', 'uma': '1', 'dois': '2', 'duas': '2', 'tres': '3', 'três': '3', 'quatro': '4', 'cinco': '5', 'meia': '0.5' };
+        text = text.replace(/(um|uma|dois|duas|tres|três|quatro|cinco|meia)/g, m => wordNumMap[m] || m);
+
+        let qty = state[itemId].qty || 1;
+        let unit = it.unit || 'un';
+        const measureMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(kg|quilos?|g|gramas?|ml|l|litros?|un|unidades?|itens?|caixas?|cx|pacotes?|pct|latas?)/i);
+        if (measureMatch) {
+          const n = parseFloat(measureMatch[1].replace(',', '.'));
+          const u = measureMatch[2].toLowerCase();
+          if (!Number.isNaN(n) && n > 0) {
+            if (u === 'g' || u === 'gramas' || u === 'grama' || u === 'ml') {
+              qty = Number((n / 1000).toFixed(3));
+              unit = u.startsWith('m') ? 'L' : 'kg';
+            } else if (u.startsWith('k')) { qty = n; unit = 'kg'; }
+            else if (u.startsWith('l')) { qty = n; unit = 'L'; }
+            else { qty = n; unit = 'un'; }
+          }
+          text = text.replace(measureMatch[0], ' ');
+        }
+
+        const isEach = /(cada|unit[aá]rio|unidade cada)/i.test(text);
+        const priceMatch = text.match(/(?:r\$|reais|real|por|valor|pre[cç]o)?\s*(\d+(?:[.,]\d{1,2})?)/i);
+        if (priceMatch) {
+          const val = parseFloat(priceMatch[1].replace(',', '.'));
+          if (!Number.isNaN(val) && val > 0) {
+            const unitPrice = (qty > 1 && !isEach) ? Number((val / qty).toFixed(2)) : Number(val.toFixed(2));
+            it.unit = unit;
+            state[itemId].qty = qty;
+            state[itemId].customUnit = unitPrice;
+            state[itemId].checked = true;
+            customData.itemMeta[itemId] = { ...(customData.itemMeta[itemId] || {}), unit };
+            saveState(); render();
+            return;
+          }
+        }
+        state[itemId].qty = qty;
+        it.unit = unit;
+        saveState(); render();
+      };
+      rec.onerror = () => {};
+      rec.onend = () => {
+        activeCardVoiceRec = null;
+        if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤'; }
+      };
+      rec.start();
     }
 
     document.getElementById('searchInput').addEventListener('input', render);
