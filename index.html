@@ -433,6 +433,50 @@
     .ruler-wrap { margin-top: 9px; display: flex; align-items: center; gap: 8px; font-size: 0.7rem; color: var(--muted); }
     .ruler-line { flex: 1; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.25); position: relative; }
     .ruler-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; border-radius: 50%; }
+
+    /* v51 fix: Isolated full-page screens via drawer navigation */
+    body.in-subscreen .search-wrap,
+    body.in-subscreen .action-bar,
+    body.in-subscreen .filters,
+    body.in-subscreen .cat-filters,
+    body.in-subscreen .quick-actions,
+    body.in-subscreen .wrap-main,
+    body.in-subscreen main#appContainer,
+    body.in-subscreen .fab-calc,
+    body.in-subscreen .bottom-bar {
+      display: none !important;
+    }
+    body.in-subscreen {
+      padding-bottom: 24px;
+    }
+    body.in-subscreen .modal-bg.open.as-screen {
+      position: static;
+      background: transparent;
+      backdrop-filter: none;
+      padding: 12px 16px 24px;
+      align-items: flex-start;
+      display: block;
+    }
+    body.in-subscreen .modal-bg.open.as-screen .modal {
+      max-width: 960px;
+      max-height: none;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 16px;
+    }
+    body.in-subscreen #addModal .tabs {
+      display: none !important;
+    }
+    .cmp-summary-text {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -1145,11 +1189,7 @@
       });
     }
     function saveState() {
-      const json = JSON.stringify(state);
-      try { localStorage.setItem(STORAGE_KEY, json); } catch(e){}
-      try { localStorage.setItem(USER_STATE_KEY, json); } catch(e){}
-      try { window.name = 'LCB_STATE:' + json; } catch(e){}
-      try { history.replaceState(null, '', '#state=' + encodeURIComponent(json)); } catch(e){}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
       try { localStorage.setItem(CUSTOM_DATA_KEY, JSON.stringify(customData)); } catch(e){}
       try { localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(deletedIds)); } catch(e){}
       try { localStorage.setItem(CUSTOM_STORES_KEY, JSON.stringify(customStores)); } catch(e){}
@@ -1507,7 +1547,15 @@
         document.getElementById('exCustomStore').style.display = 'none';
         document.getElementById('nwCustomStore').style.display = 'none';
       }
-      document.getElementById('addModal').classList.toggle('open', open);
+      const _am = document.getElementById('addModal');
+      _am.classList.toggle('open', open);
+      if (!open && _am.classList.contains('as-screen')) {
+        _am.classList.remove('as-screen');
+        document.body.classList.remove('in-subscreen');
+        const titleEl = document.getElementById('headerTitle');
+        if (titleEl) titleEl.textContent = 'COMPARAAÍ';
+        document.querySelectorAll('.drawer-item').forEach(b => b.classList.toggle('active', b.dataset.screen === 'list'));
+      }
     }
     function openCatalogModal() { toggleAddModal(true); setAddTab('existing'); }
     function setAddTab(tab) {
@@ -1893,7 +1941,15 @@
     }
 
     function toggleHistoryModal(open) {
-      document.getElementById('historyModal')?.classList.toggle('open', open);
+      const el = document.getElementById('historyModal');
+      el?.classList.toggle('open', open);
+      if (!open && el?.classList.contains('as-screen')) {
+        el.classList.remove('as-screen');
+        document.body.classList.remove('in-subscreen');
+        const titleEl = document.getElementById('headerTitle');
+        if (titleEl) titleEl.textContent = 'COMPARAAÍ';
+        document.querySelectorAll('.drawer-item').forEach(b => b.classList.toggle('active', b.dataset.screen === 'list'));
+      }
     }
     function openHistoryModal() {
       renderHistoryList();
@@ -2164,13 +2220,13 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const max = 120;
+          const max = 96;
           let w = img.width, h = img.height;
           if (w > h) { if (w > max) { h = Math.round(h * (max / w)); w = max; } }
           else { if (h > max) { w = Math.round(w * (max / h)); h = max; } }
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          entry.photo = canvas.toDataURL('image/jpeg', 0.72);
+          entry.photo = canvas.toDataURL('image/jpeg', 0.65);
           saveCatalog();
           fillCatalogSelect();
           renderQuickSelectGrid();
@@ -2278,25 +2334,35 @@
       const titleEl = document.getElementById('headerTitle');
       if (titleEl) titleEl.textContent = SCREEN_TITLES[screen] || 'COMPARAAÍ';
 
+      const isSub = screen !== 'list';
+      document.body.classList.toggle('in-subscreen', isSub);
+      document.getElementById('addModal')?.classList.remove('as-screen');
+      document.getElementById('historyModal')?.classList.remove('as-screen');
+
       if (screen === 'list') {
         toggleAddModal(false);
         toggleHistoryModal(false);
       } else if (screen === 'quick') {
         toggleHistoryModal(false);
+        document.getElementById('addModal')?.classList.add('as-screen');
         toggleAddModal(true);
         setAddTab('quick');
       } else if (screen === 'catalog') {
         toggleHistoryModal(false);
+        document.getElementById('addModal')?.classList.add('as-screen');
         toggleAddModal(true);
         setAddTab('existing');
       } else if (screen === 'new') {
         toggleHistoryModal(false);
+        document.getElementById('addModal')?.classList.add('as-screen');
         toggleAddModal(true);
         setAddTab('new');
       } else if (screen === 'history') {
         toggleAddModal(false);
+        document.getElementById('historyModal')?.classList.add('as-screen');
         openHistoryModal();
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // v51: Lightweight History Comparison (Barras, Linha SVG, Lado a Lado)
@@ -2485,6 +2551,20 @@
       if (cmpCharts.line) htmlOut += buildLineSvgHtml(points, unitSuffix);
       if (cmpCharts.side && points.length >= 2) htmlOut += buildSideHtml(points[points.length - 2], points[points.length - 1], unitSuffix);
       else if (cmpCharts.side && points.length === 1) htmlOut += `<div class="cmp-section"><div class="cmp-section-title">Cartões Lado a Lado</div><div class="item-sub">Compre este item em mais uma lista para comparar lado a lado.</div></div>`;
+      if (points.length >= 2) {
+        const prev = points[points.length - 2];
+        const curr = points[points.length - 1];
+        const diff = curr.val - prev.val;
+        const pct = prev.val > 0 ? ((diff / prev.val) * 100) : 0;
+        const dirText = diff > 0.009 ? 'ficou mais caro' : (diff < -0.009 ? 'ficou mais barato' : 'manteve o mesmo preço');
+        const varText = diff === 0 ? 'sem variação' : `${diff > 0 ? '+' : '-'}${fmt(Math.abs(diff))} (${pct >= 0 ? '+' : ''}${pct.toFixed(1).replace('.', ',')}%) — ${dirText}`;
+        if (cmpMode === 'product') {
+          const prodName = document.getElementById('cmpProdSelect')?.selectedOptions?.[0]?.textContent || 'este produto';
+          htmlOut += `<div class="cmp-summary-text">Em <b>${prev.label}</b> você comprou <b>${prodName}</b> no <b>${prev.sub || 'mercado não informado'}</b> por <b>${fmt(prev.val)}${unitSuffix}</b>.<br>Em <b>${curr.label}</b> você comprou <b>${prodName}</b> no <b>${curr.sub || 'mercado não informado'}</b> por <b>${fmt(curr.val)}${unitSuffix}</b> (${varText}).</div>`;
+        } else {
+          htmlOut += `<div class="cmp-summary-text">Na <b>${prev.label}</b> você gastou <b>${fmt(prev.val)}</b>.<br>Na <b>${curr.label}</b> você gastou <b>${fmt(curr.val)}</b> (${varText}).</div>`;
+        }
+      }
       out.innerHTML = htmlOut;
     }
 
