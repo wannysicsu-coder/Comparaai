@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v54</title>
+<title>COMPARAAÍ · v55</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -515,6 +515,15 @@
   .modal-msg { font-size: 0.96rem; line-height: 1.45; margin: 0 0 18px; color: var(--text); }
   .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
+
+  .modal-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .market-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-dim); color: var(--accent);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700;
+  }
+
   /* Toast */
   #toast {
     position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
@@ -539,7 +548,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v54</span>
+      <span class="badge-v" data-version-badge>v55</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -560,7 +569,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v54</span>
+      <span class="badge-v" data-version-badge>v55</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -592,7 +601,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v54</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v55</div>
 </aside>
 
 <main>
@@ -650,6 +659,7 @@
     <div class="search-bar">
       <svg class="s-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input type="text" id="quickSearch" placeholder="Buscar no álbum rápido...">
+      <button class="mic-btn" id="micQuickBtn" title="Buscar por voz" aria-label="Buscar por voz"></button>
     </div>
 
     <div class="quick-accordions" id="quickAccordions"></div>
@@ -657,10 +667,22 @@
 
   <!-- SCREEN: CATÁLOGO DE PRODUTOS -->
   <section id="screen-catalog" class="screen">
+    <div class="card" style="padding:12px 14px;">
+      <div class="row-between" style="margin-bottom:4px;">
+        <div class="card-title" style="margin:0;">Catálogo de produtos</div>
+        <span class="badge-v" id="catalogCountBadge">0 itens</span>
+      </div>
+      <p class="card-sub">Exclusivo para itens editados ou cadastrados por você, com edição, exclusão e filtro por mercado.</p>
+    </div>
+
     <div class="search-bar">
       <svg class="s-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input type="text" id="catalogSearch" placeholder="Filtrar catálogo...">
+      <button class="mic-btn" id="micCatalogBtn" title="Buscar por voz" aria-label="Buscar por voz"></button>
     </div>
+
+    <div class="pill-row" id="catalogMarketPills"></div>
+
     <div class="cat-visual-list" id="catalogList"></div>
   </section>
 
@@ -702,10 +724,17 @@
           </select>
         </div>
       </div>
-      <div class="field">
-        <label>Preço de referência (R$)</label>
-        <input class="input" id="regPrice" type="number" step="0.01" min="0" placeholder="0,00">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>Preço de referência (R$)</label>
+          <input class="input" id="regPrice" type="number" step="0.01" min="0" placeholder="0,00">
+        </div>
+        <div class="field">
+          <label>Mercado (opcional)</label>
+          <input class="input" id="regMarket" list="marketsDatalist" placeholder="Ex.: Fort Atacadista">
+        </div>
       </div>
+      <datalist id="marketsDatalist"></datalist>
       <div style="display:flex;gap:10px;margin-top:6px;">
         <button class="btn-primary" id="btnSaveProduct" style="flex:1;justify-content:center;">Salvar e adicionar à lista</button>
       </div>
@@ -797,11 +826,66 @@
   </div>
 </div>
 
+
+<!-- Edit Catalog Product Modal -->
+<div class="modal-backdrop" id="editCatalogModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editCatalogTitle" style="max-width:400px;">
+    <div class="modal-brand" id="editCatalogTitle">
+      <span>Editar produto do catálogo</span>
+    </div>
+    <input type="hidden" id="editCatId">
+    <div class="field">
+      <label>Nome do produto</label>
+      <input class="input" id="editCatName" type="text">
+    </div>
+    <div class="modal-field-row">
+      <div class="field">
+        <label>Categoria</label>
+        <select id="editCatCategory">
+          <option>Mercearia e Alimentos Secos</option>
+          <option>Açougue, Aves e Peixaria</option>
+          <option>Frios, Embutidos e Laticínios</option>
+          <option>Congelados</option>
+          <option>Hortifrúti</option>
+          <option>Padaria e Café da Manhã</option>
+          <option>Confeitaria e Sobremesas</option>
+          <option>Biscoitos, Doces e Snacks</option>
+          <option>Bebidas</option>
+          <option>Higiene e Cuidados Pessoais</option>
+          <option>Limpeza e Descartáveis</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Unidade</label>
+        <select id="editCatUnit">
+          <option value="un">Por unidade (un)</option>
+          <option value="kg">Por quilo (kg)</option>
+          <option value="L">Por litro (L)</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-field-row">
+      <div class="field">
+        <label>Preço de referência (R$)</label>
+        <input class="input" id="editCatPrice" type="number" step="0.01" min="0">
+      </div>
+      <div class="field">
+        <label>Mercado</label>
+        <input class="input" id="editCatMarket" list="marketsDatalist" placeholder="Ex.: Fort Atacadista">
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:8px;">
+      <button class="btn-outline" id="editCatCancel" type="button">Cancelar</button>
+      <button class="btn-primary" id="editCatSave" type="button">Salvar edição</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v54';
-const STORAGE_KEY = 'comparaai_state_v54';
+const APP_VERSION = 'v55';
+const STORAGE_KEY = 'comparaai_state_v55';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2506,16 +2590,24 @@ const CATEGORY_ORDER = [
 let state = loadState();
 let currentFilter = 'all';
 let currentView = 'checklist';
+let currentCatalogMarket = 'all';
 let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
-    if (raw) return JSON.parse(raw);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        list: Array.isArray(parsed.list) ? parsed.list : [],
+        catalog: Array.isArray(parsed.catalog) ? parsed.catalog.filter(x => x && (x.edited || x.userEdited || x.custom)) : [],
+        history: Array.isArray(parsed.history) ? parsed.history : []
+      };
+    }
   } catch (e) {}
   return {
     list: [],
-    catalog: QUICK_BASE_ITEMS.slice(0, 8).map(x => ({ ...x, id: crypto.randomUUID(), price: 0 })),
+    catalog: [],
     history: []
   };
 }
@@ -2747,27 +2839,144 @@ window.addFromQuick = (idx) => {
   showToast(`${item.name} adicionado à lista`);
 };
 
+function getRegisteredMarkets() {
+  const set = new Set();
+  state.catalog.forEach(x => { if (x.market && x.market.trim()) set.add(x.market.trim()); });
+  state.list.forEach(x => { if (x.market && x.market.trim()) set.add(x.market.trim()); });
+  state.history.forEach(h => { if (h.market && h.market.trim()) set.add(h.market.trim()); });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+function syncMarketsUI() {
+  const markets = getRegisteredMarkets();
+  const dl = document.getElementById('marketsDatalist');
+  if (dl) {
+    dl.innerHTML = markets.map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
+  }
+  const pillsEl = document.getElementById('catalogMarketPills');
+  if (pillsEl) {
+    if (currentCatalogMarket !== 'all' && !markets.includes(currentCatalogMarket)) {
+      currentCatalogMarket = 'all';
+    }
+    const pills = [
+      `<button class="pill ${currentCatalogMarket === 'all' ? 'active' : ''}" data-market="all">Todos os mercados</button>`,
+      ...markets.map(m => `<button class="pill ${currentCatalogMarket === m ? 'active' : ''}" data-market="${escapeHtml(m)}">${escapeHtml(m)}</button>`)
+    ];
+    pillsEl.innerHTML = pills.join('');
+    pillsEl.querySelectorAll('.pill').forEach(p => {
+      p.onclick = () => {
+        currentCatalogMarket = p.dataset.market;
+        renderCatalog();
+      };
+    });
+  }
+}
+
 function renderCatalog() {
-  const q = document.getElementById('catalogSearch').value.trim().toLowerCase();
-  const items = state.catalog.filter(x => !q || x.name.toLowerCase().includes(q));
+  syncMarketsUI();
+  const q = normalize(document.getElementById('catalogSearch').value);
+  const userCatalog = state.catalog.filter(x => x && (x.edited || x.userEdited || x.custom));
+  const items = userCatalog.filter(x => {
+    if (currentCatalogMarket !== 'all' && (x.market || '').trim() !== currentCatalogMarket) return false;
+    if (!q) return true;
+    return normalize(x.name).includes(q)
+      || normalize(x.category || '').includes(q)
+      || normalize(x.market || '').includes(q);
+  });
+
+  const badge = document.getElementById('catalogCountBadge');
+  if (badge) badge.textContent = pluralItem(items.length);
+
   document.getElementById('catalogList').innerHTML = items.length
     ? items.map(it => `
         <div class="item-card" style="margin:0;">
-          <div class="row-between" style="margin:0;">
-            <div>
-              <div style="font-weight:700;">${escapeHtml(it.name)}</div>
-              <div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(it.category)} · ${escapeHtml(it.unit)}</div>
+          <div class="item-top">
+            <div style="min-width:0;">
+              <div class="item-name">${escapeHtml(it.name)}</div>
+              <div class="tags" style="margin:6px 0 0;">
+                <span class="tag cat">${escapeHtml(it.category || 'Mercearia e Alimentos Secos')}</span>
+                <span class="tag unit">Por ${escapeHtml(it.unit || 'un')}</span>
+                ${it.market ? `<span class="market-pill">🏪 ${escapeHtml(it.market)}</span>` : ''}
+              </div>
             </div>
+            <div class="item-actions">
+              <button class="btn-sm edit" onclick="openEditCatalogModal('${it.id}')">Editar</button>
+              <button class="btn-sm del" onclick="deleteCatalogItem('${it.id}')">Apagar</button>
+            </div>
+          </div>
+          <div class="item-bottom">
+            <div style="color:var(--muted);font-size:0.82rem;">Ref.: ${formatBRL(it.price || 0)}/${escapeHtml(it.unit || 'un')}</div>
             <button class="btn-primary" style="padding:6px 12px;font-size:0.8rem;" onclick="addCatalogToList('${it.id}')">+ Lista</button>
           </div>
         </div>`).join('')
-    : `<div class="card" style="text-align:center;color:var(--muted);">Nenhum produto no catálogo.</div>`;
+    : `<div class="card" style="text-align:center;color:var(--muted);">Nenhum produto editado neste filtro. Cadastre ou edite um item para vê-lo aqui.</div>`;
 }
+
+window.openEditCatalogModal = (id) => {
+  const it = state.catalog.find(x => x.id === id);
+  if (!it) return;
+  document.getElementById('editCatId').value = it.id;
+  document.getElementById('editCatName').value = it.name || '';
+  document.getElementById('editCatCategory').value = it.category || 'Mercearia e Alimentos Secos';
+  document.getElementById('editCatUnit').value = it.unit || 'un';
+  document.getElementById('editCatPrice').value = Number(it.price) || 0;
+  document.getElementById('editCatMarket').value = it.market || '';
+  document.getElementById('editCatalogModal').classList.add('open');
+};
+
+function closeEditCatalogModal() {
+  document.getElementById('editCatalogModal').classList.remove('open');
+}
+
+document.getElementById('editCatCancel').onclick = closeEditCatalogModal;
+document.getElementById('editCatalogModal').onclick = (e) => {
+  if (e.target.id === 'editCatalogModal') closeEditCatalogModal();
+};
+document.getElementById('editCatSave').onclick = () => {
+  const id = document.getElementById('editCatId').value;
+  const name = document.getElementById('editCatName').value.trim();
+  if (!name) { showToast('Digite o nome do produto'); return; }
+  const it = state.catalog.find(x => x.id === id);
+  if (!it) return;
+  it.name = name;
+  it.category = document.getElementById('editCatCategory').value;
+  it.unit = document.getElementById('editCatUnit').value;
+  it.price = parseFloat(document.getElementById('editCatPrice').value) || 0;
+  it.market = document.getElementById('editCatMarket').value.trim();
+  it.edited = true;
+  it.userEdited = true;
+  saveState();
+  closeEditCatalogModal();
+  renderCatalog();
+  showToast('Produto atualizado no catálogo');
+};
+
+window.deleteCatalogItem = async (id) => {
+  const it = state.catalog.find(x => x.id === id);
+  if (!it) return;
+  const ok = await appConfirm(`Apagar "${it.name}" do catálogo?`, 'Apagar');
+  if (!ok) return;
+  state.catalog = state.catalog.filter(x => x.id !== id);
+  saveState();
+  renderCatalog();
+  showToast('Produto apagado do catálogo');
+};
+
 window.addCatalogToList = (id) => {
   const it = state.catalog.find(x => x.id === id);
   if (!it) return;
-  state.list.unshift({ id: crypto.randomUUID(), name: it.name, category: it.category, unit: it.unit, qty: 1, price: it.price || 0, checked: false });
-  saveState(); showToast(`${it.name} adicionado à lista`);
+  state.list.unshift({
+    id: crypto.randomUUID(),
+    name: it.name,
+    category: it.category,
+    unit: it.unit,
+    market: it.market || '',
+    qty: 1,
+    price: it.price || 0,
+    checked: false
+  });
+  saveState();
+  showToast(`${it.name} adicionado à lista`);
 };
 
 function renderHistory() {
@@ -3061,11 +3270,13 @@ document.getElementById('btnSaveProduct').onclick = () => {
   const category = document.getElementById('regCat').value;
   const unit = document.getElementById('regUnit').value;
   const price = parseFloat(document.getElementById('regPrice').value) || 0;
-  state.catalog.unshift({ id: crypto.randomUUID(), name, category, unit, price });
-  state.list.unshift({ id: crypto.randomUUID(), name, category, unit, qty: 1, price, checked: false });
+  const market = document.getElementById('regMarket').value.trim();
+  state.catalog.unshift({ id: crypto.randomUUID(), name, category, unit, price, market, edited: true, userEdited: true });
+  state.list.unshift({ id: crypto.randomUUID(), name, category, unit, market, qty: 1, price, checked: false });
   saveState();
   document.getElementById('regName').value = '';
   document.getElementById('regPrice').value = '';
+  document.getElementById('regMarket').value = '';
   showToast(`${name} salvo e adicionado!`);
   navigateTo('list');
 };
@@ -3114,6 +3325,8 @@ document.getElementById('btnAddOcrToCatalog').onclick = () => {
 /* Init */
 applyVersion();
 bindVoiceButton('micSearchBtn', 'listSearch', renderList);
+bindVoiceButton('micQuickBtn', 'quickSearch', renderQuickAccordions);
+bindVoiceButton('micCatalogBtn', 'catalogSearch', renderCatalog);
 bindVoiceButton('micRegBtn', 'regName');
 renderList();
 </script>
