@@ -882,23 +882,13 @@
           <button class="btn active" id="cmpModeTotal" type="button" onclick="setCompareMode('total')">Total da compra</button>
           <button class="btn" id="cmpModeProd" type="button" onclick="setCompareMode('product')">Produto específico</button>
         </div>
-        <div id="cmpSelectTotal">
-          <div class="field-row">
-            <div>
-              <label class="item-sub">Compra A (anterior):</label>
-              <select class="field" id="cmpHistA" onchange="renderHistoryComparison()"></select>
-            </div>
-            <div>
-              <label class="item-sub">Compra B (recente):</label>
-              <select class="field" id="cmpHistB" onchange="renderHistoryComparison()"></select>
-            </div>
-          </div>
-        </div>
         <div id="cmpSelectProd" style="display:none;">
           <label class="item-sub">Produto (aparece no histórico):</label>
           <select class="field" id="cmpProdSelect" onchange="onCmpProductChange()"></select>
+        </div>
+        <div id="cmpMultiWrap">
           <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px;">
-            <span class="item-sub" style="margin:0;font-weight:700;">Listas salvas na linha (2 ou mais):</span>
+            <span class="item-sub" style="margin:0;font-weight:700;">Listas salvas (marque 2 ou mais):</span>
             <div style="display:flex;gap:6px;">
               <button class="clear-custom-btn" type="button" onclick="setAllCmpChecks(true)">Todas</button>
               <button class="clear-custom-btn" type="button" onclick="setAllCmpChecks(false)">Limpar</button>
@@ -906,11 +896,10 @@
           </div>
           <div id="cmpHistChecklist" class="hist-multi-list"></div>
         </div>
-        <div class="item-sub" style="margin:2px 0 2px;font-weight:700;">Visualizações (marque 1, 2 ou as 3):</div>
+        <div class="item-sub" style="margin:2px 0 2px;font-weight:700;">Visualizações (marque 1 ou as 2):</div>
         <div class="cmp-toggles">
           <button class="cmp-chip" id="chipChartBars" type="button" onclick="toggleChartType('bars')">Barras</button>
           <button class="cmp-chip" id="chipChartLine" type="button" onclick="toggleChartType('line')">Linha</button>
-          <button class="cmp-chip" id="chipChartSide" type="button" onclick="toggleChartType('side')">Lado a lado</button>
         </div>
         <div id="cmpOutput"></div>
       </div>
@@ -1362,8 +1351,8 @@
               <div class="empty-state-title">Sem itens listados</div>
               <div class="empty-state-sub">Toque em + Adicionar Produto para incluir itens ou buscar do catálogo salvo.</div>
               <div class="empty-actions">
-                <button class="btn btn-primary" type="button" onclick="openQuickSelectModal()">Álbum rápido</button>
-                <button class="btn" type="button" onclick="openCatalogModal()">+ Do Catálogo</button>
+                <button class="btn btn-primary" type="button" onclick="navigateTo('quick')">Álbum rápido</button>
+                <button class="btn" type="button" onclick="navigateTo('catalog')">+ Do Catálogo</button>
               </div>
             </div>`;
         } else {
@@ -2418,7 +2407,7 @@
     const CMP_PREF_KEY = 'comparaai_cmp_charts_v51';
     let histTab = 'saved';
     let cmpMode = 'total';
-    let cmpCharts = { bars: true, line: false, side: true };
+    let cmpCharts = { bars: true, line: true };
     let selectedCmpHistIds = new Set();
 
     function setHistoryTab(tab) {
@@ -2444,8 +2433,9 @@
         const raw = localStorage.getItem(CMP_PREF_KEY);
         if (raw) {
           const p = JSON.parse(raw);
-          if (typeof p.bars === 'boolean' || typeof p.line === 'boolean' || typeof p.side === 'boolean') {
-            cmpCharts = { bars: !!p.bars, line: !!p.line, side: !!p.side };
+          if (typeof p.bars === 'boolean' || typeof p.line === 'boolean') {
+            cmpCharts = { bars: !!p.bars, line: !!p.line };
+            if (!cmpCharts.bars && !cmpCharts.line) cmpCharts = { bars: true, line: true };
           }
         }
       } catch(e){}
@@ -2455,11 +2445,11 @@
     function updateChartChipsUI() {
       document.getElementById('chipChartBars')?.classList.toggle('active', cmpCharts.bars);
       document.getElementById('chipChartLine')?.classList.toggle('active', cmpCharts.line);
-      document.getElementById('chipChartSide')?.classList.toggle('active', cmpCharts.side);
     }
     function toggleChartType(type) {
+      if (type !== 'bars' && type !== 'line') return;
       const next = { ...cmpCharts, [type]: !cmpCharts[type] };
-      if (!next.bars && !next.line && !next.side) return; // keep at least 1 active
+      if (!next.bars && !next.line) return; // keep at least 1 active
       cmpCharts = next;
       saveCmpPrefs();
       updateChartChipsUI();
@@ -2480,22 +2470,20 @@
       cmpMode = mode;
       document.getElementById('cmpModeTotal')?.classList.toggle('active', mode === 'total');
       document.getElementById('cmpModeProd')?.classList.toggle('active', mode === 'product');
-      document.getElementById('cmpSelectTotal').style.display = mode === 'total' ? 'block' : 'none';
-      document.getElementById('cmpSelectProd').style.display = mode === 'product' ? 'block' : 'none';
+      const prodEl = document.getElementById('cmpSelectProd');
+      if (prodEl) prodEl.style.display = mode === 'product' ? 'block' : 'none';
+      selectedCmpHistIds.clear();
+      renderCmpHistChecklist();
       renderHistoryComparison();
     }
+    function extractShortLabel(h) {
+      const m = String(h.title || '').match(/(\d{1,2}\/\d{1,2})(?:\/\d{2,4})?/);
+      if (m) return m[1];
+      return new Date(h.date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    }
+
     function populateCompareSelectors() {
-      const selA = document.getElementById('cmpHistA');
-      const selB = document.getElementById('cmpHistB');
       const selP = document.getElementById('cmpProdSelect');
-      if (selA && selB) {
-        const opts = purchaseHistory.map(h => `<option value="${h.id}">${h.title} (${fmt(h.total)})</option>`).join('');
-        selA.innerHTML = opts; selB.innerHTML = opts;
-        if (purchaseHistory.length >= 2) {
-          selA.value = purchaseHistory[1].id;
-          selB.value = purchaseHistory[0].id;
-        }
-      }
       if (selP) {
         const map = new Map();
         purchaseHistory.forEach(h => {
@@ -2506,8 +2494,8 @@
         });
         selP.innerHTML = [...map.entries()].sort((a,b) => a[1].localeCompare(b[1],'pt-BR'))
           .map(([k, name]) => `<option value="${k.replace(/"/g,'&quot;')}">${name}</option>`).join('');
-        renderCmpHistChecklist();
       }
+      renderCmpHistChecklist();
     }
 
     function onCmpProductChange() {
@@ -2518,22 +2506,37 @@
 
     function renderCmpHistChecklist() {
       const box = document.getElementById('cmpHistChecklist');
-      const key = document.getElementById('cmpProdSelect')?.value;
-      if (!box || !key) { if (box) box.innerHTML = ''; return; }
-      const entries = purchaseHistory.filter(h => (h.items || []).some(it => normalizeItemKey(it.name) === key));
-      if (!entries.length) {
-        box.innerHTML = '<div class="item-sub">Nenhuma lista salva contém este produto.</div>';
-        return;
+      if (!box) return;
+      let entries = [];
+      let key = '';
+      if (cmpMode === 'product') {
+        key = document.getElementById('cmpProdSelect')?.value || '';
+        if (!key) { box.innerHTML = '<div class="item-sub">Nenhum produto no histórico.</div>'; return; }
+        entries = purchaseHistory.filter(h => (h.items || []).some(it => normalizeItemKey(it.name) === key));
+        if (!entries.length) {
+          box.innerHTML = '<div class="item-sub">Nenhuma lista salva contém este produto.</div>';
+          return;
+        }
+      } else {
+        entries = [...purchaseHistory];
+        if (!entries.length) {
+          box.innerHTML = '<div class="item-sub">Nenhuma lista salva no histórico.</div>';
+          return;
+        }
       }
       if (selectedCmpHistIds.size === 0) {
-        entries.slice(0, 2).forEach(h => selectedCmpHistIds.add(h.id));
+        entries.slice(0, Math.min(3, entries.length)).forEach(h => selectedCmpHistIds.add(h.id));
       }
       box.innerHTML = entries.map(h => {
-        const hit = (h.items || []).find(it => normalizeItemKey(it.name) === key);
         const checked = selectedCmpHistIds.has(h.id) ? 'checked' : '';
+        let valText = fmt(h.total);
+        if (cmpMode === 'product') {
+          const hit = (h.items || []).find(it => normalizeItemKey(it.name) === key);
+          valText = hit ? fmt(hit.unitPrice) : '—';
+        }
         return `<label class="hist-multi-item">
           <input type="checkbox" ${checked} onchange="toggleCmpHistId('${h.id}', this.checked)">
-          <span><b>${h.title}</b> (${hit ? fmt(hit.unitPrice) : '—'})</span>
+          <span><b>${h.title}</b> (${valText})</span>
         </label>`;
       }).join('');
     }
@@ -2545,12 +2548,18 @@
     }
 
     function setAllCmpChecks(selectAll) {
-      const key = document.getElementById('cmpProdSelect')?.value;
       selectedCmpHistIds.clear();
-      if (selectAll && key) {
-        purchaseHistory.forEach(h => {
-          if ((h.items || []).some(it => normalizeItemKey(it.name) === key)) selectedCmpHistIds.add(h.id);
-        });
+      if (selectAll) {
+        if (cmpMode === 'product') {
+          const key = document.getElementById('cmpProdSelect')?.value;
+          if (key) {
+            purchaseHistory.forEach(h => {
+              if ((h.items || []).some(it => normalizeItemKey(it.name) === key)) selectedCmpHistIds.add(h.id);
+            });
+          }
+        } else {
+          purchaseHistory.forEach(h => selectedCmpHistIds.add(h.id));
+        }
       }
       renderCmpHistChecklist();
       renderHistoryComparison();
@@ -2630,36 +2639,37 @@
         out.innerHTML = '<div class="item-sub">Salve pelo menos uma compra para comparar.</div>';
         return;
       }
+      const ordered = [...purchaseHistory].reverse().filter(h =>
+        selectedCmpHistIds.size === 0 ? false : selectedCmpHistIds.has(h.id)
+      );
+      if (!ordered.length) {
+        out.innerHTML = '<div class="item-sub">Marque pelo menos 1 lista salva acima para visualizar.</div>';
+        return;
+      }
       let points = [];
       let unitSuffix = '';
       if (cmpMode === 'total') {
-        const hA = purchaseHistory.find(h => h.id === document.getElementById('cmpHistA')?.value);
-        const hB = purchaseHistory.find(h => h.id === document.getElementById('cmpHistB')?.value);
-        if (!hA || !hB) return;
-        points = [
-          { label: hA.title, shortLabel: new Date(hA.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}), sub: (hA.stores || []).join(', ') || 'Sem mercado', val: Number(hA.total || 0) },
-          { label: hB.title, shortLabel: new Date(hB.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}), sub: (hB.stores || []).join(', ') || 'Sem mercado', val: Number(hB.total || 0) }
-        ];
+        points = ordered.map(h => ({
+          label: h.title || new Date(h.date).toLocaleDateString('pt-BR'),
+          shortLabel: extractShortLabel(h),
+          sub: (h.stores || []).join(', ') || 'Sem mercado',
+          val: Number(h.total || 0)
+        }));
       } else {
         const key = document.getElementById('cmpProdSelect')?.value;
         if (!key) return;
-        const matches = [];
-        const ordered = [...purchaseHistory].reverse().filter(h =>
-          selectedCmpHistIds.size === 0 ? true : selectedCmpHistIds.has(h.id)
-        );
         ordered.forEach(h => {
           const hit = (h.items || []).find(it => normalizeItemKey(it.name) === key);
           if (hit) {
             unitSuffix = '/' + (hit.unit || 'un');
-            matches.push({
+            points.push({
               label: h.title || new Date(h.date).toLocaleDateString('pt-BR'),
-              shortLabel: new Date(h.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),
+              shortLabel: extractShortLabel(h),
               sub: hit.store || 'Sem mercado',
               val: Number(hit.unitPrice || 0)
             });
           }
         });
-        points = matches;
       }
       if (!points.length) {
         out.innerHTML = '<div class="item-sub">Nenhum registro encontrado para essa seleção.</div>';
@@ -2668,20 +2678,24 @@
       let htmlOut = '';
       if (cmpCharts.bars) htmlOut += buildBarsHtml(points, unitSuffix);
       if (cmpCharts.line) htmlOut += buildLineSvgHtml(points, unitSuffix);
-      if (cmpCharts.side && points.length >= 2) htmlOut += buildSideHtml(points[points.length - 2], points[points.length - 1], unitSuffix);
-      else if (cmpCharts.side && points.length === 1) htmlOut += `<div class="cmp-section"><div class="cmp-section-title">Cartões Lado a Lado</div><div class="item-sub">Compre este item em mais uma lista para comparar lado a lado.</div></div>`;
       if (points.length >= 2) {
-        const prev = points[points.length - 2];
-        const curr = points[points.length - 1];
-        const diff = curr.val - prev.val;
-        const pct = prev.val > 0 ? ((diff / prev.val) * 100) : 0;
-        const dirText = diff > 0.009 ? 'ficou mais caro' : (diff < -0.009 ? 'ficou mais barato' : 'manteve o mesmo preço');
-        const varText = diff === 0 ? 'sem variação' : `${diff > 0 ? '+' : '-'}${fmt(Math.abs(diff))} (${pct >= 0 ? '+' : ''}${pct.toFixed(1).replace('.', ',')}%) — ${dirText}`;
-        if (cmpMode === 'product') {
-          const prodName = document.getElementById('cmpProdSelect')?.selectedOptions?.[0]?.textContent || 'este produto';
-          htmlOut += `<div class="cmp-summary-text">Em <b>${prev.label}</b> você comprou <b>${prodName}</b> no <b>${prev.sub || 'mercado não informado'}</b> por <b>${fmt(prev.val)}${unitSuffix}</b>.<br>Em <b>${curr.label}</b> você comprou <b>${prodName}</b> no <b>${curr.sub || 'mercado não informado'}</b> por <b>${fmt(curr.val)}${unitSuffix}</b> (${varText}).</div>`;
+        const first = points[0];
+        const last = points[points.length - 1];
+        const diff = last.val - first.val;
+        const pct = first.val > 0 ? ((diff / first.val) * 100) : 0;
+        const pctStr = (pct >= 0 ? '+' : '') + pct.toFixed(1).replace('.', ',') + '%';
+        if (Math.abs(diff) < 0.01) {
+          htmlOut += `<div class="cmp-summary-text">Sem variação (<b>0,0%</b>) entre a primeira e a última compra selecionada.</div>`;
+        } else if (diff < 0) {
+          const label = points.length === 2
+            ? `Economizou <b>${fmt(Math.abs(diff))} (${pctStr})</b>.`
+            : `Variação da 1ª até a última: <b>${pctStr}</b> (economia de <b>${fmt(Math.abs(diff))}</b>).`;
+          htmlOut += `<div class="cmp-summary-text" style="border-color:rgba(52,211,153,0.4);background:rgba(16,185,129,0.1);color:var(--accent-bright);">${label}</div>`;
         } else {
-          htmlOut += `<div class="cmp-summary-text">Na <b>${prev.label}</b> você gastou <b>${fmt(prev.val)}</b>.<br>Na <b>${curr.label}</b> você gastou <b>${fmt(curr.val)}</b> (${varText}).</div>`;
+          const label = points.length === 2
+            ? `Gastou <b>${fmt(diff)}</b> a mais (<b>${pctStr}</b>).`
+            : `Variação da 1ª até a última: <b>${pctStr}</b> (+<b>${fmt(diff)}</b>).`;
+          htmlOut += `<div class="cmp-summary-text" style="border-color:rgba(248,113,113,0.4);background:rgba(248,113,113,0.1);color:var(--danger);">${label}</div>`;
         }
       }
       out.innerHTML = htmlOut;
