@@ -434,12 +434,12 @@
     .ruler-line { flex: 1; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.25); position: relative; }
     .ruler-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; border-radius: 50%; }
 
-    /* v51 fix: Isolated full-page screens via drawer navigation */
-    body.in-subscreen .search-wrap,
-    body.in-subscreen .action-bar,
-    body.in-subscreen .filters,
-    body.in-subscreen .cat-filters,
-    body.in-subscreen .quick-actions,
+    /* v51.1 fix: Strictly isolated full-page screens via drawer navigation */
+    body.in-subscreen header .search-wrap,
+    body.in-subscreen header .action-bar,
+    body.in-subscreen header .filters,
+    body.in-subscreen header .cat-filters,
+    body.in-subscreen header .quick-actions,
     body.in-subscreen .wrap-main,
     body.in-subscreen main#appContainer,
     body.in-subscreen .fab-calc,
@@ -447,22 +447,26 @@
       display: none !important;
     }
     body.in-subscreen {
-      padding-bottom: 24px;
+      padding-bottom: 28px !important;
     }
-    body.in-subscreen .modal-bg.open.as-screen {
-      position: static;
-      background: transparent;
-      backdrop-filter: none;
-      padding: 12px 16px 24px;
-      align-items: flex-start;
-      display: block;
+    body.in-subscreen .modal-bg.as-screen.open {
+      position: static !important;
+      inset: auto !important;
+      z-index: 1 !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      padding: 14px 16px 28px !important;
+      display: block !important;
+      align-items: flex-start !important;
     }
-    body.in-subscreen .modal-bg.open.as-screen .modal {
-      max-width: 960px;
-      max-height: none;
-      margin: 0 auto;
-      background: var(--card);
-      border-radius: 16px;
+    body.in-subscreen .modal-bg.as-screen.open .modal {
+      max-width: 960px !important;
+      width: 100% !important;
+      max-height: none !important;
+      margin: 0 auto !important;
+      background: var(--card) !important;
+      border-radius: 16px !important;
+      overflow: visible !important;
     }
     body.in-subscreen #addModal .tabs {
       display: none !important;
@@ -1548,13 +1552,11 @@
         document.getElementById('nwCustomStore').style.display = 'none';
       }
       const _am = document.getElementById('addModal');
-      _am.classList.toggle('open', open);
-      if (!open && _am.classList.contains('as-screen')) {
-        _am.classList.remove('as-screen');
-        document.body.classList.remove('in-subscreen');
-        const titleEl = document.getElementById('headerTitle');
-        if (titleEl) titleEl.textContent = 'COMPARAAÍ';
-        document.querySelectorAll('.drawer-item').forEach(b => b.classList.toggle('active', b.dataset.screen === 'list'));
+      if (!open) {
+        _am.classList.remove('open', 'as-screen');
+        if (currentScreen !== 'list' && currentScreen !== 'history') syncHeaderAndDrawer('list');
+      } else {
+        _am.classList.add('open');
       }
     }
     function openCatalogModal() { toggleAddModal(true); setAddTab('existing'); }
@@ -1942,13 +1944,11 @@
 
     function toggleHistoryModal(open) {
       const el = document.getElementById('historyModal');
-      el?.classList.toggle('open', open);
-      if (!open && el?.classList.contains('as-screen')) {
-        el.classList.remove('as-screen');
-        document.body.classList.remove('in-subscreen');
-        const titleEl = document.getElementById('headerTitle');
-        if (titleEl) titleEl.textContent = 'COMPARAAÍ';
-        document.querySelectorAll('.drawer-item').forEach(b => b.classList.toggle('active', b.dataset.screen === 'list'));
+      if (!open) {
+        el?.classList.remove('open', 'as-screen');
+        if (currentScreen === 'history') syncHeaderAndDrawer('list');
+      } else {
+        el?.classList.add('open');
       }
     }
     function openHistoryModal() {
@@ -2317,7 +2317,8 @@
 
 
 
-    // v51: Screen Navigation (Drawer switches screens directly without duplicate tabs)
+    // v51.1: Strict Screen Navigation (Drawer switches isolated screens with synced headerTitle)
+    let currentScreen = 'list';
     const SCREEN_TITLES = {
       list: 'COMPARAAÍ',
       quick: 'Álbum rápido',
@@ -2326,43 +2327,44 @@
       history: 'Histórico de compras'
     };
 
-    function navigateTo(screen) {
-      toggleDrawer(false);
+    function syncHeaderAndDrawer(screen) {
+      currentScreen = screen || 'list';
       document.querySelectorAll('.drawer-item').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.screen === screen);
+        btn.classList.toggle('active', btn.dataset.screen === currentScreen);
       });
       const titleEl = document.getElementById('headerTitle');
-      if (titleEl) titleEl.textContent = SCREEN_TITLES[screen] || 'COMPARAAÍ';
+      if (titleEl) titleEl.textContent = SCREEN_TITLES[currentScreen] || 'COMPARAAÍ';
+      document.body.classList.toggle('in-subscreen', currentScreen !== 'list');
+    }
 
-      const isSub = screen !== 'list';
-      document.body.classList.toggle('in-subscreen', isSub);
-      document.getElementById('addModal')?.classList.remove('as-screen');
-      document.getElementById('historyModal')?.classList.remove('as-screen');
+    function navigateTo(screen) {
+      toggleDrawer(false);
+      const target = SCREEN_TITLES[screen] ? screen : 'list';
+      const addModal = document.getElementById('addModal');
+      const histModal = document.getElementById('historyModal');
 
-      if (screen === 'list') {
-        toggleAddModal(false);
-        toggleHistoryModal(false);
-      } else if (screen === 'quick') {
-        toggleHistoryModal(false);
-        document.getElementById('addModal')?.classList.add('as-screen');
-        toggleAddModal(true);
-        setAddTab('quick');
-      } else if (screen === 'catalog') {
-        toggleHistoryModal(false);
-        document.getElementById('addModal')?.classList.add('as-screen');
-        toggleAddModal(true);
-        setAddTab('existing');
-      } else if (screen === 'new') {
-        toggleHistoryModal(false);
-        document.getElementById('addModal')?.classList.add('as-screen');
-        toggleAddModal(true);
-        setAddTab('new');
-      } else if (screen === 'history') {
-        toggleAddModal(false);
-        document.getElementById('historyModal')?.classList.add('as-screen');
-        openHistoryModal();
+      // Reset both containers before activating the chosen one
+      if (addModal) { addModal.classList.remove('open', 'as-screen'); }
+      if (histModal) { histModal.classList.remove('open', 'as-screen'); }
+
+      syncHeaderAndDrawer(target);
+
+      if (target === 'quick' || target === 'catalog' || target === 'new') {
+        if (addModal) {
+          addModal.classList.add('as-screen', 'open');
+          populateStoreSelect('exStore', 'Komprão', true);
+          populateStoreSelect('nwStore', '', true);
+          document.getElementById('exCustomStore').style.display = 'none';
+          document.getElementById('nwCustomStore').style.display = 'none';
+        }
+        setAddTab(target === 'catalog' ? 'existing' : target);
+      } else if (target === 'history') {
+        if (histModal) {
+          histModal.classList.add('as-screen', 'open');
+          renderHistoryList();
+        }
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
 
     // v51: Lightweight History Comparison (Barras, Linha SVG, Lado a Lado)
@@ -2631,6 +2633,7 @@
     document.getElementById('searchInput').addEventListener('input', (e) => jumpToMatchingItem(e.target.value));
     loadState();
     loadBudgetAndHistory();
+    syncHeaderAndDrawer('list');
     renderCategoryFilters();
     render();
   </script>
