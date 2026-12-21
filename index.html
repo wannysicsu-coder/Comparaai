@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>COMPARAAÍ (v49)</title>
+  <title>COMPARAAÍ (v50)</title>
   <meta name="application-name" content="COMPARAAÍ">
   <meta name="apple-mobile-web-app-title" content="COMPARAAÍ">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -323,19 +323,125 @@
       border: 1px solid var(--border); background: var(--bg);
       display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; overflow: hidden; flex-shrink: 0;
     }
+
+    /* v50: Left Drawer Navigation */
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 12, 0.65);
+      backdrop-filter: blur(3px); z-index: 80;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 272px; max-width: 82vw;
+      background: #0b141e; border-right: 1px solid var(--border);
+      z-index: 90; transform: translateX(-100%); transition: transform 0.22s ease;
+      display: flex; flex-direction: column; padding: 16px 12px;
+      box-shadow: 12px 0 32px rgba(0, 0, 0, 0.5);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 6px 14px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .drawer-nav { display: flex; flex-direction: column; gap: 6px; }
+    .drawer-item {
+      width: 100%; display: flex; align-items: center; gap: 11px;
+      padding: 11px 12px; border-radius: 12px; border: 1px solid transparent;
+      background: transparent; color: var(--text); font-size: 0.88rem; font-weight: 600;
+      text-align: left; cursor: pointer;
+    }
+    .drawer-item:hover, .drawer-item.active {
+      background: var(--accent-soft); border-color: rgba(52, 211, 153, 0.35); color: var(--accent-bright);
+    }
+    .drawer-item svg { flex-shrink: 0; opacity: 0.9; }
+    .drawer-sep { height: 1px; background: var(--border); margin: 8px 6px; }
+    .drawer-foot { margin-top: auto; padding: 10px 6px 2px; font-size: 0.72rem; color: var(--muted); }
+
+    /* v50: Search Voice & Jump Highlight */
+    .search-wrap input[type="text"] { padding-right: 44px; }
+    .btn-search-voice {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(52, 211, 153, 0.38);
+      background: var(--accent-soft); color: var(--accent-bright);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 0.9rem;
+    }
+    .btn-search-voice.listening { background: rgba(248, 113, 113, 0.22); border-color: var(--danger); color: var(--danger); }
+    .card.jump-highlight, tr.jump-highlight {
+      border-color: var(--accent-bright) !important;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.45), 0 0 20px rgba(16, 185, 129, 0.25);
+      background: rgba(16, 185, 129, 0.14) !important;
+      transition: box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    /* v50: Collapsible Catalog Details */
+    details.cat-edit-details {
+      background: rgba(7, 13, 20, 0.45); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 10px; margin-bottom: 8px;
+    }
+    details.cat-edit-details summary {
+      font-size: 0.78rem; font-weight: 700; color: var(--info); cursor: pointer;
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    details.cat-edit-details summary::-webkit-details-marker { display: none; }
+    details.cat-edit-details[open] summary { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
   </style>
 </head>
 <body>
+  <!-- Menu Lateral (Drawer) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="appDrawer" aria-label="Menu principal">
+    <div class="drawer-head">
+      <div class="brand" style="font-size:1.05rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>
+          <path d="M2.5 3h3l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.5L21 7H6.4"/>
+        </svg>
+        <span>COMPARAAÍ</span>
+        <span class="badge-v">v50</span>
+      </div>
+      <button class="btn-icon" type="button" onclick="toggleDrawer(false)" title="Fechar menu">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <button class="drawer-item active" type="button" onclick="toggleDrawer(false)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Lista de compras</span>
+      </button>
+      <button class="drawer-item" type="button" onclick="toggleDrawer(false); openQuickSelectModal();">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Álbum rápido</span>
+      </button>
+      <button class="drawer-item" type="button" onclick="toggleDrawer(false); openCatalogModal();">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+        <span>Catálogo de produtos</span>
+      </button>
+      <button class="drawer-item" type="button" onclick="toggleDrawer(false); toggleAddModal(true); setAddTab('new');">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        <span>Cadastro de produtos</span>
+      </button>
+      <div class="drawer-sep"></div>
+      <button class="drawer-item" type="button" onclick="toggleDrawer(false); openHistoryModal();">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span>Histórico de compras</span>
+      </button>
+    </nav>
+    <div class="drawer-foot">Brusque · Komprão, Fort Atacadista, Archer</div>
+  </aside>
+
   <header>
     <div class="header-inner">
       <div class="brand-row">
         <div class="brand">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button class="btn-icon" type="button" onclick="toggleDrawer(true)" title="Abrir menu" aria-label="Abrir menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>
+            </svg>
+          </button>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>
             <path d="M2.5 3h3l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.5L21 7H6.4"/>
           </svg>
           <span>COMPARAAÍ</span>
-          <span class="badge-v">v49</span>
+          <span class="badge-v">v50</span>
         </div>
         <div class="header-actions">
           <button class="btn-update" type="button" id="btnCheckUpdate" onclick="checkAppUpdate()" title="Verificar e atualizar app">
@@ -344,16 +450,6 @@
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
             </svg>
             <span>Atualizar</span>
-          </button>
-          <button class="btn-icon" type="button" onclick="openHistoryModal()" title="Histórico de compras">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>
-            </svg>
-          </button>
-          <button class="btn-icon" type="button" onclick="toggleAddModal(true)" title="Abrir catálogo">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>
-            </svg>
           </button>
         </div>
       </div>
@@ -367,7 +463,8 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
         </svg>
-        <input type="text" id="searchInput" placeholder="Buscar produto...">
+        <input type="text" id="searchInput" placeholder="Buscar e ir para o item...">
+        <button class="btn-search-voice" type="button" id="btnSearchVoice" onclick="startSearchVoiceJump()" title="Falar produto para ir direto a ele">🎤</button>
       </div>
 
       <div class="action-bar">
@@ -498,40 +595,43 @@
       </div>
 
       <div id="addExistingForm">
-        <div class="catalog-hint">Itens salvos no catálogo continuam disponíveis aqui com o último preço mesmo após limpar a lista.</div>
+        
         <div class="cat-store-chips" id="catalogStoreChips"></div>
         <div class="cat-visual-list" id="catalogVisualList"></div>
         <select id="exItemSelect" style="display:none;" onchange="applySelectedCatalogDefaults()"></select>
-        <div class="photo-upload-row">
-          <div class="photo-preview-box" id="catPhotoPreview">📦</div>
-          <label class="btn" style="padding:5px 10px;font-size:0.74rem;cursor:pointer;">
-            + Foto (leve)
-            <input type="file" accept="image/*" style="display:none;" onchange="handleCatalogPhotoUpload(event)">
-          </label>
-          <button class="clear-custom-btn" type="button" onclick="removeCatalogPhoto()">Remover foto</button>
-        </div>
-
-        <label class="item-sub" for="exStore">Mercado:</label>
-        <select class="field" id="exStore" onchange="handleStoreSelectChange('exStore','exCustomStore')"></select>
-        <input class="field" type="text" id="exCustomStore" placeholder="Nome do novo mercado..." style="display:none;">
-
-        <div class="field-row">
-          <div>
-            <label class="item-sub" for="exPrice">Preço (R$):</label>
-            <input class="field" type="number" step="0.01" id="exPrice" placeholder="Ex.: 14.90">
+        <details class="cat-edit-details" id="catEditDetails">
+          <summary><span>Editar preço, mercado ou foto</span><span>▾</span></summary>
+          <div class="photo-upload-row">
+            <div class="photo-preview-box" id="catPhotoPreview">📦</div>
+            <label class="btn" style="padding:5px 10px;font-size:0.74rem;cursor:pointer;">
+              + Foto (leve)
+              <input type="file" accept="image/*" style="display:none;" onchange="handleCatalogPhotoUpload(event)">
+            </label>
+            <button class="clear-custom-btn" type="button" onclick="removeCatalogPhoto()">Remover foto</button>
           </div>
-          <div>
-            <label class="item-sub" for="exUnit">Base do preço:</label>
-            <select class="field" id="exUnit">
-              <option value="un">Por unidade (un)</option>
-              <option value="kg">Por quilo (kg)</option>
-              <option value="L">Por litro (L)</option>
-            </select>
-          </div>
-        </div>
 
-        <label class="item-sub" for="exNote">Observação (opcional):</label>
-        <input class="field" type="text" id="exNote" placeholder="Ex.: 5kg / oferta do dia">
+          <label class="item-sub" for="exStore">Mercado:</label>
+          <select class="field" id="exStore" onchange="handleStoreSelectChange('exStore','exCustomStore')"></select>
+          <input class="field" type="text" id="exCustomStore" placeholder="Nome do novo mercado..." style="display:none;">
+
+          <div class="field-row">
+            <div>
+              <label class="item-sub" for="exPrice">Preço (R$):</label>
+              <input class="field" type="number" step="0.01" id="exPrice" placeholder="Ex.: 14.90">
+            </div>
+            <div>
+              <label class="item-sub" for="exUnit">Base do preço:</label>
+              <select class="field" id="exUnit">
+                <option value="un">Por unidade (un)</option>
+                <option value="kg">Por quilo (kg)</option>
+                <option value="L">Por litro (L)</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="item-sub" for="exNote">Observação (opcional):</label>
+          <input class="field" type="text" id="exNote" placeholder="Ex.: 5kg / oferta do dia">
+        </details>
 
         <div class="modal-actions">
           <button class="btn btn-primary" type="button" onclick="saveExistingProductOffer()">Adicionar à lista</button>
@@ -662,16 +762,16 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lista_compras_brusque_v49';
-    const BUDGET_KEY = 'comparaai_budget_v49';
-    const HISTORY_KEY = 'comparaai_history_v49';
+    const STORAGE_KEY = 'lista_compras_brusque_v50';
+    const BUDGET_KEY = 'comparaai_budget_v50';
+    const HISTORY_KEY = 'comparaai_history_v50';
     const USER_STATE_KEY = 'lista_compras_brusque_user_state';
     const CUSTOM_DATA_KEY = 'lista_compras_brusque_custom_data';
-    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v49';
-    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v49';
+    const CUSTOM_STORES_KEY = 'lista_compras_brusque_custom_stores_v50';
+    const DELETED_IDS_KEY = 'lista_compras_brusque_deleted_ids_v50';
     const CATALOG_KEY = 'comparaai_catalog_v45';
     const OLD_KEYS = [
-      'lista_compras_brusque_user_state','lista_compras_brusque_v48','lista_compras_brusque_v47','lista_compras_brusque_v46','lista_compras_brusque_v45','lista_compras_brusque_v44',
+      'lista_compras_brusque_user_state','lista_compras_brusque_v49','lista_compras_brusque_v48','lista_compras_brusque_v47','lista_compras_brusque_v46','lista_compras_brusque_v45','lista_compras_brusque_v44',
       'lista_compras_brusque_v43','lista_compras_brusque_v42','lista_compras_brusque_v41'
     ];
 
@@ -924,7 +1024,7 @@
         if (rawDel) { const p = JSON.parse(rawDel); deletedIds = Array.isArray(p) ? p.map(Number) : []; }
       } catch(e){}
       try {
-        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v48','lista_compras_brusque_custom_stores_v47','lista_compras_brusque_custom_stores_v46','lista_compras_brusque_custom_stores_v45', 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43']) {
+        for (const sk of [CUSTOM_STORES_KEY, 'lista_compras_brusque_custom_stores_v49','lista_compras_brusque_custom_stores_v48','lista_compras_brusque_custom_stores_v47','lista_compras_brusque_custom_stores_v46','lista_compras_brusque_custom_stores_v45', 'lista_compras_brusque_custom_stores_v44', 'lista_compras_brusque_custom_stores_v43']) {
           const rawStores = localStorage.getItem(sk);
           if (rawStores) { const p = JSON.parse(rawStores); customStores = Array.isArray(p) ? p.filter(Boolean) : []; break; }
         }
@@ -997,10 +1097,7 @@
       if (currentCategory !== 'all' && !present.has(currentCategory)) currentCategory = 'all';
       if (activeCats.length <= 1) { bar.innerHTML = ''; bar.classList.add('is-hidden'); return; }
       bar.classList.remove('is-hidden');
-      bar.innerHTML = [
-        `<button class="btn ${currentCategory === 'all' ? 'active' : ''}" type="button" onclick="setCategory('all')">Todas (${ITEMS.length})</button>`,
-        ...activeCats.map(c => `<button class="btn ${currentCategory === c.id ? 'active' : ''}" type="button" onclick="setCategory('${c.id}')">${c.label} (${ITEMS.filter(it => (it.category || 'outros') === c.id).length})</button>`)
-      ].join('');
+      bar.innerHTML = activeCats.map(c => `<button class="btn ${currentCategory === c.id ? 'active' : ''}" type="button" onclick="setCategory(currentCategory === '${c.id}' ? 'all' : '${c.id}')">${c.label} (${ITEMS.filter(it => (it.category || 'outros') === c.id).length})</button>`).join('');
     }
     function setCategory(catId) { currentCategory = catId; renderCategoryFilters(); render(); }
     function normalizeStoreKey(storeName) {
@@ -1073,10 +1170,7 @@
         </div>`;
     }
     function render() {
-      const q = (document.getElementById('searchInput').value || '').toLowerCase();
       const filtered = ITEMS.filter(it => {
-        const matchQ = it.name.toLowerCase().includes(q) || it.offers.some(o => (o.store + ' ' + o.note).toLowerCase().includes(q));
-        if (!matchQ) return false;
         if (currentCategory !== 'all' && (it.category || 'outros') !== currentCategory) return false;
         const st = state[it.id];
         if (currentFilter === 'checked') return st.checked;
@@ -1146,7 +1240,7 @@
             </div>` : `<div class="item-sub" style="margin-top:6px;">Sem mercado cadastrado (ref.: ${fmt(it.aprox)}${unitLabel})</div>`;
 
           return `
-            <div class="card ${st.checked ? 'checked' : ''}">
+            <div class="card ${st.checked ? 'checked' : ''}" id="itemCard_${it.id}" data-item-id="${it.id}">
               <div class="card-top">
                 <input type="checkbox" class="chk" ${st.checked ? 'checked' : ''} onchange="toggleCheck(${it.id})">
                 <div class="item-info">
@@ -1186,7 +1280,7 @@
             const st = state[it.id];
             const off = it.offers.find(o => o.id === st.offerId) || it.offers[0];
             const line = getLineTotal(it, st);
-            return `<tr style="${st.checked ? 'background:rgba(16,185,129,0.08);' : ''}">
+            return `<tr id="itemCard_${it.id}" data-item-id="${it.id}" style="${st.checked ? 'background:rgba(16,185,129,0.08);' : ''}">
               <td><input type="checkbox" class="chk" ${st.checked ? 'checked' : ''} onchange="toggleCheck(${it.id})"></td>
               <td><b>${it.id}.</b> ${it.name}<div class="item-sub" style="font-size:0.68rem;">${getCategoryLabel(it.category)} · ${it.unit}</div></td>
               <td>${fmtQty(st.qty, it.unit)}</td>
@@ -1618,11 +1712,16 @@
         return ' ';
       });
 
-      // 3. Só captura preço com marcador explícito ou formato decimal (ex.: 14,99)
-      const priceMatch = textWithoutMeasures.match(
-        /(?:r\$|reais|real|por|pre[cç]o|valor|custando)\s*(\d+(?:[.,]\d{1,2})?)|(\d+[.,]\d{1,2})/i
+      // 3. Normaliza centavos ("10 e 26", "10 reais e 26", "10 , 26", "10 vírgula 26")
+      const normalizedPriceText = textWithoutMeasures
+        .replace(/(\d+)\s*(?:reais|real)?\s*e\s*(\d{1,2})(?:\s*centavos?)?\b/gi, '$1.$2')
+        .replace(/(\d+)\s*[.,]\s*(\d{1,2})\b/g, '$1.$2')
+        .replace(/\b(\d+)\s+v[ií]rgula\s+(\d{1,2})\b/gi, '$1.$2')
+        .replace(/\b(\d+)\s+ponto\s+(\d{1,2})\b/gi, '$1.$2');
+      const priceMatch = normalizedPriceText.match(
+        /(?:r\$|reais|real|por|pre[cç]o|valor|custando)\s*(\d+(?:\.\d{1,2})?)|(\d+\.\d{1,2})/i
       );
-      const price = priceMatch ? (priceMatch[1] || priceMatch[2]).replace(',', '.') : '';
+      const price = priceMatch ? (priceMatch[1] || priceMatch[2]) : '';
 
       // 4. Limpa ruídos mantendo o nome + medida (ex.: "arroz 5kg")
       let name = text
@@ -1888,14 +1987,6 @@
       const countEl = document.getElementById('quickSelCount');
       if (!grid) return;
       const merged = [...QUICK_BASE_ITEMS];
-      catalog.forEach(c => {
-        if (!merged.some(m => normalizeItemKey(m.name) === c.key)) {
-          merged.push({ name: c.name, category: c.category || 'outros', unit: c.unit || 'un', icon: getCategoryIcon(c.category), photo: c.photo || '' });
-        } else {
-          const hit = merged.find(m => normalizeItemKey(m.name) === c.key);
-          if (hit && c.photo) hit.photo = c.photo;
-        }
-      });
       grid.innerHTML = merged.map(it => {
         const key = normalizeItemKey(it.name);
         const isSel = quickSelectedKeys.has(key);
@@ -2089,7 +2180,68 @@
       rec.start();
     }
 
-    document.getElementById('searchInput').addEventListener('input', render);
+
+    function toggleDrawer(open) {
+      document.getElementById('appDrawer')?.classList.toggle('open', open);
+      document.getElementById('drawerBackdrop')?.classList.toggle('open', open);
+    }
+
+    let lastJumpMatches = [];
+    let lastJumpIdx = 0;
+    let activeSearchVoiceRec = null;
+
+    function jumpToMatchingItem(query) {
+      const q = String(query || '').trim().toLowerCase();
+      document.querySelectorAll('.jump-highlight').forEach(el => el.classList.remove('jump-highlight'));
+      if (!q) { lastJumpMatches = []; lastJumpIdx = 0; return; }
+      const matches = ITEMS.filter(it =>
+        it.name.toLowerCase().includes(q) ||
+        (it.offers || []).some(o => (o.store + ' ' + (o.note || '')).toLowerCase().includes(q))
+      );
+      if (!matches.length) return;
+      lastJumpMatches = matches;
+      lastJumpIdx = 0;
+      const target = matches[0];
+      const el = document.getElementById('itemCard_' + target.id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('jump-highlight');
+        setTimeout(() => el.classList.remove('jump-highlight'), 2600);
+      }
+    }
+
+    function startSearchVoiceJump() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Reconhecimento de voz não suportado neste navegador.'); return; }
+      if (activeSearchVoiceRec) {
+        try { activeSearchVoiceRec.stop(); } catch(e){}
+        activeSearchVoiceRec = null;
+        return;
+      }
+      const btn = document.getElementById('btnSearchVoice');
+      const rec = new SR();
+      activeSearchVoiceRec = rec;
+      rec.lang = 'pt-BR';
+      rec.interimResults = false;
+      rec.maxAlternatives = 2;
+      if (btn) btn.classList.add('listening');
+
+      rec.onresult = (event) => {
+        const transcript = (event.results && event.results[0] && event.results[0][0]) ? event.results[0][0].transcript : '';
+        if (!transcript) return;
+        const inp = document.getElementById('searchInput');
+        if (inp) inp.value = transcript.trim();
+        jumpToMatchingItem(transcript.trim());
+      };
+      rec.onerror = () => {};
+      rec.onend = () => {
+        activeSearchVoiceRec = null;
+        if (btn) btn.classList.remove('listening');
+      };
+      rec.start();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => jumpToMatchingItem(e.target.value));
     loadState();
     loadBudgetAndHistory();
     renderCategoryFilters();
