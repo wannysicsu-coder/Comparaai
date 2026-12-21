@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v52</title>
+<title>COMPARAAÍ · v53</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -256,23 +256,29 @@
     font-weight: 700;
   }
 
-  /* Refined Quick Actions Bar (no label) */
+  /* Refined Quick Actions Bar (symmetrical full-width grid) */
   .quick-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-    flex-wrap: wrap;
     margin: 6px 0 14px;
+    width: 100%;
   }
   .qa-pill {
     background: rgba(18, 35, 45, 0.72);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 0.82rem;
+    padding: 8px 6px;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transition: background 0.15s ease, border-color 0.15s ease;
   }
   .qa-pill.save { color: var(--accent); border-color: rgba(16, 201, 143, 0.3); }
@@ -480,7 +486,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v52</span>
+      <span class="badge-v" data-version-badge>v53</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -501,7 +507,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v52</span>
+      <span class="badge-v" data-version-badge>v53</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -533,7 +539,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v52</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v53</div>
 </aside>
 
 <main>
@@ -559,7 +565,7 @@
       <button class="pill" data-filter="pending">Pendentes</button>
     </div>
 
-    <!-- Refined Quick Actions (label removed) -->
+    <!-- Symmetrical Quick Actions Bar -->
     <div class="quick-actions">
       <button class="qa-pill save" id="btnSavePurchase">Salvar compra</button>
       <button class="qa-pill warn" id="btnUncheckAll">Desmarcar tudo</button>
@@ -582,7 +588,7 @@
   <section id="screen-quick" class="screen">
     <div class="card" style="padding:12px 14px;">
       <div class="card-title">Álbum rápido</div>
-      <p class="card-sub">Toque em um item para adicionar à lista. Esta base também auxilia a leitura de encartes.</p>
+      <p class="card-sub">Base com 71 itens. Toque em um produto para adicionar à lista ou usá-lo na leitura de encartes.</p>
     </div>
     <div class="quick-grid" id="quickGrid"></div>
   </section>
@@ -616,6 +622,9 @@
             <option>Carnes</option>
             <option>Hortifrúti</option>
             <option>Laticínios</option>
+            <option>Confeitaria</option>
+            <option>Biscoitos e Snacks</option>
+            <option>Doces</option>
             <option>Bebidas</option>
             <option>Limpeza</option>
             <option>Higiene</option>
@@ -645,9 +654,9 @@
     <div class="card">
       <div class="row-between" style="margin-bottom:4px;">
         <div class="card-title" style="margin:0;">Leitura de encarte (Beta)</div>
-        <span class="tag cat">Somente nomes</span>
+        <button class="btn-sm del" id="btnResetFlyerTop" title="Reiniciar verificação">Reiniciar</button>
       </div>
-      <p class="card-sub">Nesta fase de teste, o app ignora preços, filtra ruídos e usa o <strong>Álbum rápido</strong> + seu <strong>Catálogo</strong> para autocorrigir nomes incompletos (ex.: <em>"macar"</em> → <em>"Macarrão"</em>).</p>
+      <p class="card-sub">Ignora preços, filtra ruídos/cabeçalhos e usa os <strong>71 itens do Álbum rápido</strong> + seu <strong>Catálogo</strong> com prioridade para nomes compostos (ex.: <em>Leite condensado</em>, <em>Extrato de tomate</em>).</p>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
         <label class="btn-outline" style="cursor:pointer;">
@@ -665,15 +674,21 @@
 
       <div class="field" style="margin-top:12px;">
         <label>Ou teste colando texto bruto do encarte (opcional)</label>
-        <textarea id="flyerManualText" rows="3" placeholder="Ex.: OFERTA 19,99 macar R$ 5,49 arro 2kg fechao..."></textarea>
+        <textarea id="flyerManualText" rows="3" placeholder="Ex.: OFERTA MARCAS 19,99 leite condensado creme de leite macar R$ 5,49 extrato de tomate..."></textarea>
       </div>
-      <button class="btn-primary" id="btnProcessFlyerText" style="width:100%;justify-content:center;">Identificar nomes</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" id="btnProcessFlyerText" style="flex:1;justify-content:center;">Identificar nomes</button>
+        <button class="btn-outline" id="btnResetFlyer" type="button">Limpar</button>
+      </div>
     </div>
 
     <div class="card" id="ocrResultsCard" style="display:none;">
       <div class="row-between">
         <div class="card-title" style="margin:0;">Produtos identificados</div>
-        <span class="badge-v" id="ocrCountBadge">0 itens</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge-v" id="ocrCountBadge">0 itens</span>
+          <button class="btn-sm" id="btnResetFlyerResults" type="button">Zerar</button>
+        </div>
       </div>
       <div id="ocrResultsList" style="margin-top:10px;"></div>
       <div style="display:flex;gap:10px;margin-top:12px;">
@@ -722,8 +737,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v52';
-const STORAGE_KEY = 'comparaai_state_v52';
+const APP_VERSION = 'v53';
+const STORAGE_KEY = 'comparaai_state_v53';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -732,27 +747,74 @@ const QUICK_BASE_ITEMS = [
   { name: 'Arroz', icon: '🍚', category: 'Itens básicos', unit: 'un' },
   { name: 'Feijão', icon: '🫘', category: 'Itens básicos', unit: 'un' },
   { name: 'Macarrão', icon: '🍝', category: 'Itens básicos', unit: 'un' },
-  { name: 'Açúcar', icon: '🧂', category: 'Itens básicos', unit: 'un' },
-  { name: 'Café', icon: '☕', category: 'Itens básicos', unit: 'un' },
+  { name: 'Farinha de trigo', icon: '🌾', category: 'Itens básicos', unit: 'un' },
+  { name: 'Farinha de mandioca', icon: '🌾', category: 'Itens básicos', unit: 'un' },
+  { name: 'Fubá', icon: '🌽', category: 'Itens básicos', unit: 'un' },
   { name: 'Óleo de soja', icon: '🫗', category: 'Itens básicos', unit: 'un' },
+  { name: 'Azeite', icon: '🫒', category: 'Itens básicos', unit: 'un' },
+  { name: 'Açúcar', icon: '🧂', category: 'Itens básicos', unit: 'un' },
+  { name: 'Sal', icon: '🧂', category: 'Itens básicos', unit: 'un' },
+  { name: 'Café em pó', icon: '☕', category: 'Itens básicos', unit: 'un' },
+  { name: 'Extrato de tomate', icon: '🥫', category: 'Itens básicos', unit: 'un' },
+  { name: 'Molho de tomate', icon: '🥫', category: 'Itens básicos', unit: 'un' },
+  { name: 'Alho', icon: '🧄', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Cebola', icon: '🧅', category: 'Hortifrúti', unit: 'kg' },
   { name: 'Leite', icon: '🥛', category: 'Laticínios', unit: 'L' },
   { name: 'Ovos', icon: '🥚', category: 'Laticínios', unit: 'un' },
-  { name: 'Queijo', icon: '🧀', category: 'Laticínios', unit: 'kg' },
   { name: 'Manteiga', icon: '🧈', category: 'Laticínios', unit: 'un' },
+  { name: 'Margarina', icon: '🧈', category: 'Laticínios', unit: 'un' },
   { name: 'Pão', icon: '🍞', category: 'Itens básicos', unit: 'un' },
-  { name: 'Frango', icon: '🍗', category: 'Carnes', unit: 'kg' },
-  { name: 'Coxinha de Frango', icon: '🍗', category: 'Carnes', unit: 'kg' },
   { name: 'Carne bovina', icon: '🥩', category: 'Carnes', unit: 'kg' },
-  { name: 'Banana', icon: '🍌', category: 'Hortifrúti', unit: 'kg' },
-  { name: 'Maçã Fuji', icon: '🍎', category: 'Hortifrúti', unit: 'kg' },
-  { name: 'Tomate', icon: '🍅', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Frango', icon: '🍗', category: 'Carnes', unit: 'kg' },
   { name: 'Batata', icon: '🥔', category: 'Hortifrúti', unit: 'kg' },
-  { name: 'Cebola', icon: '🧅', category: 'Hortifrúti', unit: 'kg' },
-  { name: 'Alho', icon: '🧄', category: 'Hortifrúti', unit: 'kg' },
-  { name: 'Detergente', icon: '🧴', category: 'Limpeza', unit: 'un' },
-  { name: 'Sabão em pó', icon: '🧼', category: 'Limpeza', unit: 'un' },
-  { name: 'Papel higiênico', icon: '🧻', category: 'Higiene', unit: 'un' },
-  { name: 'Água sanitária', icon: '🧴', category: 'Limpeza', unit: 'L' }
+  { name: 'Tomate', icon: '🍅', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Cenoura', icon: '🥕', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Alface', icon: '🥬', category: 'Hortifrúti', unit: 'un' },
+  { name: 'Rúcula', icon: '🥬', category: 'Hortifrúti', unit: 'un' },
+  { name: 'Couve', icon: '🥬', category: 'Hortifrúti', unit: 'un' },
+  { name: 'Repolho', icon: '🥬', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Brócolis', icon: '🥦', category: 'Hortifrúti', unit: 'un' },
+  { name: 'Couve-flor', icon: '🥦', category: 'Hortifrúti', unit: 'un' },
+  { name: 'Pimentão', icon: '🫑', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Pepino', icon: '🥒', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Chuchu', icon: '🥒', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Abobrinha', icon: '🥒', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Beterraba', icon: '🫜', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Cheiro-verde', icon: '🌿', category: 'Hortifrúti', unit: 'un' },
+  { name: 'Banana', icon: '🍌', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Maçã', icon: '🍎', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Laranja', icon: '🍊', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Mamão', icon: '🍈', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Limão', icon: '🍋', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Melancia', icon: '🍉', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Uva', icon: '🍇', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Abacaxi', icon: '🍍', category: 'Hortifrúti', unit: 'un' },
+  { name: 'Manga', icon: '🥭', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Melão', icon: '🍈', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Pera', icon: '🍐', category: 'Hortifrúti', unit: 'kg' },
+  { name: 'Leite condensado', icon: '🥛', category: 'Confeitaria', unit: 'un' },
+  { name: 'Creme de leite', icon: '🥛', category: 'Confeitaria', unit: 'un' },
+  { name: 'Requeijão cremoso', icon: '🧀', category: 'Laticínios', unit: 'un' },
+  { name: 'Achocolatado', icon: '🍫', category: 'Confeitaria', unit: 'un' },
+  { name: 'Fermento químico em pó', icon: '🧁', category: 'Confeitaria', unit: 'un' },
+  { name: 'Amido de milho', icon: '🌽', category: 'Confeitaria', unit: 'un' },
+  { name: 'Coco ralado', icon: '🥥', category: 'Confeitaria', unit: 'un' },
+  { name: 'Biscoito recheado', icon: '🍪', category: 'Biscoitos e Snacks', unit: 'un' },
+  { name: 'Biscoito água e sal', icon: '🍘', category: 'Biscoitos e Snacks', unit: 'un' },
+  { name: 'Biscoito maisena', icon: '🍪', category: 'Biscoitos e Snacks', unit: 'un' },
+  { name: 'Wafer', icon: '🧇', category: 'Biscoitos e Snacks', unit: 'un' },
+  { name: 'Salgadinho de milho', icon: '🍿', category: 'Biscoitos e Snacks', unit: 'un' },
+  { name: 'Batata palha', icon: '🍟', category: 'Biscoitos e Snacks', unit: 'un' },
+  { name: 'Amendoim salgado', icon: '🥜', category: 'Biscoitos e Snacks', unit: 'un' },
+  { name: 'Barra de chocolate', icon: '🍫', category: 'Doces', unit: 'un' },
+  { name: 'Bombom', icon: '🍬', category: 'Doces', unit: 'un' },
+  { name: 'Pão de mel', icon: '🍯', category: 'Doces', unit: 'un' },
+  { name: 'Bolinho pronto', icon: '🧁', category: 'Doces', unit: 'un' },
+  { name: 'Bala', icon: '🍬', category: 'Doces', unit: 'un' },
+  { name: 'Pirulito', icon: '🍭', category: 'Doces', unit: 'un' },
+  { name: 'Chiclete', icon: '🍬', category: 'Doces', unit: 'un' },
+  { name: 'Paçoca', icon: '🥜', category: 'Doces', unit: 'un' },
+  { name: 'Gelatina em pó', icon: '🍮', category: 'Doces', unit: 'un' }
 ];
 
 let state = loadState();
@@ -762,14 +824,12 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v52');
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return {
-    list: [
-      { id: crypto.randomUUID(), name: 'Arroz', category: 'Itens básicos', unit: 'un', qty: 1, price: 24.9, checked: false }
-    ],
-    catalog: QUICK_BASE_ITEMS.slice(0, 6).map(x => ({ ...x, id: crypto.randomUUID(), price: 0 })),
+    list: [],
+    catalog: QUICK_BASE_ITEMS.slice(0, 8).map(x => ({ ...x, id: crypto.randomUUID(), price: 0 })),
     history: []
   };
 }
@@ -788,6 +848,9 @@ function applyVersion() {
 
 function formatBRL(n) {
   return (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+function pluralItem(n) {
+  return `${n} ${n === 1 ? 'item' : 'itens'}`;
 }
 
 function showToast(msg) {
@@ -863,7 +926,7 @@ function renderList() {
 
   document.getElementById('summaryTotal').textContent = formatBRL(totalEst);
   document.getElementById('summarySub').textContent = state.list.length
-    ? `${state.list.length} item(ns) na lista · ${checkedItems.length} marcado(s)`
+    ? `${pluralItem(state.list.length)} na lista · ${checkedItems.length} marcado(s)`
     : 'Nenhum item adicionado ainda';
   document.getElementById('footCheckedTotal').textContent = formatBRL(totalChecked);
   document.getElementById('footCount').textContent = `${checkedItems.length} / ${state.list.length} marcados`;
@@ -998,7 +1061,7 @@ function renderHistory() {
       <div class="row-between" style="margin:0;">
         <div>
           <div style="font-weight:700;">${escapeHtml(h.date)}</div>
-          <div style="font-size:0.8rem;color:var(--muted);">${h.count} item(ns)</div>
+          <div style="font-size:0.8rem;color:var(--muted);">${pluralItem(h.count)}</div>
         </div>
         <div class="summary-val" style="font-size:1.1rem;">${formatBRL(h.total)}</div>
       </div>
@@ -1006,10 +1069,17 @@ function renderHistory() {
   `).join('');
 }
 
-/* Noise Filtering + Autocorrect against QUICK_BASE_ITEMS + Catalog */
-const NOISE_WORDS = new Set(['oferta','ofertas','leve','pague','clube','super','mega','promocao','promoção','kg','un','ml','lt','reais','por','apenas','validade','ate','até','cada','pct','unid','caixa','pacote','lata','garrafa','novo','mais']);
+/* Noise Filtering + Longest-Phrase-First Matching (v53) */
+const NOISE_WORDS = new Set([
+  'oferta','ofertas','leve','pague','clube','super','mega','promocao','promoção',
+  'kg','un','ml','lt','reais','por','apenas','validade','ate','até','cada','pct',
+  'unid','caixa','pacote','lata','garrafa','novo','mais','marcas','marca','precos',
+  'preço','preco','validos','válidos','enquanto','durarem','estoques','lojas','loja',
+  'atacadista','supermercado','aproveitar','limite','sex','sab','dom','seg','ter','qua','qui'
+]);
+
 function normalize(s) {
-  return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, '').trim();
+  return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function levenshtein(a, b) {
   const m = a.length, n = b.length;
@@ -1026,42 +1096,59 @@ function levenshtein(a, b) {
   return dp[m][n];
 }
 function getKnowledgeBase() {
-  const names = new Set();
-  QUICK_BASE_ITEMS.forEach(i => names.add(i.name));
-  state.catalog.forEach(i => names.add(i.name));
-  return Array.from(names);
+  const map = new Map();
+  QUICK_BASE_ITEMS.forEach(i => map.set(normalize(i.name), i.name));
+  state.catalog.forEach(i => map.set(normalize(i.name), i.name));
+  return Array.from(map.entries())
+    .map(([norm, orig]) => ({ orig, norm }))
+    // Longest phrase first so "Leite condensado" beats "Leite"
+    .sort((a, b) => b.norm.length - a.norm.length);
 }
+
 function extractAndCorrectNames(rawText) {
-  const kb = getKnowledgeBase().map(name => ({ orig: name, norm: normalize(name) }));
-  // Remove currency/prices and numbers
-  const cleaned = rawText
+  const kb = getKnowledgeBase();
+  // Remove currency/prices and standalone measurements
+  const cleaned = (rawText || '')
     .replace(/r\$\s*\d+[.,]?\d*/gi, ' ')
     .replace(/\b\d+[.,]?\d*\s*(kg|g|ml|l|un|pct)?\b/gi, ' ');
-  const tokens = cleaned.split(/[\n,;|/]+|\s{2,}|\s+/).map(t => t.trim()).filter(Boolean);
 
   const results = [];
   const seen = new Set();
 
-  for (const raw of tokens) {
-    const n = normalize(raw);
+  // Layer 1: Full-phrase / compound-name match (longest first)
+  let workingNorm = ` ${normalize(cleaned)} `;
+  for (const k of kb) {
+    if (k.norm.includes(' ')) {
+      const target = ` ${k.norm} `;
+      if (workingNorm.includes(target) && !seen.has(k.orig)) {
+        seen.add(k.orig);
+        results.push({ name: k.orig, raw: k.orig, corrected: false, checked: true });
+        workingNorm = workingNorm.split(target).join(' ');
+      }
+    }
+  }
+
+  // Layer 2: Single-word exact, prefix, and strict fuzzy match on remaining text
+  const tokens = workingNorm.split(/\s+/).filter(Boolean);
+  const singleKb = kb.filter(k => !k.norm.includes(' '));
+
+  for (const n of tokens) {
     if (n.length < 3 || NOISE_WORDS.has(n)) continue;
 
-    // 1. Exact match
-    let best = kb.find(k => k.norm === n);
+    let best = singleKb.find(k => k.norm === n);
     let corrected = false;
 
-    // 2. Prefix match (e.g. "macar" -> "Macarrão")
     if (!best && n.length >= 4) {
-      best = kb.find(k => k.norm.startsWith(n) || k.norm.split(' ').some(w => w.startsWith(n)));
+      best = singleKb.find(k => k.norm.startsWith(n));
       if (best) corrected = true;
     }
 
-    // 3. Fuzzy match (Levenshtein)
-    if (!best && n.length >= 4) {
+    if (!best && n.length >= 5) {
       let minDist = Infinity;
-      for (const k of kb) {
-        const d = levenshtein(n, k.norm.split(' ')[0]);
-        const maxAllowed = Math.max(1, Math.floor(Math.max(n.length, k.norm.split(' ')[0].length) * 0.35));
+      for (const k of singleKb) {
+        const maxLen = Math.max(n.length, k.norm.length);
+        const d = levenshtein(n, k.norm);
+        const maxAllowed = maxLen >= 7 ? 2 : 1;
         if (d <= maxAllowed && d < minDist) {
           minDist = d;
           best = k;
@@ -1072,7 +1159,7 @@ function extractAndCorrectNames(rawText) {
 
     if (best && !seen.has(best.orig)) {
       seen.add(best.orig);
-      results.push({ name: best.orig, raw, corrected, checked: true });
+      results.push({ name: best.orig, raw: n, corrected, checked: true });
     }
   }
   return results;
@@ -1083,7 +1170,7 @@ function renderOcrResults() {
   const list = document.getElementById('ocrResultsList');
   const badge = document.getElementById('ocrCountBadge');
   card.style.display = 'block';
-  badge.textContent = `${ocrCandidates.length} item(ns)`;
+  badge.textContent = pluralItem(ocrCandidates.length);
 
   if (!ocrCandidates.length) {
     list.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">Nenhum nome reconhecido na base atual. Tente outra foto ou ajuste o texto.</div>`;
@@ -1099,6 +1186,29 @@ function renderOcrResults() {
       ${c.corrected ? `<span class="tag corr">Corrigido</span>` : ''}
     </div>
   `).join('');
+}
+
+async function resetFlyerVerification() {
+  const hasContent = ocrCandidates.length > 0
+    || document.getElementById('flyerManualText').value.trim().length > 0
+    || document.getElementById('flyerPreview').classList.contains('show');
+
+  if (ocrCandidates.length > 0) {
+    const ok = await appConfirm(`Descartar os ${pluralItem(ocrCandidates.length)} identificados e reiniciar a verificação?`, 'Reiniciar');
+    if (!ok) return;
+  }
+
+  ocrCandidates = [];
+  document.getElementById('flyerCameraInput').value = '';
+  document.getElementById('flyerGalleryInput').value = '';
+  document.getElementById('flyerManualText').value = '';
+  const preview = document.getElementById('flyerPreview');
+  preview.src = '';
+  preview.classList.remove('show');
+  document.getElementById('ocrStatus').textContent = '';
+  document.getElementById('ocrResultsCard').style.display = 'none';
+  document.getElementById('ocrResultsList').innerHTML = '';
+  if (hasContent) showToast('Verificação reiniciada');
 }
 
 async function handleFlyerFile(file) {
@@ -1122,7 +1232,7 @@ async function handleFlyerFile(file) {
     document.getElementById('flyerManualText').value = text;
     ocrCandidates = extractAndCorrectNames(text);
     renderOcrResults();
-    status.textContent = `Leitura concluída (${ocrCandidates.length} nome(s) encontrado(s), preços ignorados).`;
+    status.textContent = `Leitura concluída (${pluralItem(ocrCandidates.length)} encontrado(s), preços ignorados).`;
   } catch (e) {
     status.textContent = 'OCR automático indisponível offline. Você pode colar ou digitar o texto abaixo para testar a autocorreção.';
   }
@@ -1198,7 +1308,7 @@ document.querySelectorAll('#filterPills .pill').forEach(pill => {
   };
 });
 
-document.getElementById('btnSavePurchase').onclick = async () => {
+document.getElementById('btnSavePurchase').onclick = () => {
   if (!state.list.length) { showToast('A lista está vazia'); return; }
   const total = state.list.reduce((a, i) => a + i.qty * i.price, 0);
   state.history.unshift({
@@ -1248,6 +1358,10 @@ document.getElementById('btnProcessFlyerText').onclick = () => {
   ocrCandidates = extractAndCorrectNames(txt);
   renderOcrResults();
 };
+document.getElementById('btnResetFlyerTop').onclick = resetFlyerVerification;
+document.getElementById('btnResetFlyer').onclick = resetFlyerVerification;
+document.getElementById('btnResetFlyerResults').onclick = resetFlyerVerification;
+
 document.getElementById('btnAddOcrToList').onclick = () => {
   const selected = ocrCandidates.filter(c => c.checked && c.name.trim());
   selected.forEach(c => {
@@ -1259,7 +1373,7 @@ document.getElementById('btnAddOcrToList').onclick = () => {
     });
   });
   saveState();
-  showToast(`${selected.length} item(ns) adicionado(s) à lista`);
+  showToast(`${pluralItem(selected.length)} adicionado(s) à lista`);
   navigateTo('list');
 };
 document.getElementById('btnAddOcrToCatalog').onclick = () => {
@@ -1275,7 +1389,7 @@ document.getElementById('btnAddOcrToCatalog').onclick = () => {
     }
   });
   saveState();
-  showToast(`${selected.length} item(ns) salvo(s) no catálogo`);
+  showToast(`${pluralItem(selected.length)} salvo(s) no catálogo`);
 };
 
 /* Init */
