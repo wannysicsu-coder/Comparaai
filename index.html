@@ -481,6 +481,26 @@
       line-height: 1.45;
       color: var(--text);
     }
+  
+    .app-toast {
+      position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%) translateY(16px);
+      background: rgba(11, 20, 30, 0.96); border: 1px solid rgba(52, 211, 153, 0.55);
+      color: var(--text); padding: 10px 16px; border-radius: 12px; font-size: 0.84rem;
+      font-weight: 600; z-index: 120; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; max-width: 92vw;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hist-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .hist-multi-list {
+      max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px;
+      margin-bottom: 9px;
+    }
+    .hist-multi-item {
+      display: flex; align-items: center; gap: 8px; font-size: 0.78rem; cursor: pointer;
+    }
+
   </style>
 </head>
 <body>
@@ -850,9 +870,11 @@
         <span>Histórico de Compras</span>
         <button class="btn" type="button" onclick="toggleHistoryModal(false)">✕</button>
       </h2>
-      <div class="modal-actions" style="margin-top:0;margin-bottom:10px;">
-        <button class="btn btn-primary" type="button" onclick="saveCurrentPurchasePrompt()">+ Salvar lista atual</button>
-        <button class="btn" type="button" onclick="toggleComparePanel()">📊 Comparar</button>
+      <div class="hist-tabs" role="tablist">
+        <button class="btn active" id="histTabSaved" type="button" onclick="setHistoryTab('saved')">Salvas</button>
+        <button class="btn" id="histTabCompare" type="button" onclick="setHistoryTab('compare')">Comparar</button>
+      </div>
+      <div id="historySavedToolbar" class="modal-actions" style="margin-top:0;margin-bottom:10px;">
         <button class="btn" type="button" onclick="clearAllHistory()">Limpar histórico</button>
       </div>
       <div id="historyComparePanel" class="cmp-box" style="display:none;">
@@ -874,7 +896,15 @@
         </div>
         <div id="cmpSelectProd" style="display:none;">
           <label class="item-sub">Produto (aparece no histórico):</label>
-          <select class="field" id="cmpProdSelect" onchange="renderHistoryComparison()"></select>
+          <select class="field" id="cmpProdSelect" onchange="onCmpProductChange()"></select>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px;">
+            <span class="item-sub" style="margin:0;font-weight:700;">Listas salvas na linha (2 ou mais):</span>
+            <div style="display:flex;gap:6px;">
+              <button class="clear-custom-btn" type="button" onclick="setAllCmpChecks(true)">Todas</button>
+              <button class="clear-custom-btn" type="button" onclick="setAllCmpChecks(false)">Limpar</button>
+            </div>
+          </div>
+          <div id="cmpHistChecklist" class="hist-multi-list"></div>
         </div>
         <div class="item-sub" style="margin:2px 0 2px;font-weight:700;">Visualizações (marque 1, 2 ou as 3):</div>
         <div class="cmp-toggles">
@@ -1841,21 +1871,25 @@
         return ' ';
       });
 
-      // 3. Normaliza centavos ("10 e 26", "10 reais e 26", "10 , 26", "10 vírgula 26")
+      // 3. Normaliza centavos ("10 e 26", "35 com 62", "10 reais e 26", "10 , 26", "10 vírgula 26")
       const normalizedPriceText = textWithoutMeasures
-        .replace(/(\d+)\s*(?:reais|real)?\s*e\s*(\d{1,2})(?:\s*centavos?)?\b/gi, '$1.$2')
+        .replace(/(\d+)\s*(?:reais|real)?\s*(?:e|com)\s*(\d{1,2})(?:\s*centavos?)?\b/gi, '$1.$2')
         .replace(/(\d+)\s*[.,]\s*(\d{1,2})\b/g, '$1.$2')
         .replace(/\b(\d+)\s+v[ií]rgula\s+(\d{1,2})\b/gi, '$1.$2')
         .replace(/\b(\d+)\s+ponto\s+(\d{1,2})\b/gi, '$1.$2');
       const priceMatch = normalizedPriceText.match(
         /(?:r\$|reais|real|por|pre[cç]o|valor|custando)\s*(\d+(?:\.\d{1,2})?)|(\d+\.\d{1,2})/i
       );
-      const price = priceMatch ? (priceMatch[1] || priceMatch[2]) : '';
+      let price = priceMatch ? (priceMatch[1] || priceMatch[2]) : '';
+      if (!price) {
+        const fallbackDec = normalizedPriceText.match(/\b(\d+(?:\.\d{1,2})?)\b/);
+        if (fallbackDec) price = fallbackDec[1];
+      }
 
       // 4. Limpa ruídos mantendo o nome + medida (ex.: "arroz 5kg")
       let name = text
         .replace(priceMatch ? priceMatch[0] : '', ' ')
-        .replace(/\b(pre[cç]o|valor|por|reais|real|custando|n[eé]|tipo|ah|eh)\b/gi, ' ')
+        .replace(/\b(pre[cç]o|valor|por|reais|real|custando|com|centavos?|n[eé]|tipo|ah|eh)\b/gi, ' ')
         .replace(/\s{2,}/g, ' ')
         .trim();
 
@@ -1955,13 +1989,25 @@
       renderHistoryList();
       toggleHistoryModal(true);
     }
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('appToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
     function saveCurrentPurchasePrompt() {
-      if (!ITEMS.length) { alert('Adicione pelo menos um item antes de salvar a lista.'); return; }
+      if (!ITEMS.length) { showToast('Adicione pelo menos um item antes de salvar.'); return; }
       const checkedItems = ITEMS.filter(it => state[it.id] && state[it.id].checked);
       const target = checkedItems.length > 0 ? checkedItems : ITEMS;
-      const defaultTitle = 'Compra ' + new Date().toLocaleDateString('pt-BR');
-      const title = prompt('Nome para identificar esta compra no histórico:', defaultTitle);
-      if (title === null) return;
+      const todayStr = new Date().toLocaleDateString('pt-BR');
+      const userDate = prompt('Data da lista de compras (ex.: ' + todayStr + '):', todayStr);
+      if (userDate === null) return;
+      const cleanDate = userDate.trim() || todayStr;
+      const title = 'Lista de compras ' + cleanDate;
       let total = 0;
       const storesSet = new Set();
       const snapshot = target.map(it => {
@@ -1993,7 +2039,7 @@
         items: snapshot
       });
       saveHistory();
-      alert('Compra salva no histórico (' + snapshot.length + ' itens — ' + fmt(total) + ').');
+      showToast(title + ' salva (' + snapshot.length + ' ' + (snapshot.length === 1 ? 'item' : 'itens') + ' — ' + fmt(total) + ')');
       if (document.getElementById('historyModal')?.classList.contains('open')) renderHistoryList();
     }
     function getLastPaidPriceBefore(itemName, histIndex) {
@@ -2361,6 +2407,7 @@
       } else if (target === 'history') {
         if (histModal) {
           histModal.classList.add('as-screen', 'open');
+          setHistoryTab('saved');
           renderHistoryList();
         }
       }
@@ -2369,8 +2416,28 @@
 
     // v51: Lightweight History Comparison (Barras, Linha SVG, Lado a Lado)
     const CMP_PREF_KEY = 'comparaai_cmp_charts_v51';
+    let histTab = 'saved';
     let cmpMode = 'total';
     let cmpCharts = { bars: true, line: false, side: true };
+    let selectedCmpHistIds = new Set();
+
+    function setHistoryTab(tab) {
+      histTab = tab === 'compare' ? 'compare' : 'saved';
+      const isCmp = histTab === 'compare';
+      document.getElementById('histTabSaved')?.classList.toggle('active', !isCmp);
+      document.getElementById('histTabCompare')?.classList.toggle('active', isCmp);
+      document.getElementById('historySavedToolbar').style.display = isCmp ? 'none' : 'flex';
+      document.getElementById('historyListContainer').style.display = isCmp ? 'none' : 'block';
+      const panel = document.getElementById('historyComparePanel');
+      if (panel) {
+        panel.style.display = isCmp ? 'block' : 'none';
+        if (isCmp) {
+          loadCmpPrefs();
+          populateCompareSelectors();
+          renderHistoryComparison();
+        }
+      }
+    }
 
     function loadCmpPrefs() {
       try {
@@ -2439,7 +2506,54 @@
         });
         selP.innerHTML = [...map.entries()].sort((a,b) => a[1].localeCompare(b[1],'pt-BR'))
           .map(([k, name]) => `<option value="${k.replace(/"/g,'&quot;')}">${name}</option>`).join('');
+        renderCmpHistChecklist();
       }
+    }
+
+    function onCmpProductChange() {
+      selectedCmpHistIds.clear();
+      renderCmpHistChecklist();
+      renderHistoryComparison();
+    }
+
+    function renderCmpHistChecklist() {
+      const box = document.getElementById('cmpHistChecklist');
+      const key = document.getElementById('cmpProdSelect')?.value;
+      if (!box || !key) { if (box) box.innerHTML = ''; return; }
+      const entries = purchaseHistory.filter(h => (h.items || []).some(it => normalizeItemKey(it.name) === key));
+      if (!entries.length) {
+        box.innerHTML = '<div class="item-sub">Nenhuma lista salva contém este produto.</div>';
+        return;
+      }
+      if (selectedCmpHistIds.size === 0) {
+        entries.slice(0, 2).forEach(h => selectedCmpHistIds.add(h.id));
+      }
+      box.innerHTML = entries.map(h => {
+        const hit = (h.items || []).find(it => normalizeItemKey(it.name) === key);
+        const checked = selectedCmpHistIds.has(h.id) ? 'checked' : '';
+        return `<label class="hist-multi-item">
+          <input type="checkbox" ${checked} onchange="toggleCmpHistId('${h.id}', this.checked)">
+          <span><b>${h.title}</b> (${hit ? fmt(hit.unitPrice) : '—'})</span>
+        </label>`;
+      }).join('');
+    }
+
+    function toggleCmpHistId(id, checked) {
+      if (checked) selectedCmpHistIds.add(id);
+      else selectedCmpHistIds.delete(id);
+      renderHistoryComparison();
+    }
+
+    function setAllCmpChecks(selectAll) {
+      const key = document.getElementById('cmpProdSelect')?.value;
+      selectedCmpHistIds.clear();
+      if (selectAll && key) {
+        purchaseHistory.forEach(h => {
+          if ((h.items || []).some(it => normalizeItemKey(it.name) === key)) selectedCmpHistIds.add(h.id);
+        });
+      }
+      renderCmpHistChecklist();
+      renderHistoryComparison();
     }
     function buildBarsHtml(points, unitSuffix) {
       const maxVal = Math.max(...points.map(p => p.val), 0.01);
@@ -2530,12 +2644,15 @@
         const key = document.getElementById('cmpProdSelect')?.value;
         if (!key) return;
         const matches = [];
-        [...purchaseHistory].reverse().forEach(h => {
+        const ordered = [...purchaseHistory].reverse().filter(h =>
+          selectedCmpHistIds.size === 0 ? true : selectedCmpHistIds.has(h.id)
+        );
+        ordered.forEach(h => {
           const hit = (h.items || []).find(it => normalizeItemKey(it.name) === key);
           if (hit) {
             unitSuffix = '/' + (hit.unit || 'un');
             matches.push({
-              label: new Date(h.date).toLocaleDateString('pt-BR'),
+              label: h.title || new Date(h.date).toLocaleDateString('pt-BR'),
               shortLabel: new Date(h.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),
               sub: hit.store || 'Sem mercado',
               val: Number(hit.unitPrice || 0)
@@ -2637,5 +2754,6 @@
     renderCategoryFilters();
     render();
   </script>
+<div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
 </body>
 </html>
