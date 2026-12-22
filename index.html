@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v55</title>
+<title>COMPARAAÍ · v56</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -548,7 +548,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v55</span>
+      <span class="badge-v" data-version-badge>v56</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -569,7 +569,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v55</span>
+      <span class="badge-v" data-version-badge>v56</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -601,7 +601,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v55</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v56</div>
 </aside>
 
 <main>
@@ -881,11 +881,44 @@
   </div>
 </div>
 
+<!-- Edit List Item Modal (v56) -->
+<div class="modal-backdrop" id="editListModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editListTitle" style="max-width:400px;">
+    <div class="modal-brand" id="editListTitle">
+      <span>Editar item da lista</span>
+    </div>
+    <input type="hidden" id="editListId">
+    <div id="editListNameDisplay" style="font-weight:700;font-size:1.02rem;margin-bottom:12px;color:var(--text);"></div>
+    <div class="modal-field-row">
+      <div class="field">
+        <label>Preço unitário (R$)</label>
+        <input class="input" id="editListPrice" type="number" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Unidade</label>
+        <select id="editListUnit">
+          <option value="un">Por unidade (un)</option>
+          <option value="kg">Por quilo (kg)</option>
+          <option value="L">Por litro (L)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Mercado (opcional)</label>
+      <input class="input" id="editListMarket" list="marketsDatalist" placeholder="Ex.: Fort Atacadista">
+    </div>
+    <div class="modal-actions" style="margin-top:8px;">
+      <button class="btn-outline" id="editListCancel" type="button">Cancelar</button>
+      <button class="btn-primary" id="editListSave" type="button">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v55';
-const STORAGE_KEY = 'comparaai_state_v55';
+const APP_VERSION = 'v56';
+const STORAGE_KEY = 'comparaai_state_v56';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2595,7 +2628,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -2731,9 +2764,9 @@ function renderList() {
             ${filtered.map(item => `
               <tr style="border-bottom:1px solid rgba(29,53,66,0.5);">
                 <td style="padding:8px;"><input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')"></td>
-                <td style="padding:8px;font-weight:600;">${escapeHtml(item.name)}</td>
+                <td style="padding:8px;font-weight:600;cursor:pointer;" onclick="openEditListModal('${item.id}')">${escapeHtml(item.name)}${item.market ? `<div style="font-size:0.72rem;color:var(--accent);font-weight:600;">🏪 ${escapeHtml(item.market)}</div>` : ''}</td>
                 <td style="padding:8px;">${item.qty} ${item.unit}</td>
-                <td style="padding:8px;text-align:right;color:var(--accent);font-weight:700;">${formatBRL(item.qty * item.price)}</td>
+                <td style="padding:8px;text-align:right;color:var(--accent);font-weight:700;cursor:pointer;" onclick="openEditListModal('${item.id}')">${formatBRL(item.qty * item.price)}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -2750,12 +2783,14 @@ function renderList() {
           <span class="item-name">${idx + 1}. ${escapeHtml(item.name)}</span>
         </label>
         <div class="item-actions">
+          <button class="btn-sm edit" onclick="openEditListModal('${item.id}')">Editar</button>
           <button class="btn-sm del" onclick="removeItem('${item.id}')">Excluir</button>
         </div>
       </div>
       <div class="tags">
         <span class="tag cat">${escapeHtml(item.category)}</span>
         <span class="tag unit">Por ${escapeHtml(item.unit)}</span>
+        ${item.market ? `<span class="market-pill">🏪 ${escapeHtml(item.market)}</span>` : ''}
       </div>
       <div class="item-bottom">
         <div class="qty-ctrl">
@@ -2764,7 +2799,7 @@ function renderList() {
           <button onclick="changeQty('${item.id}', 1)">+</button>
         </div>
         <div style="color:var(--muted);font-size:0.82rem;">Unit.: ${formatBRL(item.price)}/${item.unit}</div>
-        <div class="price-pill">${formatBRL(item.qty * item.price)}</div>
+        <button type="button" class="price-pill" style="cursor:pointer;" onclick="openEditListModal('${item.id}')" title="Editar preço e mercado">${formatBRL(item.qty * item.price)}</button>
       </div>
     </div>
   `).join('');
@@ -2786,6 +2821,42 @@ window.removeItem = async (id) => {
   state.list = state.list.filter(x => x.id !== id);
   saveState(); renderList();
   showToast('Item removido');
+};
+
+
+window.openEditListModal = (id) => {
+  const it = state.list.find(x => x.id === id);
+  if (!it) return;
+  syncMarketsUI();
+  document.getElementById('editListId').value = it.id;
+  document.getElementById('editListNameDisplay').textContent = it.name || '';
+  document.getElementById('editListPrice').value = Number(it.price) > 0 ? Number(it.price) : '';
+  document.getElementById('editListUnit').value = it.unit || 'un';
+  document.getElementById('editListMarket').value = it.market || '';
+  document.getElementById('editListModal').classList.add('open');
+  setTimeout(() => document.getElementById('editListPrice').focus(), 80);
+};
+
+function closeEditListModal() {
+  document.getElementById('editListModal').classList.remove('open');
+}
+
+document.getElementById('editListCancel').onclick = closeEditListModal;
+document.getElementById('editListModal').onclick = (e) => {
+  if (e.target.id === 'editListModal') closeEditListModal();
+};
+document.getElementById('editListSave').onclick = () => {
+  const id = document.getElementById('editListId').value;
+  const it = state.list.find(x => x.id === id);
+  if (!it) return;
+  it.price = parseFloat(document.getElementById('editListPrice').value) || 0;
+  it.unit = document.getElementById('editListUnit').value;
+  it.market = document.getElementById('editListMarket').value.trim();
+  saveState();
+  syncMarketsUI();
+  closeEditListModal();
+  renderList();
+  showToast('Item atualizado');
 };
 
 /* Expandable Quick Album Accordions */
@@ -2833,7 +2904,7 @@ window.addFromQuick = (idx) => {
   state.list.unshift({
     id: crypto.randomUUID(),
     name: item.name, category: item.category, unit: item.unit,
-    qty: 1, price: 0, checked: false
+    market: '', qty: 1, price: 0, checked: false
   });
   saveState();
   showToast(`${item.name} adicionado à lista`);
@@ -3033,17 +3104,34 @@ function getKnowledgeBase() {
     .sort((a, b) => b.norm.length - a.norm.length);
 }
 
+const OCR_SYNONYMS = [
+  { terms: ['missatela', 'mozarela', 'mussarela'], target: 'Queijo mussarela' },
+  { terms: ['linguica', 'calabresa'], target: 'Linguiça calabresa', all: true },
+  { terms: ['bacon', 'cubos'], target: 'Bacon em cubos', all: true },
+  { terms: ['peito', 'frango', 'desfiado'], target: 'Filé de peito de frango', all: true },
+  { terms: ['filezinho', 'frango', 'empanado'], target: 'Empanado de frango steak', all: true },
+  { terms: ['polenta', 'congelada'], target: 'Polenta congelada', all: true },
+  { terms: ['batata', 'congelada'], target: 'Batata congelada', all: true },
+  { terms: ['cupim'], target: 'Cupim bovino', all: true }
+];
+
+const GENERIC_BLOCK_IF_COMPOUND = [
+  { generic: 'Batata', compounds: ['Batata congelada', 'Batata doce', 'Batata chips', 'Batata palha'] },
+  { generic: 'Queijo mussarela', compounds: [] },
+  { generic: 'Presunto', compounds: [] }
+];
+
 function extractAndCorrectNames(rawText) {
   const kb = getKnowledgeBase();
   const cleaned = (rawText || '')
     .replace(/r\$\s*\d+[.,]?\d*/gi, ' ')
-    .replace(/\b\d+[.,]?\d*\s*(kg|g|ml|l|un|pct)?\b/gi, ' ');
+    .replace(/\b\d+[.,]?\d*\s*(k?kg|g|ml|l|un|pct)?\b/gi, ' ');
 
   const results = [];
   const seen = new Set();
+  let workingNorm = ` ${normalize(cleaned)} `;
 
   // Layer 1: Full-phrase / compound-name match (longest first)
-  let workingNorm = ` ${normalize(cleaned)} `;
   for (const k of kb) {
     if (k.norm.includes(' ')) {
       const target = ` ${k.norm} `;
@@ -3055,28 +3143,37 @@ function extractAndCorrectNames(rawText) {
     }
   }
 
-  // Layer 2: Single-word exact, prefix, and strict fuzzy match on remaining text
+  // Layer 1b: Synonyms & co-occurring keywords for split OCR columns
+  const normTokensSet = new Set(workingNorm.split(/\s+/).filter(Boolean));
+  for (const syn of OCR_SYNONYMS) {
+    if (seen.has(syn.target)) continue;
+    const matched = syn.all
+      ? syn.terms.every(t => Array.from(normTokensSet).some(tok => tok.startsWith(t) || levenshtein(tok, t) <= 1))
+      : syn.terms.some(t => Array.from(normTokensSet).some(tok => tok.startsWith(t) || levenshtein(tok, t) <= 1));
+    if (matched) {
+      seen.add(syn.target);
+      results.push({ name: syn.target, raw: syn.terms.join(' '), corrected: true, checked: true });
+    }
+  }
+
+  // Layer 2: Strict single-word exact & high-confidence fuzzy match
   const tokens = workingNorm.split(/\s+/).filter(Boolean);
   const singleKb = kb.filter(k => !k.norm.includes(' '));
 
   for (const n of tokens) {
-    if (n.length < 3 || NOISE_WORDS.has(n)) continue;
+    if (n.length < 4 || NOISE_WORDS.has(n)) continue;
 
     let best = singleKb.find(k => k.norm === n);
     let corrected = false;
 
-    if (!best && n.length >= 4) {
-      best = singleKb.find(k => k.norm.startsWith(n));
-      if (best) corrected = true;
-    }
-
     if (!best && n.length >= 5) {
       let minDist = Infinity;
       for (const k of singleKb) {
+        if (k.norm[0] !== n[0]) continue;
         const maxLen = Math.max(n.length, k.norm.length);
         const d = levenshtein(n, k.norm);
-        const maxAllowed = maxLen >= 7 ? 2 : 1;
-        if (d <= maxAllowed && d < minDist) {
+        const maxAllowed = maxLen >= 7 ? 1 : 1;
+        if (d <= maxAllowed && d < minDist && Math.abs(k.norm.length - n.length) <= 1) {
           minDist = d;
           best = k;
           corrected = true;
@@ -3089,7 +3186,25 @@ function extractAndCorrectNames(rawText) {
       results.push({ name: best.orig, raw: n, corrected, checked: true });
     }
   }
-  return results;
+
+  // Layer 3: Suppress generic duplicates when a more specific compound is present
+  const foundNames = new Set(results.map(r => r.name));
+  const filtered = results.filter(r => {
+    const rule = GENERIC_BLOCK_IF_COMPOUND.find(g => g.generic === r.name);
+    if (!rule) return true;
+    if (rule.compounds.length && rule.compounds.some(c => foundNames.has(c))) {
+      return false;
+    }
+    if (r.name === 'Presunto' && r.corrected) {
+      const hasMeatOrCheese = Array.from(foundNames).some(fn =>
+        fn.includes('Coxinha') || fn.includes('Tilápia') || fn.includes('Cupim') || fn.includes('Filezinho')
+      );
+      if (hasMeatOrCheese && !workingNorm.includes('presunto')) return false;
+    }
+    return true;
+  });
+
+  return filtered;
 }
 
 function renderOcrResults() {
