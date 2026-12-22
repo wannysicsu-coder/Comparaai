@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v56</title>
+<title>COMPARAAÍ · v57</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -524,6 +524,81 @@
     border-radius: 999px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700;
   }
 
+  
+  /* Budget Goal (Meta de gasto) */
+  .budget-box {
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: rgba(7, 17, 23, 0.45);
+  }
+  .budget-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .budget-label {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .budget-input-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px 8px;
+  }
+  .budget-input-wrap span {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .budget-input-wrap input {
+    width: 82px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: right;
+    font-family: inherit;
+  }
+  .budget-track {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .budget-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+  .budget-fill.warn { background: var(--warn); }
+  .budget-fill.over { background: var(--danger); }
+  .budget-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .budget-foot .ok { color: var(--accent); }
+  .budget-foot .warn { color: var(--warn); }
+  .budget-foot .over { color: var(--danger); }
+
   /* Toast */
   #toast {
     position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
@@ -548,7 +623,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v56</span>
+      <span class="badge-v" data-version-badge>v57</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -569,7 +644,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v56</span>
+      <span class="badge-v" data-version-badge>v57</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -601,7 +676,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v56</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v57</div>
 </aside>
 
 <main>
@@ -640,6 +715,22 @@
       <div class="summary-box">
         <span style="color:var(--muted);font-size:0.9rem;">Total estimado da lista</span>
         <span class="summary-val" id="summaryTotal">R$ 0,00</span>
+      </div>
+      <div class="budget-box" id="budgetBox">
+        <div class="budget-head">
+          <span class="budget-label">Meta de gasto</span>
+          <div class="budget-input-wrap">
+            <span>R$</span>
+            <input type="number" id="budgetGoalInput" step="0.01" min="0" placeholder="0,00" inputmode="decimal" aria-label="Meta de gasto em reais">
+          </div>
+        </div>
+        <div class="budget-track" id="budgetTrack" style="display:none;">
+          <div class="budget-fill" id="budgetFill"></div>
+        </div>
+        <div class="budget-foot" id="budgetFoot">
+          <span id="budgetStatusText">Defina uma meta para acompanhar seus gastos</span>
+          <span id="budgetPctText"></span>
+        </div>
       </div>
     </div>
 
@@ -917,8 +1008,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v56';
-const STORAGE_KEY = 'comparaai_state_v56';
+const APP_VERSION = 'v57';
+const STORAGE_KEY = 'comparaai_state_v57';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2628,20 +2719,22 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
         list: Array.isArray(parsed.list) ? parsed.list : [],
         catalog: Array.isArray(parsed.catalog) ? parsed.catalog.filter(x => x && (x.edited || x.userEdited || x.custom)) : [],
-        history: Array.isArray(parsed.history) ? parsed.history : []
+        history: Array.isArray(parsed.history) ? parsed.history : [],
+        budgetGoal: Number(parsed.budgetGoal) > 0 ? Number(parsed.budgetGoal) : 0
       };
     }
   } catch (e) {}
   return {
     list: [],
     catalog: [],
-    history: []
+    history: [],
+    budgetGoal: 0
   };
 }
 function saveState() {
@@ -2744,6 +2837,7 @@ function renderList() {
   document.getElementById('footCheckedTotal').textContent = formatBRL(totalChecked);
   document.getElementById('footCount').textContent = `${checkedItems.length} / ${state.list.length} marcados`;
   document.getElementById('footRefTotal').textContent = `Ref. lista: ${formatBRL(totalEst)}`;
+  renderBudgetGoal(totalChecked, totalEst);
 
   const container = document.getElementById('listContainer');
   if (!filtered.length) {
@@ -2858,6 +2952,57 @@ document.getElementById('editListSave').onclick = () => {
   renderList();
   showToast('Item atualizado');
 };
+
+
+function renderBudgetGoal(totalChecked, totalEst) {
+  const input = document.getElementById('budgetGoalInput');
+  const track = document.getElementById('budgetTrack');
+  const fill = document.getElementById('budgetFill');
+  const statusEl = document.getElementById('budgetStatusText');
+  const pctEl = document.getElementById('budgetPctText');
+  if (!input || !track || !fill || !statusEl || !pctEl) return;
+
+  const goal = Number(state.budgetGoal) || 0;
+  if (document.activeElement !== input) {
+    input.value = goal > 0 ? goal : '';
+  }
+
+  if (goal <= 0) {
+    track.style.display = 'none';
+    statusEl.className = '';
+    statusEl.textContent = 'Defina uma meta para acompanhar seus gastos';
+    pctEl.className = '';
+    pctEl.textContent = '';
+    return;
+  }
+
+  // Usa o total real (marcados) se houver itens marcados; caso contrário, o estimado da lista
+  const baseValue = totalChecked > 0 ? totalChecked : totalEst;
+  const labelRef = totalChecked > 0 ? 'marcados' : 'estimado';
+  const pct = (baseValue / goal) * 100;
+  const diff = goal - baseValue;
+
+  track.style.display = 'block';
+  fill.style.width = `${Math.min(100, Math.max(0, pct)).toFixed(1)}%`;
+  fill.classList.remove('warn', 'over');
+  statusEl.className = '';
+  pctEl.className = '';
+
+  if (diff >= 0) {
+    const cls = pct >= 85 ? 'warn' : 'ok';
+    if (cls === 'warn') fill.classList.add('warn');
+    statusEl.classList.add(cls);
+    pctEl.classList.add(cls);
+    statusEl.textContent = `Restam ${formatBRL(diff)} (${labelRef})`;
+    pctEl.textContent = `${Math.round(pct)}%`;
+  } else {
+    fill.classList.add('over');
+    statusEl.classList.add('over');
+    pctEl.classList.add('over');
+    statusEl.textContent = `Acima da meta em ${formatBRL(Math.abs(diff))} (${labelRef})`;
+    pctEl.textContent = `${Math.round(pct)}%`;
+  }
+}
 
 /* Expandable Quick Album Accordions */
 function renderQuickAccordions() {
@@ -3270,14 +3415,49 @@ async function loadImageFromFile(file) {
   });
 }
 
+function preprocessSliceInMemory(ctx, width, height) {
+  try {
+    const imgData = ctx.getImageData(0, 0, width, height);
+    const d = imgData.data;
+    const contrast = 1.45;
+    for (let i = 0; i < d.length; i += 4) {
+      // Escala de cinza com peso perceptual
+      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      // Aumento de contraste em segundo plano (sem mostrar na tela)
+      const enhanced = Math.min(255, Math.max(0, (gray - 128) * contrast + 128));
+      d[i] = enhanced;
+      d[i + 1] = enhanced;
+      d[i + 2] = enhanced;
+    }
+    ctx.putImageData(imgData, 0, 0);
+  } catch (_) {}
+}
+
+function cleanOcrRawText(text) {
+  return (text || '')
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => {
+      if (line.length < 3) return false;
+      const letters = (line.match(/[a-zA-ZÀ-ÿ]/g) || []).length;
+      const vowels = (line.match(/[aeiouAEIOUáéíóúâêîôûãõÁÉÍÓÚÂÊÎÔÛÃÕ]/g) || []).length;
+      // Descarta linhas só de ruído/símbolos
+      return letters >= 3 && vowels >= 1 && (letters / line.length) >= 0.35;
+    })
+    .join('\n');
+}
+
 async function sliceFlyerForOcr(file, slicesCount = 4, overlap = 0.08) {
   const source = await loadImageFromFile(file);
   const srcW = source.width || source.naturalWidth;
   const srcH = source.height || source.naturalHeight;
   if (!srcW || !srcH) throw new Error('Dimensões da imagem inválidas');
 
-  const maxW = 1400;
-  const scale = srcW > maxW ? maxW / srcW : 1;
+  const isLowRes = srcW < 700;
+  // Garante largura mínima de 1800px (até limite seguro de 2000px) em memória
+  const minW = 1800;
+  const maxW = 2000;
+  const scale = srcW < minW ? Math.min(minW / srcW, 2.2) : (srcW > maxW ? maxW / srcW : 1);
   const targetW = Math.round(srcW * scale);
   const targetH = Math.round(srcH * scale);
 
@@ -3294,12 +3474,13 @@ async function sliceFlyerForOcr(file, slicesCount = 4, overlap = 0.08) {
     const canvas = document.createElement('canvas');
     canvas.width = targetW;
     canvas.height = h;
-    const ctx = canvas.getContext('2d', { willReadFrequently: false });
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(source, 0, y * (srcH / targetH), srcW, h * (srcH / targetH), 0, 0, targetW, h);
+    preprocessSliceInMemory(ctx, targetW, h);
     canvases.push(canvas);
   }
   if (typeof source.close === 'function') source.close();
-  return canvases;
+  return { canvases, isLowRes, srcW, srcH };
 }
 
 async function getPortugueseOcrWorker() {
@@ -3331,17 +3512,20 @@ async function handleFlyerFile(file) {
 
   let slices = [];
   try {
-    slices = await sliceFlyerForOcr(file, 4, 0.08);
+    const sliced = await sliceFlyerForOcr(file, 4, 0.08);
+    slices = sliced.canvases;
     const worker = await getPortugueseOcrWorker();
     const texts = [];
 
     for (let i = 0; i < slices.length; i++) {
       const canvas = slices[i];
-      status.textContent = `Lendo fatia ${i + 1} de ${slices.length}...`;
+      status.textContent = sliced.isLowRes
+        ? `Imagem de baixa resolução (${sliced.srcW}px). Lendo fatia ${i + 1} de ${slices.length}...`
+        : `Lendo fatia ${i + 1} de ${slices.length}...`;
       const res = worker
         ? await worker.recognize(canvas)
         : await window.Tesseract.recognize(canvas, 'por');
-      const txt = res && res.data && res.data.text ? res.data.text.trim() : '';
+      const txt = res && res.data && res.data.text ? cleanOcrRawText(res.data.text) : '';
       if (txt) texts.push(txt);
       canvas.width = 0;
       canvas.height = 0;
@@ -3352,7 +3536,8 @@ async function handleFlyerFile(file) {
     const sourceText = combinedText || manualBox.value;
     ocrCandidates = extractAndCorrectNames(sourceText);
     renderOcrResults();
-    status.textContent = `Leitura concluída (${pluralItem(ocrCandidates.length)} encontrado(s) em ${slices.length} fatias).`;
+    const lowResHint = sliced.isLowRes ? ' · Dica: envie um recorte de 3 itens para melhor precisão.' : '';
+    status.textContent = `Leitura concluída (${pluralItem(ocrCandidates.length)} encontrado(s) em ${slices.length} fatias).${lowResHint}`;
   } catch (e) {
     console.error('Erro no OCR de encarte:', e);
     slices.forEach(c => { c.width = 0; c.height = 0; });
@@ -3413,6 +3598,14 @@ document.getElementById('btnRefreshApp').onclick = () => {
 document.getElementById('btnApplyUpdate').onclick = () => location.reload();
 
 document.getElementById('listSearch').oninput = renderList;
+document.getElementById('budgetGoalInput').addEventListener('input', (e) => {
+  const val = parseFloat(String(e.target.value).replace(',', '.'));
+  state.budgetGoal = (!isNaN(val) && val > 0) ? val : 0;
+  saveState();
+  const totalEst = state.list.reduce((acc, i) => acc + i.qty * i.price, 0);
+  const totalChecked = state.list.filter(i => i.checked).reduce((acc, i) => acc + i.qty * i.price, 0);
+  renderBudgetGoal(totalChecked, totalEst);
+});
 document.getElementById('quickSearch').oninput = renderQuickAccordions;
 document.getElementById('catalogSearch').oninput = renderCatalog;
 document.getElementById('btnGoRegister').onclick = () => navigateTo('register');
