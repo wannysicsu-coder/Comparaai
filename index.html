@@ -3245,6 +3245,7 @@ async function resetFlyerVerification() {
   document.getElementById('flyerGalleryInput').value = '';
   document.getElementById('flyerManualText').value = '';
   const preview = document.getElementById('flyerPreview');
+  if (_flyerPreviewUrl) { URL.revokeObjectURL(_flyerPreviewUrl); _flyerPreviewUrl = null; }
   preview.src = '';
   preview.classList.remove('show');
   document.getElementById('ocrStatus').textContent = '';
@@ -3253,30 +3254,112 @@ async function resetFlyerVerification() {
   if (hasContent) showToast('Verificação reiniciada');
 }
 
+let _flyerPreviewUrl = null;
+let _tesseractWorker = null;
+
+async function loadImageFromFile(file) {
+  if (typeof createImageBitmap === 'function') {
+    try { return await createImageBitmap(file); } catch (_) {}
+  }
+  return await new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+    img.src = url;
+  });
+}
+
+async function sliceFlyerForOcr(file, slicesCount = 4, overlap = 0.08) {
+  const source = await loadImageFromFile(file);
+  const srcW = source.width || source.naturalWidth;
+  const srcH = source.height || source.naturalHeight;
+  if (!srcW || !srcH) throw new Error('Dimensões da imagem inválidas');
+
+  const maxW = 1400;
+  const scale = srcW > maxW ? maxW / srcW : 1;
+  const targetW = Math.round(srcW * scale);
+  const targetH = Math.round(srcH * scale);
+
+  const baseSliceH = targetH / slicesCount;
+  const overlapPx = Math.round(baseSliceH * overlap);
+  const canvases = [];
+
+  for (let i = 0; i < slicesCount; i++) {
+    const rawY = i * baseSliceH - (i > 0 ? overlapPx : 0);
+    const y = Math.max(0, Math.floor(rawY));
+    const endY = Math.min(targetH, Math.ceil((i + 1) * baseSliceH + (i < slicesCount - 1 ? overlapPx : 0)));
+    const h = Math.max(1, endY - y);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: false });
+    ctx.drawImage(source, 0, y * (srcH / targetH), srcW, h * (srcH / targetH), 0, 0, targetW, h);
+    canvases.push(canvas);
+  }
+  if (typeof source.close === 'function') source.close();
+  return canvases;
+}
+
+async function getPortugueseOcrWorker() {
+  if (!window.Tesseract) {
+    await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+  if (!_tesseractWorker && typeof window.Tesseract.createWorker === 'function') {
+    _tesseractWorker = await window.Tesseract.createWorker('por');
+  }
+  return _tesseractWorker;
+}
+
 async function handleFlyerFile(file) {
   if (!file) return;
   const preview = document.getElementById('flyerPreview');
   const status = document.getElementById('ocrStatus');
-  preview.src = URL.createObjectURL(file);
-  preview.classList.add('show');
-  status.textContent = 'Imagem carregada. Tentando leitura automática (OCR)...';
+  const manualBox = document.getElementById('flyerManualText');
 
+  if (_flyerPreviewUrl) URL.revokeObjectURL(_flyerPreviewUrl);
+  _flyerPreviewUrl = URL.createObjectURL(file);
+  preview.src = _flyerPreviewUrl;
+  preview.classList.add('show');
+  status.textContent = 'Preparando fatias do encarte em segundo plano...';
+
+  let slices = [];
   try {
-    if (!window.Tesseract) {
-      await new Promise((res, rej) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-        s.onload = res; s.onerror = rej;
-        document.head.appendChild(s);
-      });
+    slices = await sliceFlyerForOcr(file, 4, 0.08);
+    const worker = await getPortugueseOcrWorker();
+    const texts = [];
+
+    for (let i = 0; i < slices.length; i++) {
+      const canvas = slices[i];
+      status.textContent = `Lendo fatia ${i + 1} de ${slices.length}...`;
+      const res = worker
+        ? await worker.recognize(canvas)
+        : await window.Tesseract.recognize(canvas, 'por');
+      const txt = res && res.data && res.data.text ? res.data.text.trim() : '';
+      if (txt) texts.push(txt);
+      canvas.width = 0;
+      canvas.height = 0;
     }
-    const { data: { text } } = await window.Tesseract.recognize(file, 'por');
-    document.getElementById('flyerManualText').value = text;
-    ocrCandidates = extractAndCorrectNames(text);
+
+    const combinedText = texts.join('\n');
+    if (combinedText || !manualBox.value.trim()) manualBox.value = combinedText;
+    const sourceText = combinedText || manualBox.value;
+    ocrCandidates = extractAndCorrectNames(sourceText);
     renderOcrResults();
-    status.textContent = `Leitura concluída (${pluralItem(ocrCandidates.length)} encontrado(s), preços ignorados).`;
+    status.textContent = `Leitura concluída (${pluralItem(ocrCandidates.length)} encontrado(s) em ${slices.length} fatias).`;
   } catch (e) {
-    status.textContent = 'OCR automático indisponível offline. Você pode colar ou digitar o texto abaixo para testar a autocorreção.';
+    console.error('Erro no OCR de encarte:', e);
+    slices.forEach(c => { c.width = 0; c.height = 0; });
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    status.textContent = offline
+      ? 'Sem conexão com a internet para carregar o OCR. Cole ou digite o texto abaixo.'
+      : 'Não foi possível concluir o OCR automático. Cole ou digite o texto abaixo.';
   }
 }
 
