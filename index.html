@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v57</title>
+<title>COMPARAAÍ · v58</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -623,7 +623,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v57</span>
+      <span class="badge-v" data-version-badge>v58</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -644,7 +644,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v57</span>
+      <span class="badge-v" data-version-badge>v58</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -676,7 +676,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v57</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v58</div>
 </aside>
 
 <main>
@@ -1008,8 +1008,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v57';
-const STORAGE_KEY = 'comparaai_state_v57';
+const APP_VERSION = 'v58';
+const STORAGE_KEY = 'comparaai_state_v58';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2719,7 +2719,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3253,6 +3253,10 @@ const OCR_SYNONYMS = [
   { terms: ['missatela', 'mozarela', 'mussarela'], target: 'Queijo mussarela' },
   { terms: ['linguica', 'calabresa'], target: 'Linguiça calabresa', all: true },
   { terms: ['bacon', 'cubos'], target: 'Bacon em cubos', all: true },
+  { terms: ['bocon', 'boconsao', 'bacon'], target: 'Bacon em cubos' },
+  { terms: ['tilapia', 'tilopio'], target: 'Filé de tilápia' },
+  { terms: ['oleo', 'soja', 'desaio', 'desoja'], target: 'Óleo de soja', all: true },
+  { terms: ['nectar', 'pioneira'], target: 'Néctar de laranja' },
   { terms: ['peito', 'frango', 'desfiado'], target: 'Filé de peito de frango', all: true },
   { terms: ['filezinho', 'frango', 'empanado'], target: 'Empanado de frango steak', all: true },
   { terms: ['polenta', 'congelada'], target: 'Polenta congelada', all: true },
@@ -3262,6 +3266,7 @@ const OCR_SYNONYMS = [
 
 const GENERIC_BLOCK_IF_COMPOUND = [
   { generic: 'Batata', compounds: ['Batata congelada', 'Batata doce', 'Batata chips', 'Batata palha'] },
+  { generic: 'Laranja', compounds: ['Néctar de laranja', 'Suco de laranja integral'] },
   { generic: 'Queijo mussarela', compounds: [] },
   { generic: 'Presunto', compounds: [] }
 ];
@@ -3270,7 +3275,10 @@ function extractAndCorrectNames(rawText) {
   const kb = getKnowledgeBase();
   const cleaned = (rawText || '')
     .replace(/r\$\s*\d+[.,]?\d*/gi, ' ')
-    .replace(/\b\d+[.,]?\d*\s*(k?kg|g|ml|l|un|pct)?\b/gi, ' ');
+    .replace(/\b\d+[.,]?\d*\s*(k?kg|g|ml|l|un|pct)?\b/gi, ' ')
+    .replace(/leo\s*de\s*s?oja|leo\s*desaio/gi, ' oleo de soja ')
+    .replace(/tilopio/gi, ' tilapia ')
+    .replace(/boconsao|bocon/gi, ' bacon ');
 
   const results = [];
   const seen = new Set();
@@ -3345,6 +3353,12 @@ function extractAndCorrectNames(rawText) {
         fn.includes('Coxinha') || fn.includes('Tilápia') || fn.includes('Cupim') || fn.includes('Filezinho')
       );
       if (hasMeatOrCheese && !workingNorm.includes('presunto')) return false;
+    }
+    if (r.name === 'Pera' && !/\bpera\b/.test(workingNorm)) {
+      return false;
+    }
+    if (r.name === 'Laranja' && (workingNorm.includes('nectar') || workingNorm.includes('pioneira'))) {
+      return false;
     }
     return true;
   });
