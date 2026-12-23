@@ -21,15 +21,44 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px 14px 80px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
     }
-    .container { max-width: 680px; margin: 0 auto; padding-bottom: 40px; }
-    h1 { font-size: 1.25rem; margin: 0 0 4px; }
-    .subtitle { font-size: 0.85rem; color: var(--muted); margin: 0 0 16px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 1.2rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #042117; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -40,24 +69,23 @@
     .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
     button, .file-btn {
       flex: 1;
-      min-width: 120px;
+      min-width: 110px;
       border: none;
       border-radius: 999px;
       padding: 12px 16px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.08s ease, opacity 0.15s ease;
     }
     button:active, .file-btn:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #042117; }
     .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 8px 14px; font-size: 0.85rem; flex: 0 0 auto; min-width: auto; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; flex: 0 0 auto; min-width: auto; }
     input[type="file"] { display: none; }
 
     .mode-switch {
@@ -66,7 +94,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-top: 12px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
     .pill-group {
@@ -80,10 +108,13 @@
       flex: 0 0 auto;
       min-width: auto;
       padding: 6px 12px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       background: transparent;
       color: var(--muted);
       border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
     }
     .pill-btn.active { background: var(--accent); color: #042117; }
 
@@ -106,24 +137,30 @@
     }
     .status {
       margin-top: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       min-height: 1.2em;
     }
     .status strong { color: var(--accent); }
-    textarea {
+    .log-meta { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+    textarea, input[type="text"] {
       width: 100%;
-      min-height: 120px;
-      margin-top: 8px;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+    textarea {
+      min-height: 110px;
+      margin-top: 8px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       resize: vertical;
     }
+
     .results-header {
       display: flex;
       align-items: center;
@@ -135,7 +172,7 @@
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       background: rgba(0, 208, 132, 0.14);
       color: var(--accent);
@@ -163,75 +200,124 @@
       flex-shrink: 0;
     }
     .item-info { flex: 1; min-width: 0; }
-    .item-name { font-weight: 600; font-size: 0.95rem; }
-    .item-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; word-break: break-word; }
-    .empty { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 14px 6px; }
-    .log-meta { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .item-name { font-weight: 600; font-size: 0.94rem; }
+    .item-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; word-break: break-word; }
+    .empty { color: var(--muted); font-size: 0.86rem; text-align: center; padding: 14px 6px; }
+    .add-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .add-row input { flex: 1; }
+    .item-done .item-name { text-decoration: line-through; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Leitor de Encartes <span class="badge">v68</span></h1>
-    <p class="subtitle">Grade adaptativa (2/3/4 colunas) + fallback de faixas + filtros de ruído e sinônimos consolidados dos Testes 1–7.</p>
+    <div class="topbar">
+      <h1>Leitor de Encartes <span class="badge">v68</span></h1>
+      <span style="font-size:0.78rem;color:var(--muted);">Completo</span>
+    </div>
 
-    <div class="panel">
-      <div class="btn-row">
-        <label class="file-btn btn-secondary">
-          📷 Tirar foto
-          <input type="file" id="cameraInput" accept="image/*" capture="environment" />
-        </label>
-        <label class="file-btn btn-secondary">
-          🖼️ Carregar foto
-          <input type="file" id="fileInput" accept="image/*" />
-        </label>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="ocr">📷 Encarte OCR</button>
+      <button type="button" class="tab-btn" data-tab="lista">🛒 Lista (<span id="listaCountTab">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="catalogo">📚 Catálogo (<span id="catCountTab">0</span>)</button>
+    </div>
+
+    <!-- ==================== ABA 1: OCR ==================== -->
+    <div id="tab-ocr" class="tab-pane active">
+      <div class="panel">
+        <div class="btn-row">
+          <label class="file-btn btn-secondary">
+            Tirar foto
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" />
+          </label>
+          <label class="file-btn btn-secondary">
+            Carregar foto
+            <input type="file" id="fileInput" accept="image/*" />
+          </label>
+        </div>
+
+        <div class="mode-switch">
+          <span>Modo de leitura:</span>
+          <div class="pill-group" id="modeGroup">
+            <button type="button" class="pill-btn" data-mode="strips">Faixas (v65)</button>
+            <button type="button" class="pill-btn active" data-mode="grid">Grade Adaptativa (v68)</button>
+          </div>
+        </div>
+
+        <div class="preview-wrap" id="previewWrap">
+          <canvas id="previewCanvas"></canvas>
+        </div>
+        <div class="status" id="statusText">Carregue um encarte ou cole o texto bruto abaixo.</div>
+        <div class="log-meta" id="gridInfo"></div>
       </div>
 
-      <div class="mode-switch">
-        <span>Modo de leitura:</span>
-        <div class="pill-group" id="modeGroup">
-          <button type="button" class="pill-btn" data-mode="strips">Faixas (v65)</button>
-          <button type="button" class="pill-btn active" data-mode="grid">Grade Adaptativa (v68)</button>
+      <div class="panel">
+        <label for="rawText" style="font-size:0.84rem;color:var(--muted);">Ou teste colando texto bruto do encarte (opcional)</label>
+        <textarea id="rawText" placeholder="O texto lido pelo OCR aparecerá aqui..."></textarea>
+        <div class="btn-row" style="margin-top:10px;">
+          <button type="button" class="btn-primary" id="identifyBtn">Identificar nomes</button>
+          <button type="button" class="btn-secondary btn-sm" id="clearBtn">Limpar</button>
         </div>
       </div>
 
-      <div class="preview-wrap" id="previewWrap">
-        <canvas id="previewCanvas"></canvas>
-      </div>
-      <div class="status" id="statusText">Carregue um encarte ou cole o texto bruto abaixo para testar.</div>
-      <div class="log-meta" id="gridInfo"></div>
-    </div>
-
-    <div class="panel">
-      <label for="rawText" style="font-size:0.85rem;color:var(--muted);">Ou teste colando texto bruto do encarte (opcional)</label>
-      <textarea id="rawText" placeholder="O texto lido pelo OCR aparecerá aqui..."></textarea>
-      <div class="btn-row" style="margin-top:10px;">
-        <button type="button" class="btn-primary" id="identifyBtn">Identificar nomes</button>
-        <button type="button" class="btn-secondary btn-sm" id="clearBtn">Limpar</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="results-header">
-        <h2 class="results-title">Produtos identificados</h2>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="badge" id="countBadge">0 itens</span>
-          <button type="button" class="btn-secondary btn-sm" id="resetItemsBtn">Zerar</button>
+      <div class="panel">
+        <div class="results-header">
+          <h2 class="results-title">Produtos identificados</h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge" id="countBadge">0 itens</span>
+            <button type="button" class="btn-secondary btn-sm" id="resetItemsBtn">Zerar</button>
+          </div>
+        </div>
+        <div class="item-list" id="itemList">
+          <div class="empty">Nenhum produto identificado ainda.</div>
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="button" class="btn-primary" id="addToListBtn">Adicionar à lista</button>
+          <button type="button" class="btn-secondary" id="saveToCatalogBtn">Salvar no catálogo</button>
         </div>
       </div>
-      <div class="item-list" id="itemList">
-        <div class="empty">Nenhum produto identificado ainda.</div>
+    </div>
+
+    <!-- ==================== ABA 2: LISTA ==================== -->
+    <div id="tab-lista" class="tab-pane">
+      <div class="panel">
+        <div class="add-row">
+          <input type="text" id="manualListInput" placeholder="Adicionar item manualmente..." />
+          <button type="button" class="btn-primary btn-sm" id="manualListAddBtn">Adicionar</button>
+        </div>
+        <div class="results-header">
+          <h2 class="results-title">Minha lista de compras</h2>
+          <button type="button" class="btn-danger btn-sm" id="clearListBtn">Limpar lista</button>
+        </div>
+        <div class="item-list" id="shoppingListEl">
+          <div class="empty">Sua lista está vazia.</div>
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="button" class="btn-primary" id="copyListBtn">Copiar lista</button>
+        </div>
       </div>
-      <div class="btn-row" style="margin-top:12px;">
-        <button type="button" class="btn-primary" id="copyBtn">Copiar selecionados</button>
+    </div>
+
+    <!-- ==================== ABA 3: CATÁLOGO ==================== -->
+    <div id="tab-catalogo" class="tab-pane">
+      <div class="panel">
+        <div class="add-row">
+          <input type="text" id="manualCatInput" placeholder="Novo produto para o catálogo..." />
+          <button type="button" class="btn-primary btn-sm" id="manualCatAddBtn">Salvar</button>
+        </div>
+        <div class="results-header">
+          <h2 class="results-title">Catálogo salvo (melhora o OCR)</h2>
+          <button type="button" class="btn-secondary btn-sm" id="resetCatBtn">Restaurar padrão</button>
+        </div>
+        <div class="item-list" id="catalogListEl"></div>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. BASE DE ITENS (QUICK_BASE_ITEMS) - expandida com testes 1-7
+    // 1. BASE DE ITENS (QUICK_BASE_ITEMS) - expandida com Testes 1–7
     // =========================================================================
-    const QUICK_BASE_ITEMS = [
+    const DEFAULT_BASE_ITEMS = [
       // Hortifrúti
       "Abóbora cabotiá", "Abóbora seca", "Abóbora itália", "Abacate", "Abacaxi",
       "Ameixa", "Amora", "Alho", "Alho-poró", "Batata", "Batata doce",
@@ -249,8 +335,23 @@
       "Arroz", "Feijão", "Açúcar", "Sal", "Óleo", "Macarrão", "Farinha"
     ];
 
+    // Estado persistente no localStorage
+    const STORAGE_LIST_KEY = "leitor_encartes_lista_v68";
+    const STORAGE_CAT_KEY = "leitor_encartes_cat_v68";
+
+    let shoppingList = JSON.parse(localStorage.getItem(STORAGE_LIST_KEY) || "[]");
+    let customCatalog = JSON.parse(localStorage.getItem(STORAGE_CAT_KEY) || "null");
+    if (!Array.isArray(customCatalog)) customCatalog = [...DEFAULT_BASE_ITEMS];
+
+    function saveState() {
+      localStorage.setItem(STORAGE_LIST_KEY, JSON.stringify(shoppingList));
+      localStorage.setItem(STORAGE_CAT_KEY, JSON.stringify(customCatalog));
+      document.getElementById("listaCountTab").textContent = shoppingList.length;
+      document.getElementById("catCountTab").textContent = customCatalog.length;
+    }
+
     // =========================================================================
-    // 2. SINÔNIMOS & ALIASES DE OCR (corrigidos e limpos para v68)
+    // 2. SINÔNIMOS, FILTROS PROMOCIONAIS & GUARDAS (Testes 1–7)
     // =========================================================================
     const OCR_SYNONYMS = {
       "Abóbora cabotiá": ["abobora cabotia", "cabotia", "caotia"],
@@ -284,7 +385,6 @@
       "Ovos": ["ovos caipiras", "ovos"]
     };
 
-    // Palavras/frases promocionais que poluem o OCR (Testes 1–7)
     const PROMO_NOISE_PATTERNS = [
       /exclusivo\s+no\s+kompr[aã]o/gi,
       /clube\s*k\b/gi,
@@ -303,20 +403,16 @@
       /p14\b|hastes\b/gi
     ];
 
-    // Falsos positivos conhecidos que devem ser bloqueados
     const FALSE_POSITIVE_GUARDS = {
       "Pera": (normText) => {
-        // Só aceitar "pera" como palavra isolada real, nunca "persa" ou "persea"
         if (/\bpersa\b|\bpersea\b/.test(normText) && !/\bpera\b/.test(normText)) return false;
         return /\bpera\b/.test(normText);
       },
       "Batata doce": (normText) => {
-        // Evitar disparar "Batata doce" quando vier dentro de "Pão Carolitas Aipim/Batata Doce/Caseiro"
         if (/\bpao\b.*batata\s+doce|batata\s+doce.*caseiro|sem\s+gluten/.test(normText)) return false;
         return true;
       },
       "Abóbora cabotiá": (normText) => {
-        // Em encartes de carnes/outros, só aceitar se houver alguma proximidade textual real
         if (/\b(alcatra|picanha|entrecot|pernil|linguica|carne|bovin)\b/.test(normText) && !/abobora|cabotia/.test(normText)) {
           return false;
         }
@@ -366,35 +462,32 @@
       return dp[m][n];
     }
 
-    // =========================================================================
-    // 3. MATCHER POR CÉLULA (evita contaminação cruzada entre colunas)
-    // =========================================================================
     function matchCellText(rawCellText) {
       const cleaned = cleanOcrRawText(rawCellText);
       const norm = normalizeStr(cleaned);
       if (!norm || norm.length < 3) return [];
 
       const words = norm.split(" ").filter(w => w.length >= 3 && !NOISE_WORDS.has(w));
-      const results = new Map(); // canonicalName -> { name, corrected, from }
+      const results = new Map();
 
       function register(name, corrected, fromText) {
         if (FALSE_POSITIVE_GUARDS[name] && !FALSE_POSITIVE_GUARDS[name](norm)) return;
         const existing = results.get(name);
-        // Se já foi encontrado como match exato (corrected=false), não sobrescrever com corrigido
         if (existing && !existing.corrected) return;
         results.set(name, { name, corrected, from: fromText });
       }
 
-      // Camada 1: Match EXATO na base (agora permite palavras com >= 3 letras, ex.: Pão, Sal, Uva)
-      for (const item of QUICK_BASE_ITEMS) {
+      // Camada 1: Match EXATO na base (inclui palavras >= 3 letras como Pão, Sal, Uva)
+      for (const item of customCatalog) {
         const itemNorm = normalizeStr(item);
+        if (!itemNorm) continue;
         const re = new RegExp(`\\b${itemNorm}\\b`);
         if (re.test(norm)) {
           register(item, false, itemNorm);
         }
       }
 
-      // Camada 2: Sinônimos / Aliases explícitos
+      // Camada 2: Sinônimos / Aliases
       for (const [canonical, aliases] of Object.entries(OCR_SYNONYMS)) {
         const canonicalNorm = normalizeStr(canonical);
         for (const alias of aliases) {
@@ -409,16 +502,15 @@
         }
       }
 
-      // Camada 3: Fuzzy tolerante a 1ª letra cortada (ex.: gisnaguinha -> Bisnaguinha)
+      // Camada 3: Fuzzy tolerante a 1ª letra cortada
       for (const w of words) {
         if (w.length < 5) continue;
-        for (const item of QUICK_BASE_ITEMS) {
+        for (const item of customCatalog) {
           const itemNorm = normalizeStr(item);
           if (itemNorm.includes(" ") || itemNorm.length < 5) continue;
           if (results.has(item)) continue;
           const maxDist = itemNorm.length >= 8 ? 2 : 1;
-          const d = levenshtein(w, itemNorm);
-          if (d <= maxDist) {
+          if (levenshtein(w, itemNorm) <= maxDist) {
             register(item, true, w);
           }
         }
@@ -436,8 +528,7 @@
       const finalMap = new Map();
       for (const chunk of chunks) {
         const body = chunk.replace(/\[R\d+C\d+\]/g, " ");
-        const matches = matchCellText(body);
-        for (const m of matches) {
+        for (const m of matchCellText(body)) {
           const prev = finalMap.get(m.name);
           if (!prev || (prev.corrected && !m.corrected)) {
             finalMap.set(m.name, m);
@@ -448,13 +539,12 @@
     }
 
     // =========================================================================
-    // 4. DETECÇÃO DE GRADE ADAPTATIVA (2, 3 ou 4 colunas) + FALLBACK
+    // 3. GRADE ADAPTATIVA (2, 3 ou 4 colunas) + FALLBACK DE FAIXAS
     // =========================================================================
     function estimateColumnsForBand(ctx, width, y, h) {
       const sampleH = Math.max(4, Math.floor(h));
       const data = ctx.getImageData(0, y, width, sampleH).data;
       const colBright = new Float32Array(width);
-
       for (let x = 0; x < width; x++) {
         let sum = 0;
         for (let row = 0; row < sampleH; row += 2) {
@@ -463,13 +553,7 @@
         }
         colBright[x] = sum / (sampleH / 2);
       }
-
-      // Testar se há divisor vertical claro próximo do centro (2 colunas) vs quartos (4 colunas)
       const meanBright = colBright.reduce((a, b) => a + b, 0) / width;
-      const center = Math.floor(width * 0.5);
-      const q1 = Math.floor(width * 0.25);
-      const q3 = Math.floor(width * 0.75);
-
       const windowMean = (pos) => {
         const r = Math.max(4, Math.floor(width * 0.02));
         let s = 0, c = 0;
@@ -478,34 +562,23 @@
         }
         return c ? s / c : meanBright;
       };
-
-      const bMid = windowMean(center);
-      const bQ1 = windowMean(q1);
-      const bQ3 = windowMean(q3);
-
-      // Se o meio é mais claro/separado que os quartos, é layout de 2 colunas largas
+      const bMid = windowMean(Math.floor(width * 0.5));
+      const bQ1 = windowMean(Math.floor(width * 0.25));
+      const bQ3 = windowMean(Math.floor(width * 0.75));
       if (bMid > bQ1 + 12 && bMid > bQ3 + 12) return 2;
-      // Se os quartos também estão muito claros/separados, é 4 colunas
       if (bQ1 > meanBright + 8 && bQ3 > meanBright + 8) return 4;
-      // Padrão seguro: 2 colunas para encartes estreitos/verticais ou 4 se muito denso
       return 2;
     }
 
     function detectFlyerCellsAdaptive(canvas) {
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.width, h = canvas.height;
       const ctx = canvas.getContext("2d");
-
-      // Faixa útil padrão (evita topo de banner e rodapé de endereço)
       const yStart = Math.floor(h * 0.20);
       const yEnd = Math.floor(h * 0.90);
       const usableH = Math.max(100, yEnd - yStart);
-
-      // Dividir verticalmente em 3 faixas de ofertas (ajustável conforme aspecto)
-      const rowCount = h / w > 1.55 ? 3 : 3;
+      const rowCount = 3;
       const rowH = usableH / rowCount;
       const cells = [];
-
       for (let r = 0; r < rowCount; r++) {
         const y = Math.floor(yStart + r * rowH);
         const ch = Math.floor(rowH);
@@ -526,29 +599,26 @@
     }
 
     function detectFallbackStrips(canvas) {
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.width, h = canvas.height;
       const yStart = Math.floor(h * 0.18);
       const usableH = Math.floor(h * 0.74);
       const strips = 4;
       const sh = usableH / strips;
-      const cells = [];
-      for (let i = 0; i < strips; i++) {
-        cells.push({
-          label: `R${i + 1}C1`,
-          x: 0,
-          y: Math.floor(yStart + i * sh),
-          w,
-          h: Math.floor(sh)
-        });
-      }
-      return cells;
+      return Array.from({ length: strips }, (_, i) => ({
+        label: `R${i + 1}C1`,
+        x: 0,
+        y: Math.floor(yStart + i * sh),
+        w,
+        h: Math.floor(sh)
+      }));
     }
 
     // =========================================================================
-    // 5. UI & PIPELINE OCR
+    // 4. UI, ABAS, LISTA & CATÁLOGO
     // =========================================================================
     let currentMode = "grid";
+    let lastIdentified = [];
+
     const previewWrap = document.getElementById("previewWrap");
     const previewCanvas = document.getElementById("previewCanvas");
     const statusText = document.getElementById("statusText");
@@ -556,6 +626,16 @@
     const rawTextEl = document.getElementById("rawText");
     const itemListEl = document.getElementById("itemList");
     const countBadge = document.getElementById("countBadge");
+
+    // Navegação por abas
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
 
     document.getElementById("modeGroup").addEventListener("click", (e) => {
       const btn = e.target.closest(".pill-btn");
@@ -581,7 +661,8 @@
       ctx.restore();
     }
 
-    function renderItems(items) {
+    function renderIdentified(items) {
+      lastIdentified = items;
       countBadge.textContent = `${items.length} ${items.length === 1 ? "item" : "itens"}`;
       if (!items.length) {
         itemListEl.innerHTML = `<div class="empty">Nenhum produto identificado ainda.</div>`;
@@ -599,6 +680,40 @@
       `).join("");
     }
 
+    function getSelectedIdentifiedNames() {
+      return Array.from(itemListEl.querySelectorAll("input[type='checkbox']:checked"))
+        .map(cb => lastIdentified[Number(cb.dataset.idx)]?.name)
+        .filter(Boolean);
+    }
+
+    function renderShoppingList() {
+      const el = document.getElementById("shoppingListEl");
+      if (!shoppingList.length) {
+        el.innerHTML = `<div class="empty">Sua lista está vazia.</div>`;
+        saveState();
+        return;
+      }
+      el.innerHTML = shoppingList.map((it, idx) => `
+        <div class="item-card ${it.done ? "item-done" : ""}">
+          <input type="checkbox" ${it.done ? "checked" : ""} data-list-toggle="${idx}" />
+          <div class="item-info"><div class="item-name">${it.name}</div></div>
+          <button type="button" class="btn-secondary btn-sm" data-list-del="${idx}">✕</button>
+        </div>
+      `).join("");
+      saveState();
+    }
+
+    function renderCatalog() {
+      const el = document.getElementById("catalogListEl");
+      el.innerHTML = customCatalog.map((name, idx) => `
+        <div class="item-card">
+          <div class="item-info"><div class="item-name">${name}</div></div>
+          <button type="button" class="btn-secondary btn-sm" data-cat-del="${idx}">✕</button>
+        </div>
+      `).join("");
+      saveState();
+    }
+
     async function processImageFile(file) {
       if (!file) return;
       statusText.innerHTML = `Carregando imagem...`;
@@ -614,15 +729,12 @@
       });
       URL.revokeObjectURL(url);
 
-      // Redimensionar mantendo nitidez boa para celular
       const maxW = 1100;
       const scale = img.width > maxW ? maxW / img.width : 1;
       previewCanvas.width = Math.floor(img.width * scale);
       previewCanvas.height = Math.floor(img.height * scale);
-      const pctx = previewCanvas.getContext("2d");
-      pctx.drawImage(img, 0, 0, previewCanvas.width, previewCanvas.height);
+      previewCanvas.getContext("2d").drawImage(img, 0, 0, previewCanvas.width, previewCanvas.height);
 
-      // Cópia limpa para recorte (sem as bordas verdes)
       const cleanCanvas = document.createElement("canvas");
       cleanCanvas.width = previewCanvas.width;
       cleanCanvas.height = previewCanvas.height;
@@ -631,11 +743,7 @@
       let cells = currentMode === "grid"
         ? detectFlyerCellsAdaptive(cleanCanvas)
         : detectFallbackStrips(cleanCanvas);
-
-      // Fallback se detectar poucas células
-      if (cells.length < 4) {
-        cells = detectFallbackStrips(cleanCanvas);
-      }
+      if (cells.length < 4) cells = detectFallbackStrips(cleanCanvas);
 
       drawOverlay(previewCanvas, cells);
       const colsSummary = [...new Set(cells.map(c => c.cols).filter(Boolean))].join("/");
@@ -653,13 +761,10 @@
         cropCanvas.width = cell.w;
         cropCanvas.height = cell.h;
         cctx.drawImage(cleanCanvas, cell.x, cell.y, cell.w, cell.h, 0, 0, cell.w, cell.h);
-
         try {
           const { data: { text } } = await Tesseract.recognize(cropCanvas, "por", { logger: () => {} });
           const cleanLines = (text || "").split("\n").map(l => l.trim()).filter(Boolean).join("\n");
-          if (cleanLines) {
-            allLogs.push(`[${cell.label}] ${cleanLines}`);
-          }
+          if (cleanLines) allLogs.push(`[${cell.label}] ${cleanLines}`);
         } catch (err) {
           console.error(err);
         }
@@ -668,39 +773,109 @@
       const fullRaw = allLogs.join("\n");
       rawTextEl.value = fullRaw;
       const identified = extractAndCorrectNames(fullRaw);
-      renderItems(identified);
+      renderIdentified(identified);
       statusText.innerHTML = `Leitura concluída (<strong>${identified.length} itens</strong> encontrados em ${cells.length} células isoladas).`;
     }
 
+    // Eventos OCR
     document.getElementById("cameraInput").addEventListener("change", (e) => processImageFile(e.target.files[0]));
     document.getElementById("fileInput").addEventListener("change", (e) => processImageFile(e.target.files[0]));
-
     document.getElementById("identifyBtn").addEventListener("click", () => {
       const identified = extractAndCorrectNames(rawTextEl.value);
-      renderItems(identified);
+      renderIdentified(identified);
       statusText.innerHTML = `Texto analisado (<strong>${identified.length} itens</strong> identificados).`;
     });
+    document.getElementById("clearBtn").addEventListener("click", () => { rawTextEl.value = ""; });
+    document.getElementById("resetItemsBtn").addEventListener("click", () => renderIdentified([]));
 
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      rawTextEl.value = "";
-      statusText.textContent = "Texto limpo.";
-    });
-
-    document.getElementById("resetItemsBtn").addEventListener("click", () => {
-      renderItems([]);
-    });
-
-    document.getElementById("copyBtn").addEventListener("click", async () => {
-      const selected = Array.from(itemListEl.querySelectorAll("input[type='checkbox']:checked"))
-        .map(cb => cb.closest(".item-card").querySelector(".item-name").textContent.trim());
-      if (!selected.length) return;
-      try {
-        await navigator.clipboard.writeText(selected.join("\n"));
-        statusText.innerHTML = `<strong>${selected.length} itens</strong> copiados para a área de transferência!`;
-      } catch {
-        statusText.textContent = "Não foi possível copiar automaticamente.";
+    document.getElementById("addToListBtn").addEventListener("click", () => {
+      const names = getSelectedIdentifiedNames();
+      if (!names.length) return;
+      const existingSet = new Set(shoppingList.map(i => normalizeStr(i.name)));
+      let added = 0;
+      for (const n of names) {
+        if (!existingSet.has(normalizeStr(n))) {
+          shoppingList.push({ name: n, done: false });
+          added++;
+        }
       }
+      renderShoppingList();
+      statusText.innerHTML = `<strong>${added}</strong> ${added === 1 ? "item adicionado" : "itens adicionados"} à lista!`;
     });
+
+    document.getElementById("saveToCatalogBtn").addEventListener("click", () => {
+      const names = getSelectedIdentifiedNames();
+      if (!names.length) return;
+      const existingSet = new Set(customCatalog.map(n => normalizeStr(n)));
+      let added = 0;
+      for (const n of names) {
+        if (!existingSet.has(normalizeStr(n))) {
+          customCatalog.push(n);
+          added++;
+        }
+      }
+      renderCatalog();
+      statusText.innerHTML = `<strong>${added}</strong> ${added === 1 ? "item salvo" : "itens salvos"} no catálogo!`;
+    });
+
+    // Eventos Lista
+    document.getElementById("manualListAddBtn").addEventListener("click", () => {
+      const inp = document.getElementById("manualListInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      shoppingList.push({ name: val, done: false });
+      inp.value = "";
+      renderShoppingList();
+    });
+    document.getElementById("shoppingListEl").addEventListener("change", (e) => {
+      const idx = e.target.dataset.listToggle;
+      if (idx === undefined) return;
+      shoppingList[Number(idx)].done = e.target.checked;
+      renderShoppingList();
+    });
+    document.getElementById("shoppingListEl").addEventListener("click", (e) => {
+      const idx = e.target.dataset.listDel;
+      if (idx === undefined) return;
+      shoppingList.splice(Number(idx), 1);
+      renderShoppingList();
+    });
+    document.getElementById("clearListBtn").addEventListener("click", () => {
+      shoppingList = [];
+      renderShoppingList();
+    });
+    document.getElementById("copyListBtn").addEventListener("click", async () => {
+      if (!shoppingList.length) return;
+      try {
+        await navigator.clipboard.writeText(shoppingList.map(i => (i.done ? "[x] " : "[ ] ") + i.name).join("\n"));
+        statusText.textContent = "Lista copiada!";
+      } catch {}
+    });
+
+    // Eventos Catálogo
+    document.getElementById("manualCatAddBtn").addEventListener("click", () => {
+      const inp = document.getElementById("manualCatInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!customCatalog.some(c => normalizeStr(c) === normalizeStr(val))) {
+        customCatalog.push(val);
+      }
+      inp.value = "";
+      renderCatalog();
+    });
+    document.getElementById("catalogListEl").addEventListener("click", (e) => {
+      const idx = e.target.dataset.catDel;
+      if (idx === undefined) return;
+      customCatalog.splice(Number(idx), 1);
+      renderCatalog();
+    });
+    document.getElementById("resetCatBtn").addEventListener("click", () => {
+      customCatalog = [...DEFAULT_BASE_ITEMS];
+      renderCatalog();
+    });
+
+    // Inicializar
+    renderShoppingList();
+    renderCatalog();
   </script>
 </body>
 </html>
