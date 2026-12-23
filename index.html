@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v68</title>
+<title>COMPARAAÍ · v69</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -634,7 +634,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v68</span>
+      <span class="badge-v" data-version-badge>v69</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -655,7 +655,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v68</span>
+      <span class="badge-v" data-version-badge>v69</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -687,7 +687,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v68</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v69</div>
 </aside>
 
 <main>
@@ -868,6 +868,15 @@
         <div class="seg-ctrl" id="flyerModeCtrl">
           <button type="button" class="seg-btn active" data-ocr-mode="bands">Faixas (v65)</button>
           <button type="button" class="seg-btn" data-ocr-mode="cells">Grade/Células (Beta)</button>
+          <button type="button" class="seg-btn" data-ocr-mode="api">IA / JSON (Beta)</button>
+        </div>
+      </div>
+
+      <div id="apiKeyBox" class="field" style="display:none;margin-top:10px;">
+        <label>Chave da API (salva apenas neste aparelho)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="geminiApiKey" type="password" placeholder="Cole sua chave da API Gemini">
+          <button class="btn-outline" id="btnSaveApiKey" type="button">Salvar</button>
         </div>
       </div>
 
@@ -1028,8 +1037,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v68';
-const STORAGE_KEY = 'comparaai_state_v68';
+const APP_VERSION = 'v69';
+const STORAGE_KEY = 'comparaai_state_v69';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2799,7 +2808,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3814,6 +3823,77 @@ function detectFlyerCells(source) {
   return cells;
 }
 
+async function fileToResizedBase64(file, maxW = 1280) {
+  const source = await loadImageFromFile(file);
+  const srcW = source.width || source.naturalWidth;
+  const srcH = source.height || source.naturalHeight;
+  const scale = srcW > maxW ? maxW / srcW : 1;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(srcW * scale));
+  canvas.height = Math.max(1, Math.round(srcH * scale));
+  canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+  if (typeof source.close === 'function') source.close();
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  return { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] };
+}
+
+async function readFlyerWithApi(file) {
+  const apiKey = (localStorage.getItem('comparaai_gemini_key') || '').trim();
+  if (!apiKey) throw new Error('NO_KEY');
+
+  const { mimeType, data } = await fileToResizedBase64(file);
+  const prompt = `Extrai os produtos deste encarte de supermercado e responde APENAS com um array JSON válido neste formato:
+[{"name":"Nome do produto","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":""}]
+Use unit apenas como "un", "kg" ou "L". Ignore cabeçalhos, selos de clube e rodapé.`;
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: mimeType, data } }
+          ]
+        }],
+        generationConfig: { responseMimeType: 'application/json' }
+      })
+    }
+  );
+
+  if (!res.ok) throw new Error(`HTTP_${res.status}`);
+  const json = await res.json();
+  const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+  return parseImportedFlyer(text);
+}
+
+function parseImportedFlyer(rawText) {
+  const trimmed = (rawText || '').trim();
+  const jsonMatch = trimmed.match(/\[[\s\S]*\]/);
+  if (jsonMatch) {
+    try {
+      const arr = JSON.parse(jsonMatch[0]);
+      if (Array.isArray(arr)) {
+        return arr
+          .filter(x => x && String(x.name || '').trim())
+          .map(x => ({
+            name: String(x.name).trim(),
+            raw: 'JSON',
+            corrected: false,
+            checked: true,
+            price: Number(x.price) || 0,
+            unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
+            category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos',
+            market: String(x.market || '').trim()
+          }));
+      }
+    } catch (_) {}
+  }
+  return extractAndCorrectNames(trimmed);
+}
+
 async function handleFlyerFile(file) {
   if (!file) return;
   const preview = document.getElementById('flyerPreview');
@@ -3824,6 +3904,19 @@ async function handleFlyerFile(file) {
   _flyerPreviewUrl = URL.createObjectURL(file);
   preview.src = _flyerPreviewUrl;
   preview.classList.add('show');
+  if (currentOcrMode === 'api') {
+    status.textContent = 'Enviando encarte para leitura estruturada...';
+    try {
+      ocrCandidates = await readFlyerWithApi(file);
+      renderOcrResults();
+      status.textContent = `Leitura via IA concluída (${pluralItem(ocrCandidates.length)}).`;
+    } catch (err) {
+      status.textContent = err.message === 'NO_KEY'
+        ? 'Salve sua chave da API acima ou cole o JSON manualmente abaixo.'
+        : 'Falha na API. Cole o JSON/texto manualmente ou mude para Faixas/Células.';
+    }
+    return;
+  }
   status.textContent = 'Preparando fatias do encarte em segundo plano...';
 
   let slices = [];
@@ -4042,16 +4135,37 @@ document.querySelectorAll('#flyerModeCtrl .seg-btn').forEach(btn => {
     document.querySelectorAll('#flyerModeCtrl .seg-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     currentOcrMode = btn.dataset.ocrMode;
-    showToast(currentOcrMode === 'cells' ? 'Modo Grade/Células (Beta) ativado' : 'Modo Faixas (v65) ativado');
+    const apiBox = document.getElementById('apiKeyBox');
+    if (apiBox) apiBox.style.display = currentOcrMode === 'api' ? 'flex' : 'none';
+    const msg = currentOcrMode === 'api'
+      ? 'Modo IA / JSON (Beta) ativado'
+      : (currentOcrMode === 'cells' ? 'Modo Grade/Células (Beta) ativado' : 'Modo Faixas (v65) ativado');
+    showToast(msg);
   };
 });
 document.getElementById('flyerCameraInput').onchange = (e) => handleFlyerFile(e.target.files[0]);
 document.getElementById('flyerGalleryInput').onchange = (e) => handleFlyerFile(e.target.files[0]);
 document.getElementById('btnProcessFlyerText').onclick = () => {
   const txt = document.getElementById('flyerManualText').value;
-  ocrCandidates = extractAndCorrectNames(txt);
+  ocrCandidates = parseImportedFlyer(txt);
   renderOcrResults();
 };
+const _savedKey = localStorage.getItem('comparaai_gemini_key') || '';
+const _keyInput = document.getElementById('geminiApiKey');
+if (_keyInput && _savedKey) _keyInput.value = _savedKey;
+const _btnSaveKey = document.getElementById('btnSaveApiKey');
+if (_btnSaveKey) {
+  _btnSaveKey.onclick = () => {
+    const k = (document.getElementById('geminiApiKey').value || '').trim();
+    if (k) {
+      localStorage.setItem('comparaai_gemini_key', k);
+      showToast('Chave da API salva neste aparelho');
+    } else {
+      localStorage.removeItem('comparaai_gemini_key');
+      showToast('Chave da API removida');
+    }
+  };
+}
 document.getElementById('btnResetFlyerTop').onclick = resetFlyerVerification;
 document.getElementById('btnResetFlyer').onclick = resetFlyerVerification;
 document.getElementById('btnResetFlyerResults').onclick = resetFlyerVerification;
@@ -4062,8 +4176,10 @@ document.getElementById('btnAddOcrToList').onclick = () => {
     const base = QUICK_BASE_ITEMS.find(q => q.name.toLowerCase() === c.name.toLowerCase());
     state.list.unshift({
       id: crypto.randomUUID(), name: c.name.trim(),
-      category: base ? base.category : 'Mercearia e Alimentos Secos',
-      unit: base ? base.unit : 'un', qty: 1, price: 0, checked: false
+      category: c.category || (base ? base.category : 'Mercearia e Alimentos Secos'),
+      unit: c.unit || (base ? base.unit : 'un'),
+      market: c.market || '',
+      qty: 1, price: Number(c.price) || 0, checked: false
     });
   });
   saveState();
