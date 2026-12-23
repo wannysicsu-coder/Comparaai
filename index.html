@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v65</title>
+<title>COMPARAAÍ · v66</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -451,6 +451,17 @@
     background: #040b10; margin-top: 10px; display: none;
   }
   .flyer-preview.show { display: block; }
+  .flyer-mode-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 12px; flex-wrap: wrap;
+  }
+  .flyer-mode-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  .flyer-canvas-preview {
+    width: 100%; max-height: 360px; object-fit: contain;
+    border-radius: 12px; border: 1px solid var(--accent-border);
+    background: #040b10; margin-top: 10px; display: none;
+  }
+  .flyer-canvas-preview.show { display: block; }
   .btn-outline {
     background: var(--surface-2); color: var(--text);
     border: 1px solid var(--border); border-radius: 10px;
@@ -623,7 +634,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v65</span>
+      <span class="badge-v" data-version-badge>v66</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -644,7 +655,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v65</span>
+      <span class="badge-v" data-version-badge>v66</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -676,7 +687,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v65</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v66</div>
 </aside>
 
 <main>
@@ -852,7 +863,16 @@
         </label>
       </div>
 
+      <div class="flyer-mode-bar">
+        <span class="flyer-mode-label">Modo de leitura:</span>
+        <div class="seg-ctrl" id="flyerModeCtrl">
+          <button type="button" class="seg-btn active" data-ocr-mode="bands">Faixas (v65)</button>
+          <button type="button" class="seg-btn" data-ocr-mode="cells">Grade/Células (Beta)</button>
+        </div>
+      </div>
+
       <img id="flyerPreview" class="flyer-preview" alt="Prévia do encarte">
+      <canvas id="flyerGridCanvas" class="flyer-canvas-preview"></canvas>
       <div id="ocrStatus" class="card-sub" style="margin-top:10px;"></div>
 
       <div class="field" style="margin-top:12px;">
@@ -1008,8 +1028,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v65';
-const STORAGE_KEY = 'comparaai_state_v65';
+const APP_VERSION = 'v66';
+const STORAGE_KEY = 'comparaai_state_v66';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2719,7 +2739,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3443,6 +3463,12 @@ async function resetFlyerVerification() {
   if (_flyerPreviewUrl) { URL.revokeObjectURL(_flyerPreviewUrl); _flyerPreviewUrl = null; }
   preview.src = '';
   preview.classList.remove('show');
+  const gridCanvas = document.getElementById('flyerGridCanvas');
+  if (gridCanvas) {
+    gridCanvas.classList.remove('show');
+    const gctx = gridCanvas.getContext('2d');
+    if (gctx) gctx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
+  }
   document.getElementById('ocrStatus').textContent = '';
   document.getElementById('ocrResultsCard').style.display = 'none';
   document.getElementById('ocrResultsList').innerHTML = '';
@@ -3558,6 +3584,131 @@ async function getPortugueseOcrWorker() {
   return _tesseractWorker;
 }
 
+let currentOcrMode = 'bands';
+
+function detectFlyerCells(source) {
+  const srcW = source.width || source.naturalWidth;
+  const srcH = source.height || source.naturalHeight;
+  // Work on a downscaled copy for fast cell detection
+  const maxWorkW = 900;
+  const scale = srcW > maxWorkW ? maxWorkW / srcW : 1;
+  const w = Math.max(1, Math.round(srcW * scale));
+  const h = Math.max(1, Math.round(srcH * scale));
+
+  const tmp = document.createElement('canvas');
+  tmp.width = w;
+  tmp.height = h;
+  const tctx = tmp.getContext('2d', { willReadFrequently: true });
+  tctx.drawImage(source, 0, 0, w, h);
+  const data = tctx.getImageData(0, 0, w, h).data;
+
+  const y0 = Math.floor(h * 0.18);
+  const y1 = Math.floor(h * 0.90);
+
+  // Horizontal projection of bright pixels (white/light cards)
+  const rowBright = new Float32Array(h);
+  for (let y = y0; y < y1; y++) {
+    let bright = 0;
+    const rowOff = y * w * 4;
+    for (let x = 0; x < w; x++) {
+      const idx = rowOff + x * 4;
+      if (data[idx] > 205 && data[idx + 1] > 205 && data[idx + 2] > 180) bright++;
+    }
+    rowBright[y] = bright / w;
+  }
+
+  // Smooth horizontal projection
+  const rows = [];
+  const win = 9;
+  let inRow = false, rStart = y0;
+  const minRowH = Math.floor(h * 0.06);
+  for (let y = y0; y < y1; y++) {
+    let sum = 0, cnt = 0;
+    for (let k = -win; k <= win; k++) {
+      const yy = y + k;
+      if (yy >= y0 && yy < y1) { sum += rowBright[yy]; cnt++; }
+    }
+    const avg = sum / cnt;
+    if (avg > 0.25 && !inRow) { inRow = true; rStart = y; }
+    else if (avg <= 0.25 && inRow) {
+      inRow = false;
+      if (y - rStart >= minRowH) rows.push([rStart, y]);
+    }
+  }
+  if (inRow && y1 - rStart >= minRowH) rows.push([rStart, y1]);
+
+  // Merge close rows
+  const mergedRows = [];
+  for (const r of rows) {
+    if (!mergedRows.length || r[0] - mergedRows[mergedRows.length - 1][1] > Math.floor(h * 0.015)) {
+      mergedRows.push([...r]);
+    } else {
+      mergedRows[mergedRows.length - 1][1] = r[1];
+    }
+  }
+
+  // Subdivide tall rows and split into columns using vertical edge valleys
+  const cells = [];
+  const targetRatio = 0.24; // typical card height ~24% of page
+  const expandedRows = [];
+  for (const [ry0, ry1] of mergedRows) {
+    const rh = ry1 - ry0;
+    if (rh > h * targetRatio * 1.45) {
+      const parts = Math.max(2, Math.round(rh / (h * targetRatio)));
+      const step = rh / parts;
+      for (let p = 0; p < parts; p++) {
+        expandedRows.push([Math.floor(ry0 + p * step), Math.floor(ry0 + (p + 1) * step)]);
+      }
+    } else {
+      expandedRows.push([ry0, ry1]);
+    }
+  }
+
+  const marginX = Math.floor(w * 0.03);
+  const usableW = w - marginX * 2;
+  // Estimate 4 columns as default for supermarket flyers
+  const colsCount = 4;
+
+  expandedRows.forEach(([ry0, ry1], rIdx) => {
+    const colW = usableW / colsCount;
+    for (let c = 0; c < colsCount; c++) {
+      const cx0 = Math.floor(marginX + c * colW);
+      const cx1 = Math.floor(marginX + (c + 1) * colW);
+      cells.push({
+        label: `R${rIdx + 1}C${c + 1}`,
+        x: Math.floor(cx0 / scale),
+        y: Math.floor(ry0 / scale),
+        w: Math.floor((cx1 - cx0) / scale),
+        h: Math.floor((ry1 - ry0) / scale)
+      });
+    }
+  });
+
+  // Render preview on #flyerGridCanvas
+  const gridCanvas = document.getElementById('flyerGridCanvas');
+  if (gridCanvas) {
+    gridCanvas.width = w;
+    gridCanvas.height = h;
+    const gctx = gridCanvas.getContext('2d');
+    gctx.drawImage(source, 0, 0, w, h);
+    gctx.strokeStyle = '#10c98f';
+    gctx.lineWidth = Math.max(2, Math.round(w / 280));
+    gctx.font = `bold ${Math.max(11, Math.round(w / 52))}px sans-serif`;
+    cells.forEach(cell => {
+      const sx = cell.x * scale, sy = cell.y * scale, sw = cell.w * scale, sh = cell.h * scale;
+      gctx.strokeRect(sx + 1, sy + 1, sw - 2, sh - 2);
+      const tw = gctx.measureText(cell.label).width + 10;
+      gctx.fillStyle = '#10c98f';
+      gctx.fillRect(sx + 1, sy + 1, tw, 20);
+      gctx.fillStyle = '#071117';
+      gctx.fillText(cell.label, sx + 6, sy + 15);
+    });
+    gridCanvas.classList.add('show');
+  }
+
+  return cells;
+}
+
 async function handleFlyerFile(file) {
   if (!file) return;
   const preview = document.getElementById('flyerPreview');
@@ -3572,23 +3723,61 @@ async function handleFlyerFile(file) {
 
   let slices = [];
   try {
-    const sliced = await sliceFlyerForOcr(file, 6, 0.22);
-    slices = sliced.canvases;
+    const gridCanvas = document.getElementById('flyerGridCanvas');
+    if (gridCanvas) gridCanvas.classList.remove('show');
+
     const worker = await getPortugueseOcrWorker();
     const texts = [];
+    let modeSummary = '';
 
-    for (let i = 0; i < slices.length; i++) {
-      const canvas = slices[i];
-      status.textContent = sliced.isLowRes
-        ? `Imagem de baixa resolução (${sliced.srcW}px). Lendo faixa ${i + 1} de ${slices.length}...`
-        : `Lendo faixa ${i + 1} de ${slices.length}...`;
-      const res = worker
-        ? await worker.recognize(canvas)
-        : await window.Tesseract.recognize(canvas, 'por');
-      const txt = res && res.data && res.data.text ? cleanOcrRawText(res.data.text) : '';
-      if (txt) texts.push(txt);
-      canvas.width = 0;
-      canvas.height = 0;
+    if (currentOcrMode === 'cells') {
+      const source = await loadImageFromFile(file);
+      const cells = detectFlyerCells(source);
+      if (cells.length >= 2) {
+        preview.classList.remove('show');
+        for (let i = 0; i < cells.length; i++) {
+          const cell = cells[i];
+          status.textContent = `Lendo célula ${cell.label} (${i + 1} de ${cells.length})...`;
+          const cc = document.createElement('canvas');
+          const up = cell.w < 400 ? 2 : 1;
+          cc.width = Math.max(1, Math.round(cell.w * up));
+          cc.height = Math.max(1, Math.round(cell.h * up));
+          const cctx = cc.getContext('2d', { willReadFrequently: true });
+          cctx.drawImage(source, cell.x, cell.y, cell.w, cell.h, 0, 0, cc.width, cc.height);
+          preprocessSliceInMemory(cctx, cc.width, cc.height);
+          const res = worker
+            ? await worker.recognize(cc)
+            : await window.Tesseract.recognize(cc, 'por');
+          const txt = res && res.data && res.data.text ? cleanOcrRawText(res.data.text) : '';
+          if (txt) texts.push(txt);
+          cc.width = 0;
+          cc.height = 0;
+        }
+        if (typeof source.close === 'function') source.close();
+        modeSummary = `${cells.length} células detectadas`;
+      } else {
+        if (typeof source.close === 'function') source.close();
+        status.textContent = 'Poucas células detectadas. Usando fallback em faixas horizontais...';
+      }
+    }
+
+    if (!modeSummary) {
+      const sliced = await sliceFlyerForOcr(file, 6, 0.22);
+      slices = sliced.canvases;
+      for (let i = 0; i < slices.length; i++) {
+        const canvas = slices[i];
+        status.textContent = sliced.isLowRes
+          ? `Imagem de baixa resolução (${sliced.srcW}px). Lendo faixa ${i + 1} de ${slices.length}...`
+          : `Lendo faixa ${i + 1} de ${slices.length}...`;
+        const res = worker
+          ? await worker.recognize(canvas)
+          : await window.Tesseract.recognize(canvas, 'por');
+        const txt = res && res.data && res.data.text ? cleanOcrRawText(res.data.text) : '';
+        if (txt) texts.push(txt);
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      modeSummary = `${slices.length} faixas horizontais` + (sliced.isLowRes ? ' · Dica: envie um recorte de 3 itens para melhor precisão.' : '');
     }
 
     const combinedText = texts.join('\n');
@@ -3596,8 +3785,7 @@ async function handleFlyerFile(file) {
     const sourceText = combinedText || manualBox.value;
     ocrCandidates = extractAndCorrectNames(sourceText);
     renderOcrResults();
-    const lowResHint = sliced.isLowRes ? ' · Dica: envie um recorte de 3 itens para melhor precisão.' : '';
-    status.textContent = `Leitura concluída (${pluralItem(ocrCandidates.length)} encontrado(s) em ${slices.length} faixas horizontais).${lowResHint}`;
+    status.textContent = `Leitura concluída (${pluralItem(ocrCandidates.length)} encontrado(s) em ${modeSummary}).`;
   } catch (e) {
     console.error('Erro no OCR de encarte:', e);
     slices.forEach(c => { c.width = 0; c.height = 0; });
@@ -3732,6 +3920,14 @@ document.getElementById('btnSaveProduct').onclick = () => {
   navigateTo('list');
 };
 
+document.querySelectorAll('#flyerModeCtrl .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#flyerModeCtrl .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentOcrMode = btn.dataset.ocrMode;
+    showToast(currentOcrMode === 'cells' ? 'Modo Grade/Células (Beta) ativado' : 'Modo Faixas (v65) ativado');
+  };
+});
 document.getElementById('flyerCameraInput').onchange = (e) => handleFlyerFile(e.target.files[0]);
 document.getElementById('flyerGalleryInput').onchange = (e) => handleFlyerFile(e.target.files[0]);
 document.getElementById('btnProcessFlyerText').onclick = () => {
