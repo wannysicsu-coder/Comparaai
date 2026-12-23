@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v66</title>
+<title>COMPARAAÍ · v67</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -634,7 +634,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v66</span>
+      <span class="badge-v" data-version-badge>v67</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -655,7 +655,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v66</span>
+      <span class="badge-v" data-version-badge>v67</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -687,7 +687,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v66</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v67</div>
 </aside>
 
 <main>
@@ -1028,8 +1028,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v66';
-const STORAGE_KEY = 'comparaai_state_v66';
+const APP_VERSION = 'v67';
+const STORAGE_KEY = 'comparaai_state_v67';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2739,7 +2739,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3302,7 +3302,21 @@ const OCR_SYNONYMS = [
   { terms: ['fi', 'fiber'], target: 'Cupim bovino', all: true },
   { terms: ['sobrecoxa', 'dorsal'], target: 'Sobrecoxa de frango' },
   { terms: ['gran', 'ave', 'macedo'], target: 'Ave temperada', all: true },
-  { terms: ['eoinsabores', '500ml sabores', 'powes'], target: 'Isotônico' }
+  { terms: ['eoinsabores', '500ml sabores', 'powes'], target: 'Isotônico' },
+  { terms: ['roma'], target: 'Romã' },
+  { terms: ['caotia', 'cabotia', 'abobora cabotia'], target: 'Abóbora cabotiá' },
+  { terms: ['batata doce'], target: 'Batata doce' },
+  { terms: ['repolho liso', 'repolho'], target: 'Repolho' },
+  { terms: ['ameixa'], target: 'Ameixa vermelha' },
+  { terms: ['pimentao misto', 'pimentao'], target: 'Pimentão' },
+  { terms: ['milho verde', 'milho'], target: 'Milho verde' },
+  { terms: ['maca cantu', 'maca escolinha', 'maca'], target: 'Maçã' },
+  { terms: ['lentilha caldo', 'lentilha'], target: 'Lentilha' },
+  { terms: ['alho triturado', 'sabor nobre', 'lobre'], target: 'Alho triturado' },
+  { terms: ['coco verde', 'melancia baby'], target: 'Coco verde' },
+  { terms: ['melao espanhol', 'melao rei'], target: 'Melão' },
+  { terms: ['pepino comum', 'pepino'], target: 'Pepino' },
+  { terms: ['abobora italia'], target: 'Abóbora itália' }
 ];
 
 const GENERIC_BLOCK_IF_COMPOUND = [
@@ -3510,15 +3524,17 @@ function preprocessSliceInMemory(ctx, width, height) {
 }
 
 function cleanOcrRawText(text) {
+  const promoNoise = /(ganhe|desconto|vuon\s*card|vuohicard|clube\s*mais|club\s*mais|formas\s*de\s*pagamento|encontre\s*nossas\s*lojas|mesmo\s*produto|sai\s*por|pagando)/i;
   return (text || '')
     .split(/\r?\n/)
     .map(line => line.trim())
     .filter(line => {
       if (line.length < 3) return false;
+      if (promoNoise.test(line)) return false;
       const letters = (line.match(/[a-zA-ZÀ-ÿ]/g) || []).length;
       const vowels = (line.match(/[aeiouAEIOUáéíóúâêîôûãõÁÉÍÓÚÂÊÎÔÛÃÕ]/g) || []).length;
       // Descarta linhas só de ruído/símbolos
-      return letters >= 3 && vowels >= 1 && (letters / line.length) >= 0.35;
+      return letters >= 3 && vowels >= 1 && (letters / line.length) >= 0.38;
     })
     .join('\n');
 }
@@ -3735,11 +3751,12 @@ async function handleFlyerFile(file) {
       const cells = detectFlyerCells(source);
       if (cells.length >= 2) {
         preview.classList.remove('show');
+        const cellCandidatesMap = new Map();
         for (let i = 0; i < cells.length; i++) {
           const cell = cells[i];
           status.textContent = `Lendo célula ${cell.label} (${i + 1} de ${cells.length})...`;
           const cc = document.createElement('canvas');
-          const up = cell.w < 400 ? 2 : 1;
+          const up = cell.w < 420 ? 2 : 1;
           cc.width = Math.max(1, Math.round(cell.w * up));
           cc.height = Math.max(1, Math.round(cell.h * up));
           const cctx = cc.getContext('2d', { willReadFrequently: true });
@@ -3749,12 +3766,23 @@ async function handleFlyerFile(file) {
             ? await worker.recognize(cc)
             : await window.Tesseract.recognize(cc, 'por');
           const txt = res && res.data && res.data.text ? cleanOcrRawText(res.data.text) : '';
-          if (txt) texts.push(txt);
+          if (txt) {
+            texts.push(`[${cell.label}] ${txt}`);
+            const cellMatches = extractAndCorrectNames(txt);
+            cellMatches.forEach(m => {
+              if (!cellCandidatesMap.has(m.name)) cellCandidatesMap.set(m.name, m);
+            });
+          }
           cc.width = 0;
           cc.height = 0;
         }
         if (typeof source.close === 'function') source.close();
-        modeSummary = `${cells.length} células detectadas`;
+        const combinedText = texts.join('\n');
+        if (combinedText || !manualBox.value.trim()) manualBox.value = combinedText;
+        ocrCandidates = Array.from(cellCandidatesMap.values());
+        renderOcrResults();
+        status.textContent = `Leitura concluída (${pluralItem(ocrCandidates.length)} encontrado(s) em ${cells.length} células isoladas).`;
+        return;
       } else {
         if (typeof source.close === 'function') source.close();
         status.textContent = 'Poucas células detectadas. Usando fallback em faixas horizontais...';
