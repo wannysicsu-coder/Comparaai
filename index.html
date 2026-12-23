@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v69</title>
+<title>COMPARAAÍ · v70</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -634,7 +634,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v69</span>
+      <span class="badge-v" data-version-badge>v70</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -655,7 +655,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v69</span>
+      <span class="badge-v" data-version-badge>v70</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -687,7 +687,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v69</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v70</div>
 </aside>
 
 <main>
@@ -1037,8 +1037,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v69';
-const STORAGE_KEY = 'comparaai_state_v69';
+const APP_VERSION = 'v70';
+const STORAGE_KEY = 'comparaai_state_v70';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2808,7 +2808,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3837,6 +3837,19 @@ async function fileToResizedBase64(file, maxW = 1280) {
   return { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] };
 }
 
+function extractTextFromApiResponse(json) {
+  if (!json) return '';
+  if (typeof json.output_text === 'string' && json.output_text.trim()) return json.output_text;
+  if (Array.isArray(json.outputs)) {
+    const t = json.outputs.map(o => o?.text || o?.content || '').filter(Boolean).join('\n');
+    if (t.trim()) return t;
+  }
+  const candText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (typeof candText === 'string' && candText.trim()) return candText;
+  if (typeof json.text === 'string' && json.text.trim()) return json.text;
+  return JSON.stringify(json);
+}
+
 async function readFlyerWithApi(file) {
   const apiKey = (localStorage.getItem('comparaai_gemini_key') || '').trim();
   if (!apiKey) throw new Error('NO_KEY');
@@ -3846,27 +3859,70 @@ async function readFlyerWithApi(file) {
 [{"name":"Nome do produto","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":""}]
 Use unit apenas como "un", "kg" ou "L". Ignore cabeçalhos, selos de clube e rodapé.`;
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: mimeType, data } }
-          ]
-        }],
-        generationConfig: { responseMimeType: 'application/json' }
-      })
-    }
-  );
+  const errors = [];
 
-  if (!res.ok) throw new Error(`HTTP_${res.status}`);
-  const json = await res.json();
-  const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-  return parseImportedFlyer(text);
+  // Tentativa 1: /v1beta/interactions com gemini-4-hydrogen
+  try {
+    const res1 = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body: JSON.stringify({
+        model: 'gemini-4-hydrogen',
+        input: [
+          { type: 'text', text: prompt },
+          { type: 'image', mime_type: mimeType, data }
+        ]
+      })
+    });
+    if (res1.ok) {
+      const json1 = await res1.json();
+      const text1 = extractTextFromApiResponse(json1);
+      return parseImportedFlyer(text1);
+    } else {
+      const body1 = await res1.text();
+      errors.push(`interactions (${res1.status}): ${body1.slice(0, 180)}`);
+    }
+  } catch (e1) {
+    errors.push(`interactions (rede): ${e1.message || e1}`);
+  }
+
+  // Tentativa 2 (fallback): generateContent com gemini-2.5-flash / gemini-2.0-flash
+  const fallbackModels = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  for (const model of fallbackModels) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: mimeType, data } }
+              ]
+            }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        }
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const text = extractTextFromApiResponse(json);
+        return parseImportedFlyer(text);
+      } else {
+        const body = await res.text();
+        errors.push(`${model} (${res.status}): ${body.slice(0, 180)}`);
+      }
+    } catch (e) {
+      errors.push(`${model} (rede): ${e.message || e}`);
+    }
+  }
+
+  throw new Error(errors.join(' | '));
 }
 
 function parseImportedFlyer(rawText) {
@@ -3913,7 +3969,7 @@ async function handleFlyerFile(file) {
     } catch (err) {
       status.textContent = err.message === 'NO_KEY'
         ? 'Salve sua chave da API acima ou cole o JSON manualmente abaixo.'
-        : 'Falha na API. Cole o JSON/texto manualmente ou mude para Faixas/Células.';
+        : `Falha na API → ${err.message}. Cole o JSON manualmente ou mude para Faixas/Células.`;
     }
     return;
   }
