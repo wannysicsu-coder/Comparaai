@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v76</title>
+<title>COMPARAAÍ · v77</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -640,7 +640,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v76</span>
+      <span class="badge-v" data-version-badge>v77</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -661,7 +661,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v76</span>
+      <span class="badge-v" data-version-badge>v77</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -697,7 +697,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v76</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v77</div>
 </aside>
 
 <main>
@@ -1101,8 +1101,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v76';
-const STORAGE_KEY = 'comparaai_state_v76';
+const APP_VERSION = 'v77';
+const STORAGE_KEY = 'comparaai_state_v77';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2872,7 +2872,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -4440,10 +4440,10 @@ Regras:
 - Se não encontrar ofertas concretas para esse link, retorne [].`;
 
     const payloadCandidates = [
-      { model: 'gemini-2.5-flash', tools: [{ google_search: {} }, { url_context: {} }] },
-      { model: 'gemini-2.5-flash', tools: [{ google_search: {} }] },
-      { model: 'gemini-2.0-flash', tools: [{ google_search: {} }] },
-      { model: 'gemini-2.5-flash', tools: null }
+      { model: 'gemini-3.8-flash', tools: [{ google_search: {} }, { url_context: {} }] },
+      { model: 'gemini-3.8-flash', tools: [{ google_search: {} }] },
+      { model: 'gemini-3.5-flash-lite', tools: [{ google_search: {} }] },
+      { model: 'gemini-3.8-flash', tools: null }
     ];
 
     let siteOk = false;
