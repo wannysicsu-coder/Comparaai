@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v75</title>
+<title>COMPARAAÍ · v76</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -640,7 +640,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v75</span>
+      <span class="badge-v" data-version-badge>v76</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -661,7 +661,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v75</span>
+      <span class="badge-v" data-version-badge>v76</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -697,7 +697,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v75</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v76</div>
 </aside>
 
 <main>
@@ -1101,8 +1101,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v75';
-const STORAGE_KEY = 'comparaai_state_v75';
+const APP_VERSION = 'v76';
+const STORAGE_KEY = 'comparaai_state_v76';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2872,7 +2872,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3928,7 +3928,7 @@ function extractTextFromApiResponse(json) {
 }
 
 async function readFlyerWithApi(file) {
-  const apiKey = (localStorage.getItem('comparaai_news_gemini_key') || '').trim();
+  const apiKey = (localStorage.getItem('comparaai_gemini_key') || '').trim();
   if (!apiKey) throw new Error('NO_KEY');
 
   const { mimeType, data } = await fileToResizedBase64(file);
@@ -4409,36 +4409,69 @@ window.addNewsItemToList = (idx) => {
 
 async function checkNewsUpdates(isAuto = false) {
   const badge = document.getElementById('newsStatusBadge');
-  const apiKey = (localStorage.getItem('comparaai_gemini_key') || '').trim();
+  const lastEl = document.getElementById('newsLastCheck');
+  const apiKey = (localStorage.getItem('comparaai_news_gemini_key') || '').trim();
   if (!(state.newsSites || []).length) {
     if (!isAuto) showToast('Cadastre pelo menos um site primeiro');
     return;
   }
   if (!apiKey) {
+    if (badge) badge.textContent = 'Sem chave';
+    if (lastEl) lastEl.textContent = 'Erro: salve sua chave da API de Novidades acima.';
     if (!isAuto) showToast('Salve sua chave da API de Novidades acima');
     return;
   }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (badge) badge.textContent = 'Offline';
     if (!isAuto) showToast('Sem internet para buscar novidades');
     return;
   }
+
   if (badge) badge.textContent = 'Buscando...';
   const collected = [];
+  const errors = [];
+
   for (const site of state.newsSites) {
-    try {
-      const prompt = `Analise a página de ofertas/promoções do mercado "${site.market}" em ${site.url} e liste até 10 novidades ou promoções principais.
-Responde APENAS com um array JSON válido neste formato:
-[{"name":"Nome do produto","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":"${site.market}","promo_tag":"Novidade"}]
-Se não conseguir acessar o conteúdo diretamente, retorne [].`;
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+    const prompt = `Acesse e pesquise as ofertas/promoções atuais do mercado "${site.market}" na página ${site.url} e liste até 12 produtos em promoção ou novidade com preço.
+Responda APENAS com um array JSON válido neste formato (sem markdown):
+[{"name":"Nome do produto","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":"${site.market}","promo_tag":"Oferta"}]
+Regras:
+- Use "unit" apenas como "un", "kg" ou "L".
+- Se não encontrar ofertas concretas para esse link, retorne [].`;
+
+    const payloadCandidates = [
+      { model: 'gemini-2.5-flash', tools: [{ google_search: {} }, { url_context: {} }] },
+      { model: 'gemini-2.5-flash', tools: [{ google_search: {} }] },
+      { model: 'gemini-2.0-flash', tools: [{ google_search: {} }] },
+      { model: 'gemini-2.5-flash', tools: null }
+    ];
+
+    let siteOk = false;
+    let lastErr = '';
+
+    for (const cfg of payloadCandidates) {
+      try {
+        const bodyObj = {
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json' }
-        })
-      });
-      if (res.ok) {
+          generationConfig: cfg.tools ? undefined : { responseMimeType: 'application/json' }
+        };
+        if (cfg.tools) bodyObj.tools = cfg.tools;
+
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyObj)
+          }
+        );
+
+        if (!res.ok) {
+          const errBody = await res.text();
+          lastErr = `${cfg.model} HTTP ${res.status}: ${errBody.slice(0, 140)}`;
+          continue;
+        }
+
         const json = await res.json();
         const txt = extractTextFromApiResponse(json);
         const match = String(txt).match(/\[[\s\S]*\]/);
@@ -4453,21 +4486,50 @@ Se não conseguir acessar o conteúdo diretamente, retorne [].`;
                   unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
                   category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos',
                   market: String(x.market || site.market).trim(),
-                  promo_tag: String(x.promo_tag || 'Novidade').trim()
+                  promo_tag: String(x.promo_tag || 'Oferta').trim()
                 });
               }
             });
+            siteOk = true;
+            break;
           }
         }
+        lastErr = `${cfg.model}: resposta sem array JSON válido`;
+      } catch (e) {
+        lastErr = `${cfg.model} (rede): ${e.message || e}`;
       }
-    } catch (_) {}
+    }
+
+    if (!siteOk && lastErr) {
+      errors.push(`${site.market}: ${lastErr}`);
+    }
   }
+
   state.newsItems = collected;
   state.newsLastCheck = new Date().toLocaleString('pt-BR');
   saveState();
-  if (badge) badge.textContent = collected.length ? `${collected.length} novas` : 'Sem novidades';
+
+  if (badge) {
+    badge.textContent = collected.length
+      ? `${collected.length} novas`
+      : (errors.length ? 'Erro' : 'Sem novidades');
+  }
+
   renderNews();
-  if (!isAuto) showToast(collected.length ? `${collected.length} novidade(s) encontrada(s)!` : 'Verificação concluída (0 novas)');
+
+  if (errors.length && lastEl) {
+    lastEl.textContent = `Falha na busca: ${errors.join(' | ')}`;
+  }
+
+  if (!isAuto) {
+    if (collected.length) {
+      showToast(`${collected.length} novidade(s) encontrada(s)!`);
+    } else if (errors.length) {
+      showToast('Erro ao consultar site — veja o detalhe abaixo do botão');
+    } else {
+      showToast('Verificação concluída (0 ofertas encontradas)');
+    }
+  }
 }
 
 document.getElementById('btnAddNewsSite').onclick = () => {
