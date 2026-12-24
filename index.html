@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v74</title>
+<title>COMPARAAÍ · v75</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -640,7 +640,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v74</span>
+      <span class="badge-v" data-version-badge>v75</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -661,7 +661,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v74</span>
+      <span class="badge-v" data-version-badge>v75</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -697,7 +697,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v74</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v75</div>
 </aside>
 
 <main>
@@ -925,7 +925,15 @@
       <p class="card-sub" style="margin-bottom:10px;">Cadastre os sites de ofertas dos mercados. A ferramenta verifica novidades e extrai promoções automaticamente usando a API.</p>
       <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--warn-dim);border:1px solid rgba(245,185,66,0.35);color:var(--warn);font-size:0.8rem;font-weight:600;margin-bottom:12px;">
         <span>⚠️</span>
-        <span>Requer conexão com a internet e chave da API configurada (em Leitura de encarte).</span>
+        <span>Esta ferramenta precisa de conexão com a internet e de uma chave da API própria configurada abaixo.</span>
+      </div>
+
+      <div id="newsApiKeyBox" class="field" style="display:flex;margin-bottom:12px;">
+        <label>Chave da API de Novidades (salva apenas neste aparelho)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="newsGeminiApiKey" type="password" placeholder="Cole a chave da API para Novidades">
+          <button class="btn-outline" id="btnSaveNewsApiKey" type="button">Salvar</button>
+        </div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1093,8 +1101,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v74';
-const STORAGE_KEY = 'comparaai_state_v74';
+const APP_VERSION = 'v75';
+const STORAGE_KEY = 'comparaai_state_v75';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2864,7 +2872,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3920,7 +3928,7 @@ function extractTextFromApiResponse(json) {
 }
 
 async function readFlyerWithApi(file) {
-  const apiKey = (localStorage.getItem('comparaai_gemini_key') || '').trim();
+  const apiKey = (localStorage.getItem('comparaai_news_gemini_key') || '').trim();
   if (!apiKey) throw new Error('NO_KEY');
 
   const { mimeType, data } = await fileToResizedBase64(file);
@@ -4407,7 +4415,7 @@ async function checkNewsUpdates(isAuto = false) {
     return;
   }
   if (!apiKey) {
-    if (!isAuto) showToast('Salve sua chave da API em Leitura de encarte');
+    if (!isAuto) showToast('Salve sua chave da API de Novidades acima');
     return;
   }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -4486,6 +4494,23 @@ document.getElementById('btnClearNewsItems').onclick = () => {
   saveState();
   renderNews();
 };
+
+const _savedNewsKey = localStorage.getItem('comparaai_news_gemini_key') || '';
+const _newsKeyInput = document.getElementById('newsGeminiApiKey');
+if (_newsKeyInput && _savedNewsKey) _newsKeyInput.value = _savedNewsKey;
+const _btnSaveNewsKey = document.getElementById('btnSaveNewsApiKey');
+if (_btnSaveNewsKey) {
+  _btnSaveNewsKey.onclick = () => {
+    const k = (document.getElementById('newsGeminiApiKey').value || '').trim();
+    if (k) {
+      localStorage.setItem('comparaai_news_gemini_key', k);
+      showToast('Chave da API de Novidades salva neste aparelho');
+    } else {
+      localStorage.removeItem('comparaai_news_gemini_key');
+      showToast('Chave da API de Novidades removida');
+    }
+  };
+}
 
 function maybeAutoCheckNews() {
   if (!(state.newsSites || []).length) return;
