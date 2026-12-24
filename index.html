@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v79</title>
+<title>COMPARAAÍ · v80</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -673,7 +673,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v79</span>
+      <span class="badge-v" data-version-badge>v80</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -694,7 +694,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v79</span>
+      <span class="badge-v" data-version-badge>v80</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -730,7 +730,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v79</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v80</div>
 </aside>
 
 <main>
@@ -1134,8 +1134,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v79';
-const STORAGE_KEY = 'comparaai_state_v79';
+const APP_VERSION = 'v80';
+const STORAGE_KEY = 'comparaai_state_v80';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -4563,12 +4563,14 @@ async function checkNewsUpdates(isAuto = false) {
 
   for (const site of state.newsSites) {
     const prompt = `Acesse e pesquise as ofertas/promoções ATUAIS do mercado "${site.market}" na página ${site.url} (ou pesquisando "${site.market} ofertas encarte atual").
-IMPORTANTE: Liste até 12 produtos em oferta ou destaque com preço que estejam disponíveis AGORA, mesmo que já tenham sido exibidos antes.
+IMPORTANTE:
+1) Liste até 12 produtos em oferta ou destaque com preço que estejam disponíveis AGORA, mesmo que já tenham sido exibidos antes.
+2) Caso a página exiba apenas encartes em imagem/PDF (sem preços em texto HTML), retorne os títulos dos encartes vigentes, datas de validade e destaques encontrados (use price: 0 e promo_tag: "Encarte" ou "Destaque").
 Responda APENAS com um array JSON válido neste formato (sem markdown):
-[{"name":"Nome do produto","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":"${site.market}","promo_tag":"Oferta"}]
+[{"name":"Nome do produto ou título do encarte","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":"${site.market}","promo_tag":"Oferta"}]
 Regras:
 - Use "unit" apenas como "un", "kg" ou "L".
-- Só retorne [] se realmente não conseguir encontrar nenhum produto com preço.`;
+- Só retorne [] se realmente não conseguir acessar a página nem encontrar encarte, destaque ou oferta.`;
 
     const payloadCandidates = [
       { model: 'gemini-3.8-flash', tools: [{ google_search: {} }, { url_context: {} }] },
@@ -4610,7 +4612,8 @@ Regras:
               const parsedErr = JSON.parse(errBody);
               if (parsedErr?.error?.message) errMsg = parsedErr.error.message;
             } catch (_) {}
-            siteErrors.push(`${cfg.model} (HTTP ${res.status}): ${errMsg}`);
+            const toolLabel = cfg.tools ? cfg.tools.map(t => Object.keys(t)[0]).join('+') : 'sem-tools';
+            siteErrors.push(`${cfg.model} [${toolLabel}] (HTTP ${res.status}): ${errMsg}`);
             if ((res.status === 503 || res.status === 429) && attempt < maxAttempts) {
               await sleep(1500 * attempt);
               continue;
@@ -4640,10 +4643,12 @@ Regras:
               }
             }
           }
-          siteErrors.push(`${cfg.model}: resposta sem ofertas concretas`);
+          const toolLabelEmpty = cfg.tools ? cfg.tools.map(t => Object.keys(t)[0]).join('+') : 'sem-tools';
+          siteErrors.push(`${cfg.model} [${toolLabelEmpty}]: resposta sem ofertas/encartes`);
           break;
         } catch (e) {
-          siteErrors.push(`${cfg.model} (rede): ${e.message || e}`);
+          const toolLabelNet = cfg.tools ? cfg.tools.map(t => Object.keys(t)[0]).join('+') : 'sem-tools';
+          siteErrors.push(`${cfg.model} [${toolLabelNet}] (rede): ${e.message || e}`);
           if (attempt < maxAttempts) {
             await sleep(1000);
             continue;
@@ -4684,9 +4689,9 @@ Regras:
     } else if (prevSnap && Array.isArray(prevSnap.items) && prevSnap.items.length) {
       // Preserva a última leitura válida em vez de apagar a tela
       collected.push(...prevSnap.items);
-      if (siteErrors.length) errors.push(`${site.market} (mantida última leitura) → ${siteErrors[siteErrors.length - 1]}`);
+      if (siteErrors.length) errors.push(`${site.market} (mantida última leitura) → ${siteErrors.join(' | ')}`);
     } else if (siteErrors.length) {
-      errors.push(`${site.market} → ${siteErrors[siteErrors.length - 1]}`);
+      errors.push(`${site.market} → ${siteErrors.join(' | ')}`);
     }
   }
 
