@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v78</title>
+<title>COMPARAAÍ · v79</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -616,6 +616,39 @@
   .budget-foot .warn { color: var(--warn); }
   .budget-foot .over { color: var(--danger); }
 
+  
+  .price-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    letter-spacing: 0.1px;
+    line-height: 1.2;
+  }
+  .price-delta.down {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+  .price-delta.up {
+    background: var(--danger-dim);
+    color: var(--danger);
+    border: 1px solid rgba(255, 93, 108, 0.38);
+  }
+  .price-delta.same {
+    background: rgba(142, 165, 178, 0.12);
+    color: var(--muted);
+    border: 1px solid rgba(142, 165, 178, 0.25);
+  }
+  .tag.new-item {
+    background: var(--blue-dim);
+    color: var(--blue);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+  }
+
   /* Toast */
   #toast {
     position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
@@ -640,7 +673,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v78</span>
+      <span class="badge-v" data-version-badge>v79</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -661,7 +694,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v78</span>
+      <span class="badge-v" data-version-badge>v79</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -697,7 +730,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v78</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v79</div>
 </aside>
 
 <main>
@@ -1101,8 +1134,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v78';
-const STORAGE_KEY = 'comparaai_state_v78';
+const APP_VERSION = 'v79';
+const STORAGE_KEY = 'comparaai_state_v79';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2872,7 +2905,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -2882,6 +2915,7 @@ function loadState() {
         budgetGoal: Number(parsed.budgetGoal) > 0 ? Number(parsed.budgetGoal) : 0,
         newsSites: Array.isArray(parsed.newsSites) ? parsed.newsSites : [],
         newsItems: Array.isArray(parsed.newsItems) ? parsed.newsItems : [],
+        newsSnapshots: (parsed.newsSnapshots && typeof parsed.newsSnapshots === 'object') ? parsed.newsSnapshots : {},
         newsScheduleTime: parsed.newsScheduleTime || '08:00',
         newsLastCheck: parsed.newsLastCheck || ''
       };
@@ -2894,6 +2928,7 @@ function loadState() {
     budgetGoal: 0,
     newsSites: [],
     newsItems: [],
+    newsSnapshots: {},
     newsScheduleTime: '08:00',
     newsLastCheck: ''
   };
@@ -3612,6 +3647,8 @@ function renderOcrResults() {
         <textarea class="ocr-name-input" rows="2" onchange="ocrCandidates[${i}].name = this.value">${escapeHtml(c.name)}</textarea>
         <div class="ocr-meta">
           ${c.price > 0 ? `<span class="price-pill" style="padding:2px 9px;font-size:0.78rem;">${formatBRL(c.price)}/${escapeHtml(c.unit || 'un')}</span>` : ''}
+          ${renderPriceDeltaBadge(c.prevPrice, c.price, c.priceDelta)}
+          ${c.isNew ? `<span class="tag new-item">Novo</span>` : ''}
           ${c.market ? `<span class="market-pill">🏪 ${escapeHtml(c.market)}</span>` : ''}
           ${c.corrected ? `<span class="tag corr">Corrigido</span>` : ''}
         </div>
@@ -4045,7 +4082,9 @@ async function handleFlyerFile(file) {
   if (currentOcrMode === 'api') {
     status.textContent = 'Enviando encarte para leitura estruturada...';
     try {
-      ocrCandidates = await readFlyerWithApi(file);
+      const prevOcrPool = [...(ocrCandidates || []), ...(state.newsItems || []), ...(state.catalog || []), ...(state.list || [])];
+      const rawCandidates = await readFlyerWithApi(file);
+      ocrCandidates = annotateWithPriceDelta(rawCandidates, prevOcrPool);
       renderOcrResults();
       status.textContent = `Leitura via IA concluída (${pluralItem(ocrCandidates.length)}).`;
     } catch (err) {
@@ -4332,6 +4371,91 @@ document.getElementById('btnAddOcrToCatalog').onclick = () => {
 };
 
 
+
+function normalizeProductCompareKey(name, market = '') {
+  const n = normalize(name || '').replace(/\b(un|kg|l|ml|g|pct|cx)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = normalize(market || '');
+  return m ? `${m}::${n}` : n;
+}
+
+function findComparablePrevPrice(item, pool = []) {
+  const targetNorm = normalize(item.name || '');
+  if (!targetNorm) return null;
+  const targetMarket = normalize(item.market || '');
+  let best = null;
+  let bestScore = 0;
+
+  for (const prev of pool) {
+    if (!prev || !(Number(prev.price) > 0)) continue;
+    const pNorm = normalize(prev.name || '');
+    if (!pNorm) continue;
+    const pMarket = normalize(prev.market || '');
+    const sameMarket = !targetMarket || !pMarket || targetMarket === pMarket;
+
+    let score = 0;
+    if (pNorm === targetNorm) {
+      score = sameMarket ? 1.0 : 0.9;
+    } else if (pNorm.includes(targetNorm) || targetNorm.includes(pNorm)) {
+      const ratio = Math.min(pNorm.length, targetNorm.length) / Math.max(pNorm.length, targetNorm.length);
+      if (ratio >= 0.6) score = ratio * (sameMarket ? 0.92 : 0.78);
+    } else {
+      const aTokens = new Set(targetNorm.split(/\s+/).filter(t => t.length >= 2));
+      const bTokens = new Set(pNorm.split(/\s+/).filter(t => t.length >= 2));
+      if (aTokens.size && bTokens.size) {
+        let common = 0;
+        aTokens.forEach(t => { if (bTokens.has(t)) common++; });
+        const jaccard = common / (aTokens.size + bTokens.size - common);
+        if (jaccard >= 0.6) score = jaccard * (sameMarket ? 0.88 : 0.72);
+      }
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = prev;
+    }
+  }
+  return bestScore >= 0.6 ? best : null;
+}
+
+function annotateWithPriceDelta(newItems, prevPool) {
+  return newItems.map(it => {
+    const newPrice = Number(it.price) || 0;
+    const match = findComparablePrevPrice(it, prevPool);
+    if (!match) {
+      return { ...it, isNew: true, prevPrice: 0, priceDelta: 0 };
+    }
+    const prevPrice = Number(match.price) || 0;
+    if (newPrice > 0 && prevPrice > 0) {
+      const diff = Number((newPrice - prevPrice).toFixed(2));
+      return { ...it, isNew: false, prevPrice, priceDelta: diff };
+    }
+    return { ...it, isNew: false, prevPrice, priceDelta: 0 };
+  });
+}
+
+function renderPriceDeltaBadge(prevPrice, newPrice, priceDelta) {
+  const prev = Number(prevPrice) || 0;
+  const curr = Number(newPrice) || 0;
+  const diff = (priceDelta !== undefined && priceDelta !== null)
+    ? Number(priceDelta)
+    : (prev > 0 && curr > 0 ? Number((curr - prev).toFixed(2)) : 0);
+  if (!(prev > 0 && curr > 0)) return '';
+  if (Math.abs(diff) < 0.005) {
+    return `<span class="price-delta same" title="Mesmo preço da leitura anterior (${formatBRL(prev)})">= ${formatBRL(prev)}</span>`;
+  }
+  if (diff < 0) {
+    return `<span class="price-delta down" title="Anterior: ${formatBRL(prev)}">▼ -${formatBRL(Math.abs(diff))}</span>`;
+  }
+  return `<span class="price-delta up" title="Anterior: ${formatBRL(prev)}">▲ +${formatBRL(diff)}</span>`;
+}
+
+function buildSnapshotHash(items) {
+  return (items || [])
+    .map(i => `${normalize(i.market || '')}|${normalize(i.name || '')}|${(Number(i.price) || 0).toFixed(2)}`)
+    .sort()
+    .join(';;');
+}
+
 /* ===== NOVIDADES E PROMOÇÕES (BETA) ===== */
 function renderNews() {
   const timeInput = document.getElementById('newsScheduleTime');
@@ -4370,8 +4494,10 @@ function renderNews() {
             <div class="item-top">
               <div style="min-width:0;">
                 <div class="item-name" style="font-size:0.92rem;">${escapeHtml(it.name)}</div>
-                <div class="tags" style="margin:6px 0 0;">
+                <div class="tags" style="margin:6px 0 0;align-items:center;">
                   ${it.price > 0 ? `<span class="price-pill" style="padding:2px 9px;font-size:0.78rem;">${formatBRL(it.price)}/${escapeHtml(it.unit || 'un')}</span>` : ''}
+                  ${renderPriceDeltaBadge(it.prevPrice, it.price, it.priceDelta)}
+                  ${it.isNew ? `<span class="tag new-item">Novo</span>` : ''}
                   ${it.market ? `<span class="market-pill">${escapeHtml(it.market)}</span>` : ''}
                   ${it.promo_tag ? `<span class="tag corr">${escapeHtml(it.promo_tag)}</span>` : ''}
                 </div>
@@ -4427,18 +4553,22 @@ async function checkNewsUpdates(isAuto = false) {
     return;
   }
 
+  state.newsSnapshots = state.newsSnapshots || {};
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   if (badge) badge.textContent = 'Buscando...';
   const collected = [];
   const errors = [];
+  let updatedSites = 0;
+  let unchangedSites = 0;
 
   for (const site of state.newsSites) {
-    const prompt = `Acesse e pesquise as ofertas/promoções atuais do mercado "${site.market}" na página ${site.url} e liste até 12 produtos em promoção ou novidade com preço.
+    const prompt = `Acesse e pesquise as ofertas/promoções ATUAIS do mercado "${site.market}" na página ${site.url} (ou pesquisando "${site.market} ofertas encarte atual").
+IMPORTANTE: Liste até 12 produtos em oferta ou destaque com preço que estejam disponíveis AGORA, mesmo que já tenham sido exibidos antes.
 Responda APENAS com um array JSON válido neste formato (sem markdown):
 [{"name":"Nome do produto","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":"${site.market}","promo_tag":"Oferta"}]
 Regras:
 - Use "unit" apenas como "un", "kg" ou "L".
-- Se não encontrar ofertas concretas para esse link, retorne [].`;
+- Só retorne [] se realmente não conseguir encontrar nenhum produto com preço.`;
 
     const payloadCandidates = [
       { model: 'gemini-3.8-flash', tools: [{ google_search: {} }, { url_context: {} }] },
@@ -4448,6 +4578,7 @@ Regras:
     ];
 
     let siteOk = false;
+    let siteItems = [];
     const siteErrors = [];
 
     for (const cfg of payloadCandidates) {
@@ -4492,24 +4623,24 @@ Regras:
           const match = String(txt).match(/\[[\s\S]*\]/);
           if (match) {
             const arr = JSON.parse(match[0]);
-            if (Array.isArray(arr)) {
-              arr.forEach(x => {
-                if (x && String(x.name || '').trim()) {
-                  collected.push({
-                    name: String(x.name).trim(),
-                    price: Number(x.price) || 0,
-                    unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
-                    category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos',
-                    market: String(x.market || site.market).trim(),
-                    promo_tag: String(x.promo_tag || 'Oferta').trim()
-                  });
-                }
-              });
-              siteOk = true;
-              break;
+            if (Array.isArray(arr) && arr.length > 0) {
+              siteItems = arr
+                .filter(x => x && String(x.name || '').trim())
+                .map(x => ({
+                  name: String(x.name).trim(),
+                  price: Number(x.price) || 0,
+                  unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
+                  category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos',
+                  market: String(x.market || site.market).trim(),
+                  promo_tag: String(x.promo_tag || 'Oferta').trim()
+                }));
+              if (siteItems.length > 0) {
+                siteOk = true;
+                break;
+              }
             }
           }
-          siteErrors.push(`${cfg.model}: resposta sem array JSON válido`);
+          siteErrors.push(`${cfg.model}: resposta sem ofertas concretas`);
           break;
         } catch (e) {
           siteErrors.push(`${cfg.model} (rede): ${e.message || e}`);
@@ -4523,30 +4654,77 @@ Regras:
       if (siteOk) break;
     }
 
-    if (!siteOk && siteErrors.length) {
+    const prevSnap = state.newsSnapshots[site.id] || null;
+    if (siteOk && siteItems.length) {
+      const prevPool = [
+        ...(prevSnap?.items || []),
+        ...(state.newsItems || []).filter(i => normalize(i.market) === normalize(site.market)),
+        ...(state.catalog || []),
+        ...(state.list || [])
+      ];
+      const annotated = annotateWithPriceDelta(siteItems, prevPool);
+      // Ordena: itens com mudança de preço ou novos primeiro
+      annotated.sort((a, b) => {
+        const aScore = (a.priceDelta && Math.abs(a.priceDelta) >= 0.005 ? 2 : 0) + (a.isNew ? 1 : 0);
+        const bScore = (b.priceDelta && Math.abs(b.priceDelta) >= 0.005 ? 2 : 0) + (b.isNew ? 1 : 0);
+        return bScore - aScore;
+      });
+      const newHash = buildSnapshotHash(siteItems);
+      if (prevSnap && prevSnap.hash === newHash) {
+        unchangedSites++;
+      } else {
+        updatedSites++;
+      }
+      state.newsSnapshots[site.id] = {
+        hash: newHash,
+        items: annotated,
+        fetchedAt: new Date().toLocaleString('pt-BR')
+      };
+      collected.push(...annotated);
+    } else if (prevSnap && Array.isArray(prevSnap.items) && prevSnap.items.length) {
+      // Preserva a última leitura válida em vez de apagar a tela
+      collected.push(...prevSnap.items);
+      if (siteErrors.length) errors.push(`${site.market} (mantida última leitura) → ${siteErrors[siteErrors.length - 1]}`);
+    } else if (siteErrors.length) {
       errors.push(`${site.market} → ${siteErrors[siteErrors.length - 1]}`);
     }
   }
 
-  state.newsItems = collected;
+  // Só substitui state.newsItems se houver itens coletados/preservados
+  if (collected.length > 0) {
+    state.newsItems = collected;
+  }
   state.newsLastCheck = new Date().toLocaleString('pt-BR');
   saveState();
 
+  const changedCount = state.newsItems.filter(i => i.isNew || (i.priceDelta && Math.abs(i.priceDelta) >= 0.005)).length;
   if (badge) {
-    badge.textContent = collected.length
-      ? `${collected.length} novas`
-      : (errors.length ? 'Erro' : 'Sem novidades');
+    if (changedCount > 0 && updatedSites > 0) {
+      badge.textContent = `${changedCount} novidades`;
+    } else if (collected.length > 0 && unchangedSites > 0) {
+      badge.textContent = 'Sem alterações';
+    } else if (collected.length > 0) {
+      badge.textContent = `${collected.length} ofertas`;
+    } else {
+      badge.textContent = errors.length ? 'Erro' : 'Sem ofertas';
+    }
   }
 
   renderNews();
 
   if (errors.length && lastEl) {
-    lastEl.textContent = `Última tentativa: ${state.newsLastCheck} · Falha na busca: ${errors.join(' | ')}`;
+    lastEl.textContent = `Última tentativa: ${state.newsLastCheck} · ${errors.join(' | ')}`;
+  } else if (lastEl) {
+    lastEl.textContent = unchangedSites > 0 && updatedSites === 0
+      ? `Última verificação: ${state.newsLastCheck} · Mesmas ofertas da leitura anterior (mantidas na tela).`
+      : `Última verificação: ${state.newsLastCheck} · ${state.newsItems.length} oferta(s) exibida(s) (${changedCount} nova(s)/alterada(s)).`;
   }
 
   if (!isAuto) {
-    if (collected.length) {
-      showToast(`${collected.length} novidade(s) encontrada(s)!`);
+    if (updatedSites > 0) {
+      showToast(`${state.newsItems.length} oferta(s) carregada(s) (${changedCount} nova(s)/alterada(s))`);
+    } else if (unchangedSites > 0 && collected.length > 0) {
+      showToast('Sem alterações desde a última leitura (itens mantidos)');
     } else if (errors.length) {
       showToast('Erro ao consultar site — veja o detalhe abaixo do botão');
     } else {
