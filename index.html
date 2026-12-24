@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v80</title>
+<title>COMPARAAÍ · v81</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -673,7 +673,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v80</span>
+      <span class="badge-v" data-version-badge>v81</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -694,7 +694,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v80</span>
+      <span class="badge-v" data-version-badge>v81</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -730,7 +730,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v80</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v81</div>
 </aside>
 
 <main>
@@ -950,52 +950,63 @@
 
   <!-- SCREEN: NOVIDADES (BETA) -->
   <section id="screen-news" class="screen">
-    <div class="card">
-      <div class="row-between" style="margin-bottom:6px;">
-        <div class="card-title" style="margin:0;">Novidades e Promoções (Beta)</div>
-        <span class="badge-v" id="newsStatusBadge">Pronto</span>
-      </div>
-      <p class="card-sub" style="margin-bottom:10px;">Cadastre os sites de ofertas dos mercados. A ferramenta verifica novidades e extrai promoções automaticamente usando a API.</p>
-      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--warn-dim);border:1px solid rgba(245,185,66,0.35);color:var(--warn);font-size:0.8rem;font-weight:600;margin-bottom:12px;">
-        <span>⚠️</span>
-        <span>Esta ferramenta precisa de conexão com a internet e de uma chave da API própria configurada abaixo.</span>
-      </div>
-
-      <div id="newsApiKeyBox" class="field" style="display:flex;margin-bottom:12px;">
-        <label>Chave da API de Novidades (salva apenas neste aparelho)</label>
-        <div style="display:flex;gap:8px;">
-          <input class="input" id="newsGeminiApiKey" type="password" placeholder="Cole a chave da API para Novidades">
-          <button class="btn-outline" id="btnSaveNewsApiKey" type="button">Salvar</button>
+    <div class="card" style="padding:12px 14px;">
+      <div class="row-between" style="margin-bottom:8px;flex-wrap:nowrap;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <div class="card-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Novidades e Promoções</div>
+          <span class="badge-v" id="newsStatusBadge">Pronto</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="icon-btn" id="btnToggleNewsConfig" type="button" title="Configurações" aria-label="Configurações" style="width:34px;height:34px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="btn-outline" id="btnCheckNewsNow" type="button" style="padding:7px 11px;font-size:0.8rem;">Atualizar</button>
         </div>
       </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div class="field" style="margin-bottom:8px;">
-          <label>Mercado</label>
-          <input class="input" id="newsMarketInput" list="marketsDatalist" placeholder="Ex.: Fort Atacadista">
-        </div>
-        <div class="field" style="margin-bottom:8px;">
-          <label>Horário automático</label>
-          <input class="input" id="newsScheduleTime" type="time" value="08:00">
-        </div>
-      </div>
-      <div class="field" style="margin-bottom:8px;">
-        <label>URL da página de ofertas / encarte</label>
-        <input class="input" id="newsUrlInput" type="url" placeholder="https://...">
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-primary" id="btnAddNewsSite" type="button" style="flex:1;justify-content:center;">+ Cadastrar site</button>
-        <button class="btn-outline" id="btnCheckNewsNow" type="button" style="flex:1;">Atualizar novidades agora</button>
-      </div>
-      <div id="newsLastCheck" class="card-sub" style="margin-top:8px;"></div>
+      <div id="newsLastCheck" class="card-sub" style="margin:0;"></div>
     </div>
 
-    <div class="card">
-      <div class="row-between" style="margin-bottom:8px;">
-        <div class="card-title" style="margin:0;">Sites monitorados</div>
-        <span class="badge-v" id="newsSitesCount">0</span>
+    <!-- Configurações recolhíveis (chave da API + cadastro de sites) -->
+    <div id="newsConfigPanel" style="display:none;">
+      <div class="card">
+        <p class="card-sub" style="margin-bottom:10px;">Cadastre os sites de ofertas dos mercados. A ferramenta verifica novidades e extrai promoções automaticamente usando a API.</p>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--warn-dim);border:1px solid rgba(245,185,66,0.35);color:var(--warn);font-size:0.8rem;font-weight:600;margin-bottom:12px;">
+          <span>⚠️</span>
+          <span>Esta ferramenta precisa de conexão com a internet e de uma chave da API própria configurada abaixo.</span>
+        </div>
+
+        <div id="newsApiKeyBox" class="field" style="display:flex;margin-bottom:12px;">
+          <label>Chave da API de Novidades (salva apenas neste aparelho)</label>
+          <div style="display:flex;gap:8px;">
+            <input class="input" id="newsGeminiApiKey" type="password" placeholder="Cole a chave da API para Novidades">
+            <button class="btn-outline" id="btnSaveNewsApiKey" type="button">Salvar</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field" style="margin-bottom:8px;">
+            <label>Mercado</label>
+            <input class="input" id="newsMarketInput" list="marketsDatalist" placeholder="Ex.: Fort Atacadista">
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Horário automático</label>
+            <input class="input" id="newsScheduleTime" type="time" value="08:00">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>URL da página de ofertas / encarte</label>
+          <input class="input" id="newsUrlInput" type="url" placeholder="https://...">
+        </div>
+        <button class="btn-primary" id="btnAddNewsSite" type="button" style="width:100%;justify-content:center;">+ Cadastrar site</button>
       </div>
-      <div id="newsSitesList"></div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <div class="card-title" style="margin:0;">Sites monitorados</div>
+          <span class="badge-v" id="newsSitesCount">0</span>
+        </div>
+        <div id="newsSitesList"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -1134,8 +1145,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v80';
-const STORAGE_KEY = 'comparaai_state_v80';
+const APP_VERSION = 'v81';
+const STORAGE_KEY = 'comparaai_state_v81';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2905,7 +2916,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v80') || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -4457,7 +4468,24 @@ function buildSnapshotHash(items) {
 }
 
 /* ===== NOVIDADES E PROMOÇÕES (BETA) ===== */
+let newsConfigManualOpen = null;
+function updateNewsConfigVisibility() {
+  const panel = document.getElementById('newsConfigPanel');
+  const btn = document.getElementById('btnToggleNewsConfig');
+  if (!panel) return;
+  const hasKey = Boolean((localStorage.getItem('comparaai_news_gemini_key') || '').trim());
+  const hasSites = Array.isArray(state.newsSites) && state.newsSites.length > 0;
+  const shouldShow = newsConfigManualOpen !== null ? newsConfigManualOpen : !(hasKey && hasSites);
+  panel.style.display = shouldShow ? 'block' : 'none';
+  if (btn) {
+    btn.style.borderColor = shouldShow ? 'var(--accent-border)' : 'var(--border)';
+    btn.style.color = shouldShow ? 'var(--accent)' : 'var(--text)';
+    btn.style.background = shouldShow ? 'var(--accent-dim)' : 'var(--surface-2)';
+  }
+}
+
 function renderNews() {
+  updateNewsConfigVisibility();
   const timeInput = document.getElementById('newsScheduleTime');
   if (timeInput) timeInput.value = state.newsScheduleTime || '08:00';
   const lastEl = document.getElementById('newsLastCheck');
@@ -4502,7 +4530,13 @@ function renderNews() {
                   ${it.promo_tag ? `<span class="tag corr">${escapeHtml(it.promo_tag)}</span>` : ''}
                 </div>
               </div>
-              <button class="btn-primary" style="padding:6px 10px;font-size:0.78rem;" onclick="addNewsItemToList(${idx})">+ Lista</button>
+              ${it.price > 0
+                ? `<button class="btn-primary" style="padding:6px 10px;font-size:0.78rem;" onclick="addNewsItemToList(${idx})">+ Lista</button>`
+                : `<div style="display:flex;gap:6px;flex-shrink:0;">
+                     ${it.url ? `<a class="btn-outline" style="padding:6px 9px;font-size:0.76rem;text-decoration:none;" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">Abrir encarte</a>` : ''}
+                     <button class="btn-primary" style="padding:6px 9px;font-size:0.76rem;" onclick="navigateTo('flyers')">Ler foto</button>
+                   </div>`
+              }
             </div>
           </div>
         `).join('')
@@ -4562,15 +4596,12 @@ async function checkNewsUpdates(isAuto = false) {
   let unchangedSites = 0;
 
   for (const site of state.newsSites) {
-    const prompt = `Acesse e pesquise as ofertas/promoções ATUAIS do mercado "${site.market}" na página ${site.url} (ou pesquisando "${site.market} ofertas encarte atual").
-IMPORTANTE:
-1) Liste até 12 produtos em oferta ou destaque com preço que estejam disponíveis AGORA, mesmo que já tenham sido exibidos antes.
-2) Caso a página exiba apenas encartes em imagem/PDF (sem preços em texto HTML), retorne os títulos dos encartes vigentes, datas de validade e destaques encontrados (use price: 0 e promo_tag: "Encarte" ou "Destaque").
-Responda APENAS com um array JSON válido neste formato (sem markdown):
-[{"name":"Nome do produto ou título do encarte","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":"${site.market}","promo_tag":"Oferta"}]
-Regras:
-- Use "unit" apenas como "un", "kg" ou "L".
-- Só retorne [] se realmente não conseguir acessar a página nem encontrar encarte, destaque ou oferta.`;
+    const prompt = `Pesquise as ofertas e promoções ATUAIS do mercado "${site.market}" na página ${site.url} (ou pesquisando "${site.market} ofertas encarte atual").
+Regras estritas:
+1) Extraia até 12 PRODUTOS REAIS em oferta que tenham NOME e PREÇO (price > 0). Nunca devolva apenas o título genérico do encarte.
+2) Se a página só tiver encartes em imagem ou PDF (sem produtos em texto HTML), NÃO invente preços: devolva 1 item com o URL direto da página ou do encarte em "url", price: 0 e promo_tag: "Abrir encarte".
+Responda APENAS com um array JSON válido (sem markdown):
+[{"name":"Nome do produto","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":"${site.market}","promo_tag":"Oferta","url":"${site.url}"}]`;
 
     const payloadCandidates = [
       { model: 'gemini-3.8-flash', tools: [{ google_search: {} }, { url_context: {} }] },
@@ -4635,7 +4666,8 @@ Regras:
                   unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
                   category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos',
                   market: String(x.market || site.market).trim(),
-                  promo_tag: String(x.promo_tag || 'Oferta').trim()
+                  promo_tag: String(x.promo_tag || 'Oferta').trim(),
+                  url: String(x.url || site.url || '').trim()
                 }));
               if (siteItems.length > 0) {
                 siteOk = true;
@@ -4738,6 +4770,12 @@ Regras:
   }
 }
 
+document.getElementById('btnToggleNewsConfig').onclick = () => {
+  const panel = document.getElementById('newsConfigPanel');
+  const isOpen = panel && panel.style.display !== 'none';
+  newsConfigManualOpen = !isOpen;
+  updateNewsConfigVisibility();
+};
 document.getElementById('btnAddNewsSite').onclick = () => {
   const market = document.getElementById('newsMarketInput').value.trim();
   const url = document.getElementById('newsUrlInput').value.trim();
