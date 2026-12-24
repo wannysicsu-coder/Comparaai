@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v72</title>
+<title>COMPARAAÍ · v73</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -640,7 +640,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v72</span>
+      <span class="badge-v" data-version-badge>v73</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -661,7 +661,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v72</span>
+      <span class="badge-v" data-version-badge>v73</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -693,7 +693,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v72</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v73</div>
 </aside>
 
 <main>
@@ -856,7 +856,7 @@
         <div class="card-title" style="margin:0;">Leitura de encarte (Beta)</div>
         <button class="btn-sm del" id="btnResetFlyerTop" title="Reiniciar verificação">Reiniciar</button>
       </div>
-      <p class="card-sub">Ignora preços, filtra ruídos/cabeçalhos e usa os <strong>280 itens do Álbum rápido</strong> + seu <strong>Catálogo</strong> com prioridade para nomes compostos (ex.: <em>Leite condensado</em>, <em>Extrato de tomate</em>, <em>Contrafilé bovino</em>).</p>
+
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
         <label class="btn-outline" style="cursor:pointer;">
@@ -869,16 +869,7 @@
         </label>
       </div>
 
-      <div class="flyer-mode-bar">
-        <span class="flyer-mode-label">Modo de leitura:</span>
-        <div class="seg-ctrl" id="flyerModeCtrl">
-          <button type="button" class="seg-btn active" data-ocr-mode="bands">Faixas (v65)</button>
-          <button type="button" class="seg-btn" data-ocr-mode="cells">Grade/Células (Beta)</button>
-          <button type="button" class="seg-btn" data-ocr-mode="api">IA / JSON (Beta)</button>
-        </div>
-      </div>
-
-      <div id="apiKeyBox" class="field" style="display:none;margin-top:10px;">
+      <div id="apiKeyBox" class="field" style="display:flex;margin-top:12px;">
         <label>Chave da API (salva apenas neste aparelho)</label>
         <div style="display:flex;gap:8px;">
           <input class="input" id="geminiApiKey" type="password" placeholder="Cole sua chave da API Gemini">
@@ -1043,8 +1034,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v72';
-const STORAGE_KEY = 'comparaai_state_v72';
+const APP_VERSION = 'v73';
+const STORAGE_KEY = 'comparaai_state_v73';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2814,7 +2805,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3695,7 +3686,7 @@ async function getPortugueseOcrWorker() {
   return _tesseractWorker;
 }
 
-let currentOcrMode = 'bands';
+let currentOcrMode = 'api';
 
 function detectFlyerCells(source) {
   const srcW = source.width || source.naturalWidth;
@@ -3984,7 +3975,7 @@ async function handleFlyerFile(file) {
     } catch (err) {
       status.textContent = err.message === 'NO_KEY'
         ? 'Salve sua chave da API acima ou cole o JSON manualmente abaixo.'
-        : `Falha na API → ${err.message}. Cole o JSON manualmente ou mude para Faixas/Células.`;
+        : `Falha na API → ${err.message}. Cole o JSON manualmente abaixo.`;
     }
     return;
   }
@@ -4201,19 +4192,7 @@ document.getElementById('btnSaveProduct').onclick = () => {
   navigateTo('list');
 };
 
-document.querySelectorAll('#flyerModeCtrl .seg-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('#flyerModeCtrl .seg-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentOcrMode = btn.dataset.ocrMode;
-    const apiBox = document.getElementById('apiKeyBox');
-    if (apiBox) apiBox.style.display = currentOcrMode === 'api' ? 'flex' : 'none';
-    const msg = currentOcrMode === 'api'
-      ? 'Modo IA / JSON (Beta) ativado'
-      : (currentOcrMode === 'cells' ? 'Modo Grade/Células (Beta) ativado' : 'Modo Faixas (v65) ativado');
-    showToast(msg);
-  };
-});
+
 document.getElementById('flyerCameraInput').onchange = (e) => handleFlyerFile(e.target.files[0]);
 document.getElementById('flyerGalleryInput').onchange = (e) => handleFlyerFile(e.target.files[0]);
 document.getElementById('btnProcessFlyerText').onclick = () => {
