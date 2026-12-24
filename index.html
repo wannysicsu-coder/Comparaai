@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v77</title>
+<title>COMPARAAÍ · v78</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -640,7 +640,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v77</span>
+      <span class="badge-v" data-version-badge>v78</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -661,7 +661,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v77</span>
+      <span class="badge-v" data-version-badge>v78</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -697,7 +697,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v77</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v78</div>
 </aside>
 
 <main>
@@ -1101,8 +1101,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v77';
-const STORAGE_KEY = 'comparaai_state_v77';
+const APP_VERSION = 'v78';
+const STORAGE_KEY = 'comparaai_state_v78';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2872,7 +2872,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -4427,6 +4427,7 @@ async function checkNewsUpdates(isAuto = false) {
     return;
   }
 
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   if (badge) badge.textContent = 'Buscando...';
   const collected = [];
   const errors = [];
@@ -4441,67 +4442,89 @@ Regras:
 
     const payloadCandidates = [
       { model: 'gemini-3.8-flash', tools: [{ google_search: {} }, { url_context: {} }] },
-      { model: 'gemini-3.8-flash', tools: [{ google_search: {} }] },
       { model: 'gemini-3.5-flash-lite', tools: [{ google_search: {} }] },
-      { model: 'gemini-3.8-flash', tools: null }
+      { model: 'gemini-3.8-flash', tools: [{ google_search: {} }] },
+      { model: 'gemini-3.5-flash-lite', tools: null }
     ];
 
     let siteOk = false;
-    let lastErr = '';
+    const siteErrors = [];
 
     for (const cfg of payloadCandidates) {
-      try {
-        const bodyObj = {
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: cfg.tools ? undefined : { responseMimeType: 'application/json' }
-        };
-        if (cfg.tools) bodyObj.tools = cfg.tools;
-
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(bodyObj)
+      const maxAttempts = 2;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          if (badge) {
+            badge.textContent = attempt > 1 ? `Tentando (${attempt})...` : 'Buscando...';
           }
-        );
+          const bodyObj = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: cfg.tools ? undefined : { responseMimeType: 'application/json' }
+          };
+          if (cfg.tools) bodyObj.tools = cfg.tools;
 
-        if (!res.ok) {
-          const errBody = await res.text();
-          lastErr = `${cfg.model} HTTP ${res.status}: ${errBody.slice(0, 140)}`;
-          continue;
-        }
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(bodyObj)
+            }
+          );
 
-        const json = await res.json();
-        const txt = extractTextFromApiResponse(json);
-        const match = String(txt).match(/\[[\s\S]*\]/);
-        if (match) {
-          const arr = JSON.parse(match[0]);
-          if (Array.isArray(arr)) {
-            arr.forEach(x => {
-              if (x && String(x.name || '').trim()) {
-                collected.push({
-                  name: String(x.name).trim(),
-                  price: Number(x.price) || 0,
-                  unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
-                  category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos',
-                  market: String(x.market || site.market).trim(),
-                  promo_tag: String(x.promo_tag || 'Oferta').trim()
-                });
-              }
-            });
-            siteOk = true;
+          if (!res.ok) {
+            const errBody = await res.text();
+            let errMsg = errBody;
+            try {
+              const parsedErr = JSON.parse(errBody);
+              if (parsedErr?.error?.message) errMsg = parsedErr.error.message;
+            } catch (_) {}
+            siteErrors.push(`${cfg.model} (HTTP ${res.status}): ${errMsg}`);
+            if ((res.status === 503 || res.status === 429) && attempt < maxAttempts) {
+              await sleep(1500 * attempt);
+              continue;
+            }
             break;
           }
+
+          const json = await res.json();
+          const txt = extractTextFromApiResponse(json);
+          const match = String(txt).match(/\[[\s\S]*\]/);
+          if (match) {
+            const arr = JSON.parse(match[0]);
+            if (Array.isArray(arr)) {
+              arr.forEach(x => {
+                if (x && String(x.name || '').trim()) {
+                  collected.push({
+                    name: String(x.name).trim(),
+                    price: Number(x.price) || 0,
+                    unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
+                    category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos',
+                    market: String(x.market || site.market).trim(),
+                    promo_tag: String(x.promo_tag || 'Oferta').trim()
+                  });
+                }
+              });
+              siteOk = true;
+              break;
+            }
+          }
+          siteErrors.push(`${cfg.model}: resposta sem array JSON válido`);
+          break;
+        } catch (e) {
+          siteErrors.push(`${cfg.model} (rede): ${e.message || e}`);
+          if (attempt < maxAttempts) {
+            await sleep(1000);
+            continue;
+          }
+          break;
         }
-        lastErr = `${cfg.model}: resposta sem array JSON válido`;
-      } catch (e) {
-        lastErr = `${cfg.model} (rede): ${e.message || e}`;
       }
+      if (siteOk) break;
     }
 
-    if (!siteOk && lastErr) {
-      errors.push(`${site.market}: ${lastErr}`);
+    if (!siteOk && siteErrors.length) {
+      errors.push(`${site.market} → ${siteErrors[siteErrors.length - 1]}`);
     }
   }
 
@@ -4518,7 +4541,7 @@ Regras:
   renderNews();
 
   if (errors.length && lastEl) {
-    lastEl.textContent = `Falha na busca: ${errors.join(' | ')}`;
+    lastEl.textContent = `Última tentativa: ${state.newsLastCheck} · Falha na busca: ${errors.join(' | ')}`;
   }
 
   if (!isAuto) {
