@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v82</title>
+<title>COMPARAAÍ · v83</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -673,7 +673,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v82</span>
+      <span class="badge-v" data-version-badge>v83</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -694,7 +694,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v82</span>
+      <span class="badge-v" data-version-badge>v83</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -724,13 +724,17 @@
       Novidades
       <span class="tag cat" style="margin-left:auto;">Beta</span>
     </button>
+    <button class="nav-item" data-screen="nearby">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11.5a7 7 0 0 1 14 0C19 15.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      Mercados Próximos
+    </button>
     <div class="nav-sep"></div>
     <button class="nav-item" data-screen="history">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v82</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v83</div>
 </aside>
 
 <main>
@@ -1025,6 +1029,47 @@
     </div>
   </section>
 
+  <!-- SCREEN: MERCADOS PRÓXIMOS -->
+  <section id="screen-nearby" class="screen">
+    <div class="card" style="padding:12px 14px;">
+      <div class="row-between" style="margin-bottom:6px;">
+        <div class="card-title" style="margin:0;">Mercados Próximos</div>
+        <span class="badge-v" id="nearbyCountBadge">0 locais</span>
+      </div>
+      <p class="card-sub">Localize mercados no raio escolhido (5, 10 ou 15 km), acesse o site para conferir e copie ou cadastre o link direto em Novidades.</p>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="seg-ctrl" id="nearbyRadiusCtrl">
+          <button class="seg-btn active" type="button" data-radius="5">5 km</button>
+          <button class="seg-btn" type="button" data-radius="10">10 km</button>
+          <button class="seg-btn" type="button" data-radius="15">15 km</button>
+        </div>
+        <button class="btn-primary" id="btnSearchNearby" type="button">Buscar mercados</button>
+      </div>
+
+      <div class="field" style="margin-bottom:10px;">
+        <label>Chave da API Gemini (opcional para enriquecer sites oficiais/encartes)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="nearbyApiKeyInput" type="password" autocomplete="off" data-lpignore="true" placeholder="Usa a chave de Novidades ou cole aqui">
+          <button class="btn-outline" id="btnSaveNearbyApiKey" type="button">Salvar</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <label>Localização de referência (ou use GPS)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="nearbyLocationInput" type="text" placeholder="Ex.: Brusque, SC">
+          <button class="btn-outline" id="btnUseGpsNearby" type="button">GPS</button>
+        </div>
+      </div>
+      <div id="nearbyStatus" class="card-sub" style="margin-top:10px;">Pronto para buscar mercados próximos.</div>
+    </div>
+
+    <div id="nearbyResultsList"></div>
+  </section>
+
   <!-- SCREEN: HISTÓRICO DE COMPRAS -->
   <section id="screen-history" class="screen">
     <div class="card">
@@ -1152,8 +1197,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v82';
-const STORAGE_KEY = 'comparaai_state_v82';
+const APP_VERSION = 'v83';
+const STORAGE_KEY = 'comparaai_state_v83';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2923,7 +2968,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v81') || localStorage.getItem('comparaai_state_v80') || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v81') || localStorage.getItem('comparaai_state_v80') || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3020,6 +3065,7 @@ function navigateTo(screen) {
   if (screen === 'history') renderHistory();
   if (screen === 'news') renderNews();
   if (screen === 'flyers') renderPendingFlyerSource();
+  if (screen === 'nearby') renderNearbyScreen();
   if (screen === 'list') renderList();
 }
 
@@ -4043,7 +4089,7 @@ async function readFlyerWithApi(file) {
 
   const { mimeType, data } = await fileToResizedBase64(file, 1280);
   const marketHint = pendingFlyerSource?.market ? `Mercado provável: "${pendingFlyerSource.market}". ` : '';
-  const prompt = `${marketHint}Extrai até 20 produtos deste encarte com nome, preço numérico (use o promocional se for o único), unidade ("un", "kg" ou "L"), categoria e mercado. Ignora avisos legais e selos sem produto.`;
+  const prompt = `${marketHint}Extrai até 40 produtos (todos os visíveis) deste encarte com nome, preço numérico (use o promocional se for o único), unidade ("un", "kg" ou "L"), categoria e mercado. Ignora avisos legais e selos sem produto.`;
 
   const responseSchema = {
     type: 'ARRAY',
@@ -4886,6 +4932,258 @@ function maybeAutoCheckNews() {
     }
   }
 }
+
+/* ===== MERCADOS PRÓXIMOS ===== */
+let nearbyRadiusKm = 5;
+let nearbyCoords = null;
+let nearbyPlaces = [];
+
+function getNearbyApiKey() {
+  return (
+    localStorage.getItem('comparaai_nearby_gemini_key') ||
+    localStorage.getItem('comparaai_news_gemini_key') ||
+    localStorage.getItem('comparaai_gemini_key') ||
+    ''
+  ).trim();
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function renderNearbyScreen() {
+  const locInput = document.getElementById('nearbyLocationInput');
+  if (locInput && !locInput.value.trim()) {
+    locInput.value = 'Brusque, SC';
+  }
+  const keyInput = document.getElementById('nearbyApiKeyInput');
+  const savedLocal = localStorage.getItem('comparaai_nearby_gemini_key') || '';
+  if (keyInput && document.activeElement !== keyInput) {
+    keyInput.value = savedLocal || getNearbyApiKey();
+  }
+  const badge = document.getElementById('nearbyCountBadge');
+  if (badge) badge.textContent = `${nearbyPlaces.length} ${nearbyPlaces.length === 1 ? 'local' : 'locais'}`;
+  renderNearbyResults();
+}
+
+function renderNearbyResults() {
+  const el = document.getElementById('nearbyResultsList');
+  if (!el) return;
+  if (!nearbyPlaces.length) {
+    el.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Nenhum mercado carregado ainda. Escolha 5, 10 ou 15 km e toque em <strong>Buscar mercados</strong>.</div>`;
+    return;
+  }
+  el.innerHTML = nearbyPlaces.map((p, idx) => `
+    <div class="item-card">
+      <div class="item-top">
+        <div style="min-width:0;">
+          <div class="item-name">${escapeHtml(p.name)}</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">
+            ${p.distKm != null ? `~${p.distKm.toFixed(1)} km` : ''}${p.address ? ` · ${escapeHtml(p.address)}` : ''}
+          </div>
+        </div>
+        <span class="tag cat">${escapeHtml(p.sourceLabel || 'Mapa')}</span>
+      </div>
+      <div style="font-size:0.8rem;color:var(--blue);word-break:break-all;margin-top:8px;">
+        ${p.website ? escapeHtml(p.website) : 'Site oficial não informado no mapa — use a busca ou informe ao cadastrar.'}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        ${p.website
+          ? `<a class="btn-outline" style="padding:6px 11px;font-size:0.8rem;text-decoration:none;" href="${escapeHtml(p.website)}" target="_blank" rel="noopener">Abrir site</a>
+             <button class="btn-sm edit" type="button" onclick="copyNearbyUrl(${idx})">Copiar link</button>
+             <button class="btn-primary" style="padding:6px 12px;font-size:0.8rem;" type="button" onclick="registerNearbyInNews(${idx})">+ Cadastrar em Novidades</button>`
+          : `<a class="btn-outline" style="padding:6px 11px;font-size:0.8rem;text-decoration:none;" href="https://www.google.com/search?q=${encodeURIComponent(p.name + ' encarte ofertas')}" target="_blank" rel="noopener">Buscar site</a>
+             <button class="btn-primary" style="padding:6px 12px;font-size:0.8rem;" type="button" onclick="registerNearbyInNews(${idx})">Cadastrar em Novidades</button>`
+        }
+      </div>
+    </div>
+  `).join('');
+}
+
+window.copyNearbyUrl = async (idx) => {
+  const p = nearbyPlaces[idx];
+  if (!p || !p.website) return;
+  try {
+    await navigator.clipboard.writeText(p.website);
+    showToast('Link copiado!');
+  } catch (_) {
+    showToast(p.website);
+  }
+};
+
+window.registerNearbyInNews = (idx) => {
+  const p = nearbyPlaces[idx];
+  if (!p) return;
+  const targetUrl = p.website || `https://www.google.com/search?q=${encodeURIComponent(p.name + ' encarte ofertas')}`;
+  state.newsSites = state.newsSites || [];
+  const exists = state.newsSites.some(s => normalize(s.market) === normalize(p.name) && s.url === targetUrl);
+  if (!exists) {
+    state.newsSites.unshift({ id: crypto.randomUUID(), market: p.name, url: targetUrl });
+    saveState();
+  }
+  newsConfigManualOpen = true;
+  navigateTo('news');
+  const mInp = document.getElementById('newsMarketInput');
+  const uInp = document.getElementById('newsUrlInput');
+  if (mInp) mInp.value = p.name;
+  if (uInp) uInp.value = p.website || '';
+  showToast(`${p.name} enviado para Novidades!`);
+};
+
+async function geocodeLocationText(query) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if (!res.ok) throw new Error('Falha ao localizar cidade/endereço');
+  const arr = await res.json();
+  if (!Array.isArray(arr) || !arr.length) throw new Error('Localização não encontrada');
+  return { lat: parseFloat(arr[0].lat), lon: parseFloat(arr[0].lon), label: arr[0].display_name || query };
+}
+
+async function fetchOverpassMarkets(lat, lon, radiusKm) {
+  const radiusM = Math.round(radiusKm * 1000);
+  const query = `[out:json][timeout:18];(node["shop"~"supermarket|hypermarket|wholesale"](around:${radiusM},${lat},${lon});way["shop"~"supermarket|hypermarket|wholesale"](around:${radiusM},${lat},${lon}););out center 40;`;
+  const endpoints = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter'
+  ];
+  for (const ep of endpoints) {
+    try {
+      const res = await fetch(ep, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: 'data=' + encodeURIComponent(query)
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const els = Array.isArray(data.elements) ? data.elements : [];
+      return els.map(el => {
+        const tags = el.tags || {};
+        const name = (tags.name || '').trim();
+        if (!name) return null;
+        const pLat = el.lat ?? el.center?.lat;
+        const pLon = el.lon ?? el.center?.lon;
+        const distKm = (pLat != null && pLon != null) ? haversineKm(lat, lon, pLat, pLon) : null;
+        let website = (tags.website || tags['contact:website'] || tags.url || '').trim();
+        if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
+        const addr = [tags['addr:street'], tags['addr:housenumber'], tags['addr:suburb']].filter(Boolean).join(', ');
+        return { name, address: addr, website, distKm, sourceLabel: 'OSM' };
+      }).filter(Boolean);
+    } catch (_) {}
+  }
+  return [];
+}
+
+async function enrichMarketsWithGeminiApi(places, locationLabel, radiusKm) {
+  const apiKey = getNearbyApiKey();
+  if (!apiKey || !places.length) return places;
+  const names = places.slice(0, 15).map(p => p.name);
+  const prompt = `Para estes mercados próximos a "${locationLabel}" (raio ${radiusKm} km), informe o site oficial ou página de encartes/ofertas quando conhecido (use google_search). Responda APENAS com JSON array: [{"name":"...","website":"https://..."}]. Mercados: ${names.join(', ')}`;
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }]
+        })
+      }
+    );
+    if (!res.ok) return places;
+    const json = await res.json();
+    const txt = extractTextFromApiResponse(json);
+    const match = String(txt).match(/\[[\s\S]*\]/);
+    if (!match) return places;
+    const arr = JSON.parse(match[0]);
+    const mapByName = new Map();
+    arr.forEach(x => {
+      if (x && x.name && x.website && /^https?:\/\//i.test(String(x.website).trim())) {
+        mapByName.set(normalize(x.name), String(x.website).trim());
+      }
+    });
+    return places.map(p => {
+      if (p.website) return p;
+      const found = mapByName.get(normalize(p.name));
+      return found ? { ...p, website: found, sourceLabel: 'OSM + API' } : p;
+    });
+  } catch (_) {
+    return places;
+  }
+}
+
+async function runNearbySearch(useGps = false) {
+  const statusEl = document.getElementById('nearbyStatus');
+  const locInput = document.getElementById('nearbyLocationInput');
+  if (statusEl) statusEl.textContent = `Buscando mercados em um raio de ${nearbyRadiusKm} km...`;
+  try {
+    let center = nearbyCoords;
+    if (useGps && navigator.geolocation) {
+      center = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, label: 'GPS atual' }),
+          err => reject(err),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+      nearbyCoords = center;
+      if (locInput) locInput.value = `${center.lat.toFixed(4)}, ${center.lon.toFixed(4)}`;
+    } else {
+      const q = (locInput?.value || '').trim() || 'Brusque, SC';
+      center = await geocodeLocationText(q);
+      nearbyCoords = center;
+    }
+
+    let list = await fetchOverpassMarkets(center.lat, center.lon, nearbyRadiusKm);
+    // Deduplicate by normalized name keeping closest
+    const dedup = new Map();
+    list.forEach(item => {
+      const key = normalize(item.name);
+      const prev = dedup.get(key);
+      if (!prev || (item.distKm != null && (prev.distKm == null || item.distKm < prev.distKm))) {
+        dedup.set(key, item);
+      }
+    });
+    list = Array.from(dedup.values()).sort((a, b) => (a.distKm ?? 999) - (b.distKm ?? 999));
+    list = await enrichMarketsWithGeminiApi(list, center.label, nearbyRadiusKm);
+
+    nearbyPlaces = list;
+    const badge = document.getElementById('nearbyCountBadge');
+    if (badge) badge.textContent = `${nearbyPlaces.length} ${nearbyPlaces.length === 1 ? 'local' : 'locais'}`;
+    if (statusEl) statusEl.textContent = `${nearbyPlaces.length} mercado(s) encontrado(s) em ${nearbyRadiusKm} km.`;
+    renderNearbyResults();
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `Não foi possível buscar mercados: ${err.message || err}`;
+    showToast('Erro ao buscar mercados próximos');
+  }
+}
+
+document.querySelectorAll('#nearbyRadiusCtrl .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#nearbyRadiusCtrl .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    nearbyRadiusKm = Number(btn.dataset.radius) || 5;
+  };
+});
+document.getElementById('btnSearchNearby').onclick = () => runNearbySearch(false);
+document.getElementById('btnUseGpsNearby').onclick = () => runNearbySearch(true);
+document.getElementById('btnSaveNearbyApiKey').onclick = () => {
+  const k = (document.getElementById('nearbyApiKeyInput').value || '').trim();
+  if (k) {
+    localStorage.setItem('comparaai_nearby_gemini_key', k);
+    showToast('Chave da API de Mercados Próximos salva');
+  } else {
+    localStorage.removeItem('comparaai_nearby_gemini_key');
+    showToast('Chave removida');
+  }
+};
 
 /* Init */
 applyVersion();
