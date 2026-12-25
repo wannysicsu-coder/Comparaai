@@ -5028,12 +5028,12 @@ function renderNearbyResults() {
         <div style="min-width:0;">
           <div class="item-name">${escapeHtml(p.name)}</div>
           <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">
-            ${p.distKm != null ? (p.isRoute ? `${p.distKm.toFixed(1)} km de carro${p.durationMin ? ` (${p.durationMin} min)` : ''}` : `~${p.distKm.toFixed(1)} km (linha reta)`) : ''}${p.address ? ` · ${escapeHtml(p.address)}` : ''}
+            ${p.distKm != null ? (p.isRoute ? `Aprox. ${p.distKm.toFixed(1)} km de carro${p.durationMin ? ` (~${p.durationMin} min)` : ''}` : `Aprox. ${p.distKm.toFixed(1)} km (linha reta)`) : ''}${p.address ? ` · ${escapeHtml(p.address)}` : ''}
           </div>
         </div>
         <span class="tag cat">${escapeHtml(p.sourceLabel || 'Mapa')}</span>
       </div>
-      <div style="font-size:0.8rem;color:var(--blue);word-break:break-all;margin-top:8px;">
+      <div style="font-size:0.8rem;color:var(--blue);word-break:${p.website ? 'break-all' : 'normal'};margin-top:8px;">
         ${p.website ? escapeHtml(p.website) : 'Site oficial não informado no mapa — use a busca ou informe ao cadastrar.'}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
@@ -5119,7 +5119,7 @@ async function fetchOverpassMarkets(lat, lon, radiusKm) {
         let website = (tags.website || tags['contact:website'] || tags.url || '').trim();
         if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
         const addr = [tags['addr:street'], tags['addr:housenumber'], tags['addr:suburb']].filter(Boolean).join(', ');
-        return { name, address: addr, website, distKm, sourceLabel: 'OSM' };
+        return { name, address: addr, website, distKm, lat: pLat, lon: pLon, sourceLabel: 'OSM' };
       }).filter(Boolean);
     } catch (_) {}
   }
