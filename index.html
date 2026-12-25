@@ -1204,1746 +1204,296 @@ const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
 
 const QUICK_BASE_ITEMS = [
-  {
-    "name": "Arroz",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Feijão",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Lentilha",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Macarrão",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Fettuccine",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Macarrão instantâneo",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Massa de lasanha",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Massa caseira",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Massa de pastel",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Farinha de trigo",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Farinha de mandioca",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Fubá",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Polentina",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Farofa temperada",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Aveia",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Farelo de aveia",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Óleo de soja",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Óleo de girassol",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Azeite",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Gordura vegetal",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Açúcar",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Sal",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Café em pó",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Café em cápsula",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Café solúvel",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Extrato de tomate",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Molho de tomate",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Passata de tomate",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Tomate triturado",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Tomate seco",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Maionese",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Catchup",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Mostarda",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Molho de alho",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Molho de pimenta",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Molho shoyu",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Molho barbecue",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Caldo em pó",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Alho triturado",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Milho em conserva",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Ervilha em conserva",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Dueto (milho e ervilha)",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Seleta de legumes",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Palmito",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Pepino em conserva",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Azeitona verde",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Ovos de codorna em conserva",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Pêssego em calda",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Figo doce / Cereja em conserva",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Carvão vegetal",
-    "icon": "🛒",
-    "category": "Mercearia e Alimentos Secos",
-    "unit": "un"
-  },
-  {
-    "name": "Contrafilé bovino",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Capa de contrafilé",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Coxão mole bovino",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Coxão de fora bovino",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Alcatra bovina",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Picanha bovina",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Maminha bovina",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Chuleta bovina",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Entrecôte bovino",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Cupim bovino",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Paleta bovina",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Filé americano bovino",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Filé mignon suíno",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Costela suína",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Paleta ou pernil suíno",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Pernil suíno",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Bisteca suína",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Copa de lombo suíno",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Toucinho fresco",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Paleta de cordeiro",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Coxinha da asa",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Meio da asa de frango",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Sobrecoxa de frango",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Filezinho sassami",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Filé de peito de frango",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Coração de frango",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Ave temperada",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Marreco recheado",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Filé de tilápia",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Filé de salmão",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Camarão",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Ovos",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "un"
-  },
-  {
-    "name": "Leite",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "L"
-  },
-  {
-    "name": "Leite em pó",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Leite fermentado",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "L"
-  },
-  {
-    "name": "Bebida láctea",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Iogurte",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Petit suisse",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Manteiga",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Margarina",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Nata",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Creme de leite",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Creme culinário",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Requeijão cremoso",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Cream cheese",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Creme quark",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Creme de ricota",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Ricota fresca",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Queijo mussarela",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Queijo prato",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Queijo provolone",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Queijo coalho",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Queijo coalho temperado",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Queijo colonial",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Queijo tipo brie",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Queijo processado sabor cheddar",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Presunto",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Apresuntado",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Peito de peru fatiado",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Peito de frango defumado",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Lanche (frios/peça)",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Mortadela",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Salame",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Salame snack",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Linguiça calabresa",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Linguiça toscana",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Linguiça suína para churrasco",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Linguiça de pernil",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Linguiça fininha defumada",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Salsicha hot dog",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Bacon em cubos",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Bacon de paleta",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Tender",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Patê",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Batata congelada",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Polenta congelada",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Anéis de cebola congelados",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Ervilha congelada",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Morango congelado",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Açaí",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Sorvete",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Pão de queijo congelado",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Waffle congelado",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Filezinho de frango empanado",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Tirinha de frango empanada",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Mini chicken de frango",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Tekitos",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Steak de frango",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Empanado de frango steak",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Hambúrguer congelado",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Almôndega bovina",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Pão com linguiça gourmet",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Torta doce congelada",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Petit gateau",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Alho",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Cebola",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Batata",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Batata doce",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Tomate",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Cenoura",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Beterraba",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Chuchu",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Abobrinha",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Abóbora itália",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Pepino",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Pimentão",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Alface",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "un"
-  },
-  {
-    "name": "Rúcula",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "un"
-  },
-  {
-    "name": "Couve",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "un"
-  },
-  {
-    "name": "Repolho",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Brócolis",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "un"
-  },
-  {
-    "name": "Couve-flor",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "un"
-  },
-  {
-    "name": "Cheiro-verde",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "un"
-  },
-  {
-    "name": "Banana",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Maçã",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Laranja",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Limão",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Mamão",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Melancia",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Melão",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Abacaxi",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "un"
-  },
-  {
-    "name": "Manga",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Uva",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Pera",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Pêssego",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Goiaba",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Abacate",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Ameixa vermelha",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Coco verde",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "un"
-  },
-  {
-    "name": "Morango (bandeja)",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "un"
-  },
-  {
-    "name": "Frutas cristalizadas",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Uva-passa",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Ameixa seca",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Tâmara",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Pão",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Bisnaguinha",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Pão caseirinho",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Pão para hot dog",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Pão para hambúrguer",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Pão torta fria",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Pão de alho",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Torrada",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Cereal matinal",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Granola",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Mingau",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Farinha láctea",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Barra de cereal",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Barra de proteína",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Pasta de amendoim",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Panettone",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Chocotone",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Rosca doce",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Leite condensado",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Doce de leite",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Creme de avelã",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Achocolatado",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Fermento químico em pó",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Amido de milho",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Coco ralado",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Leite de coco",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Cobertura fracionada",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Mistura para bolo",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Pudim em pó",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Gelatina em pó",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Sobremesa láctea",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Doce de fruta",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Canudinhos para rechear",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Casquinha para sorvete",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Suspiro",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  },
-  {
-    "name": "Biscoito recheado",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Biscoito água e sal",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Biscoito maisena",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Biscoito doce",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Biscoito folhado",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Wafer",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Cookies",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Salgadinho de milho",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Batata chips",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Batata palha",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Amendoim salgado",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Mix de amendoim",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Barra de chocolate",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Bombom",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Bis",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Pão de mel",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Bolinho pronto",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Paçoca",
-    "icon": "🍪",
-    "category": "Biscoitos, Doces e Snacks",
-    "unit": "un"
-  },
-  {
-    "name": "Água mineral",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "L"
-  },
-  {
-    "name": "Água de coco",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "L"
-  },
-  {
-    "name": "Água tônica",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "un"
-  },
-  {
-    "name": "Suco integral",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "L"
-  },
-  {
-    "name": "Suco de laranja integral",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "L"
-  },
-  {
-    "name": "Suco em lata",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "un"
-  },
-  {
-    "name": "Néctar de laranja",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "un"
-  },
-  {
-    "name": "Refresco em pó",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "un"
-  },
-  {
-    "name": "Refrigerante",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "L"
-  },
-  {
-    "name": "Isotônico",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "un"
-  },
-  {
-    "name": "Bebida energética",
-    "icon": "🥤",
-    "category": "Bebidas",
-    "unit": "un"
-  },
-  {
-    "name": "Fralda",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Papel higiênico",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Sabonete",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Sabonete líquido",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Creme dental",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Antisséptico bucal",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Escova dental",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Desodorante",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Shampoo e condicionador",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Toalha umedecida",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Aparelho de barbear",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Carga de aparelho de barbear",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Espuma de barbear",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Absorvente",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Protetor diário",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Creme facial",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Água micelar",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Protetor solar",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Bronzeador",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Escova de cabelo",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Repelente",
-    "icon": "🧴",
-    "category": "Higiene e Cuidados Pessoais",
-    "unit": "un"
-  },
-  {
-    "name": "Lava roupas",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "un"
-  },
-  {
-    "name": "Sabão em barra",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "un"
-  },
-  {
-    "name": "Amaciante",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "L"
-  },
-  {
-    "name": "Alvejante",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "un"
-  },
-  {
-    "name": "Tira manchas",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "un"
-  },
-  {
-    "name": "Água sanitária",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "L"
-  },
-  {
-    "name": "Desinfetante",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "L"
-  },
-  {
-    "name": "Lava louças líquido",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "un"
-  },
-  {
-    "name": "Inseticida",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "un"
-  },
-  {
-    "name": "Papel toalha",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "un"
-  },
-  {
-    "name": "Papel alumínio",
-    "icon": "🧹",
-    "category": "Limpeza e Descartáveis",
-    "unit": "un"
-  },
-  {
-    "name": "Abóbora cabotiá",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Abóbora seca",
-    "icon": "🥦",
-    "category": "Hortifrúti",
-    "unit": "kg"
-  },
-  {
-    "name": "Costela de cordeiro",
-    "icon": "🥩",
-    "category": "Açougue, Aves e Peixaria",
-    "unit": "kg"
-  },
-  {
-    "name": "Linguiça campeira",
-    "icon": "🧀",
-    "category": "Frios, Embutidos e Laticínios",
-    "unit": "un"
-  },
-  {
-    "name": "Pão francês",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Pão de queijo",
-    "icon": "🍞",
-    "category": "Padaria e Café da Manhã",
-    "unit": "un"
-  },
-  {
-    "name": "Pizza",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Mini coxinha",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Pastel",
-    "icon": "❄️",
-    "category": "Congelados",
-    "unit": "un"
-  },
-  {
-    "name": "Brownie",
-    "icon": "🧁",
-    "category": "Confeitaria e Sobremesas",
-    "unit": "un"
-  }
+  { "name": "Arroz", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Feijão", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Lentilha", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Macarrão", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Fettuccine", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Macarrão instantâneo", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Massa de lasanha", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Massa caseira", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Massa de pastel", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Farinha de trigo", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Farinha de mandioca", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Fubá", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Polentina", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Farofa temperada", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Aveia", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Farelo de aveia", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Óleo de soja", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Óleo de girassol", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Azeite", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Gordura vegetal", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Açúcar", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Sal", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Café em pó", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Café em cápsula", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Café solúvel", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Extrato de tomate", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Molho de tomate", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Passata de tomate", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Tomate triturado", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Tomate seco", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Maionese", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Catchup", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Mostarda", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Molho de alho", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Molho de pimenta", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Molho shoyu", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Molho barbecue", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Caldo em pó", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Alho triturado", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Milho em conserva", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Ervilha em conserva", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Dueto (milho e ervilha)", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Seleta de legumes", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Palmito", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Pepino em conserva", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Azeitona verde", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Ovos de codorna em conserva", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Pêssego em calda", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Figo doce / Cereja em conserva", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Carvão vegetal", "icon": "🛒", "category": "Mercearia e Alimentos Secos", "unit": "un" },
+  { "name": "Contrafilé bovino", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Capa de contrafilé", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Coxão mole bovino", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Coxão de fora bovino", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Alcatra bovina", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Picanha bovina", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Maminha bovina", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Chuleta bovina", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Entrecôte bovino", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Cupim bovino", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Paleta bovina", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Filé americano bovino", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Filé mignon suíno", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Costela suína", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Paleta ou pernil suíno", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Pernil suíno", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Bisteca suína", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Copa de lombo suíno", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Toucinho fresco", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Paleta de cordeiro", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Coxinha da asa", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Meio da asa de frango", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Sobrecoxa de frango", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Filezinho sassami", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Filé de peito de frango", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Coração de frango", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Ave temperada", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Marreco recheado", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Filé de tilápia", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Filé de salmão", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Camarão", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Ovos", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "un" },
+  { "name": "Leite", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "L" },
+  { "name": "Leite em pó", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Leite fermentado", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "L" },
+  { "name": "Bebida láctea", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Iogurte", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Petit suisse", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Manteiga", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Margarina", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Nata", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Creme de leite", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Creme culinário", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Requeijão cremoso", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Cream cheese", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Creme quark", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Creme de ricota", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Ricota fresca", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Queijo mussarela", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Queijo prato", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Queijo provolone", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Queijo coalho", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Queijo coalho temperado", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Queijo colonial", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Queijo tipo brie", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Queijo processado sabor cheddar", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Presunto", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Apresuntado", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Peito de peru fatiado", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Peito de frango defumado", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Lanche (frios/peça)", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Mortadela", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Salame", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Salame snack", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Linguiça calabresa", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Linguiça toscana", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Linguiça suína para churrasco", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Linguiça de pernil", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Linguiça fininha defumada", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Salsicha hot dog", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Bacon em cubos", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Bacon de paleta", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Tender", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Patê", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Batata congelada", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Polenta congelada", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Anéis de cebola congelados", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Ervilha congelada", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Morango congelado", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Açaí", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Sorvete", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Pão de queijo congelado", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Waffle congelado", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Filezinho de frango empanado", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Tirinha de frango empanada", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Mini chicken de frango", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Tekitos", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Steak de frango", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Empanado de frango steak", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Hambúrguer congelado", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Almôndega bovina", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Pão com linguiça gourmet", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Torta doce congelada", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Petit gateau", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Alho", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Cebola", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Batata", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Batata doce", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Tomate", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Cenoura", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Beterraba", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Chuchu", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Abobrinha", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Abóbora itália", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Pepino", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Pimentão", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Alface", "icon": "🥦", "category": "Hortifrúti", "unit": "un" },
+  { "name": "Rúcula", "icon": "🥦", "category": "Hortifrúti", "unit": "un" },
+  { "name": "Couve", "icon": "🥦", "category": "Hortifrúti", "unit": "un" },
+  { "name": "Repolho", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Brócolis", "icon": "🥦", "category": "Hortifrúti", "unit": "un" },
+  { "name": "Couve-flor", "icon": "🥦", "category": "Hortifrúti", "unit": "un" },
+  { "name": "Cheiro-verde", "icon": "🥦", "category": "Hortifrúti", "unit": "un" },
+  { "name": "Banana", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Maçã", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Laranja", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Limão", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Mamão", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Melancia", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Melão", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Abacaxi", "icon": "🥦", "category": "Hortifrúti", "unit": "un" },
+  { "name": "Manga", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Uva", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Pera", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Pêssego", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Goiaba", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Abacate", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Ameixa vermelha", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Coco verde", "icon": "🥦", "category": "Hortifrúti", "unit": "un" },
+  { "name": "Morango (bandeja)", "icon": "🥦", "category": "Hortifrúti", "unit": "un" },
+  { "name": "Frutas cristalizadas", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Uva-passa", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Ameixa seca", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Tâmara", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Pão", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Bisnaguinha", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Pão caseirinho", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Pão para hot dog", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Pão para hambúrguer", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Pão torta fria", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Pão de alho", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Torrada", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Cereal matinal", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Granola", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Mingau", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Farinha láctea", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Barra de cereal", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Barra de proteína", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Pasta de amendoim", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Panettone", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Chocotone", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Rosca doce", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Leite condensado", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Doce de leite", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Creme de avelã", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Achocolatado", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Fermento químico em pó", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Amido de milho", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Coco ralado", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Leite de coco", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Cobertura fracionada", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Mistura para bolo", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Pudim em pó", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Gelatina em pó", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Sobremesa láctea", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Doce de fruta", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Canudinhos para rechear", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Casquinha para sorvete", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Suspiro", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" },
+  { "name": "Biscoito recheado", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Biscoito água e sal", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Biscoito maisena", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Biscoito doce", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Biscoito folhado", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Wafer", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Cookies", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Salgadinho de milho", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Batata chips", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Batata palha", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Amendoim salgado", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Mix de amendoim", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Barra de chocolate", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Bombom", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Bis", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Pão de mel", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Bolinho pronto", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Paçoca", "icon": "🍪", "category": "Biscoitos, Doces e Snacks", "unit": "un" },
+  { "name": "Água mineral", "icon": "🥤", "category": "Bebidas", "unit": "L" },
+  { "name": "Água de coco", "icon": "🥤", "category": "Bebidas", "unit": "L" },
+  { "name": "Água tônica", "icon": "🥤", "category": "Bebidas", "unit": "un" },
+  { "name": "Suco integral", "icon": "🥤", "category": "Bebidas", "unit": "L" },
+  { "name": "Suco de laranja integral", "icon": "🥤", "category": "Bebidas", "unit": "L" },
+  { "name": "Suco em lata", "icon": "🥤", "category": "Bebidas", "unit": "un" },
+  { "name": "Néctar de laranja", "icon": "🥤", "category": "Bebidas", "unit": "un" },
+  { "name": "Refresco em pó", "icon": "🥤", "category": "Bebidas", "unit": "un" },
+  { "name": "Refrigerante", "icon": "🥤", "category": "Bebidas", "unit": "L" },
+  { "name": "Isotônico", "icon": "🥤", "category": "Bebidas", "unit": "un" },
+  { "name": "Bebida energética", "icon": "🥤", "category": "Bebidas", "unit": "un" },
+  { "name": "Fralda", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Papel higiênico", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Sabonete", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Sabonete líquido", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Creme dental", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Antisséptico bucal", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Escova dental", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Desodorante", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Shampoo e condicionador", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Toalha umedecida", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Aparelho de barbear", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Carga de aparelho de barbear", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Espuma de barbear", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Absorvente", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Protetor diário", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Creme facial", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Água micelar", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Protetor solar", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Bronzeador", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Escova de cabelo", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Repelente", "icon": "🧴", "category": "Higiene e Cuidados Pessoais", "unit": "un" },
+  { "name": "Lava roupas", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "un" },
+  { "name": "Sabão em barra", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "un" },
+  { "name": "Amaciante", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "L" },
+  { "name": "Alvejante", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "un" },
+  { "name": "Tira manchas", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "un" },
+  { "name": "Água sanitária", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "L" },
+  { "name": "Desinfetante", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "L" },
+  { "name": "Lava louças líquido", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "un" },
+  { "name": "Inseticida", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "un" },
+  { "name": "Papel toalha", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "un" },
+  { "name": "Papel alumínio", "icon": "🧹", "category": "Limpeza e Descartáveis", "unit": "un" },
+  { "name": "Abóbora cabotiá", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Abóbora seca", "icon": "🥦", "category": "Hortifrúti", "unit": "kg" },
+  { "name": "Costela de cordeiro", "icon": "🥩", "category": "Açougue, Aves e Peixaria", "unit": "kg" },
+  { "name": "Linguiça campeira", "icon": "🧀", "category": "Frios, Embutidos e Laticínios", "unit": "un" },
+  { "name": "Pão francês", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Pão de queijo", "icon": "🍞", "category": "Padaria e Café da Manhã", "unit": "un" },
+  { "name": "Pizza", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Mini coxinha", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Pastel", "icon": "❄️", "category": "Congelados", "unit": "un" },
+  { "name": "Brownie", "icon": "🧁", "category": "Confeitaria e Sobremesas", "unit": "un" }
 ];
 
 const CATEGORY_ORDER = [
@@ -2968,7 +1518,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v81') || localStorage.getItem('comparaai_state_v80') || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v81') || localStorage.getItem('comparaai_state_v80') || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3238,7 +1788,6 @@ function renderBudgetGoal(totalChecked, totalEst) {
     return;
   }
 
-  // Usa o total real (marcados) se houver itens marcados; caso contrário, o estimado da lista
   const baseValue = totalChecked > 0 ? totalChecked : totalEst;
   const labelRef = totalChecked > 0 ? 'marcados' : 'estimado';
   const pct = (baseValue / goal) * 100;
@@ -3595,7 +2144,6 @@ function extractAndCorrectNames(rawText) {
   const seen = new Set();
   let workingNorm = ` ${normalize(cleaned)} `;
 
-  // Layer 1: Full-phrase / compound-name match (longest first)
   for (const k of kb) {
     if (k.norm.includes(' ')) {
       const target = ` ${k.norm} `;
@@ -3607,7 +2155,6 @@ function extractAndCorrectNames(rawText) {
     }
   }
 
-  // Layer 1b: Synonyms & co-occurring keywords for split OCR columns
   const normTokensSet = new Set(workingNorm.split(/\s+/).filter(Boolean));
   for (const syn of OCR_SYNONYMS) {
     if (seen.has(syn.target)) continue;
@@ -3622,7 +2169,6 @@ function extractAndCorrectNames(rawText) {
     }
   }
 
-  // Layer 2: Strict single-word exact & high-confidence fuzzy match
   const tokens = workingNorm.split(/\s+/).filter(Boolean);
   const singleKb = kb.filter(k => !k.norm.includes(' '));
 
@@ -3654,7 +2200,6 @@ function extractAndCorrectNames(rawText) {
     }
   }
 
-  // Layer 3: Suppress generic duplicates when a more specific compound is present
   const foundNames = new Set(results.map(r => r.name));
   const filtered = results.filter(r => {
     const rule = GENERIC_BLOCK_IF_COMPOUND.find(g => g.generic === r.name);
@@ -3823,9 +2368,7 @@ function preprocessSliceInMemory(ctx, width, height) {
     const d = imgData.data;
     const contrast = 1.45;
     for (let i = 0; i < d.length; i += 4) {
-      // Escala de cinza com peso perceptual
       const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      // Aumento de contraste em segundo plano (sem mostrar na tela)
       const enhanced = Math.min(255, Math.max(0, (gray - 128) * contrast + 128));
       d[i] = enhanced;
       d[i + 1] = enhanced;
@@ -3845,7 +2388,6 @@ function cleanOcrRawText(text) {
       if (promoNoise.test(line)) return false;
       const letters = (line.match(/[a-zA-ZÀ-ÿ]/g) || []).length;
       const vowels = (line.match(/[aeiouAEIOUáéíóúâêîôûãõÁÉÍÓÚÂÊÎÔÛÃÕ]/g) || []).length;
-      // Descarta linhas só de ruído/símbolos
       return letters >= 3 && vowels >= 1 && (letters / line.length) >= 0.38;
     })
     .join('\n');
@@ -3858,7 +2400,6 @@ async function sliceFlyerForOcr(file, slicesCount = 6, overlap = 0.22) {
   if (!srcW || !srcH) throw new Error('Dimensões da imagem inválidas');
 
   const isLowRes = srcW < 700;
-  // Ignora os 28% superiores (cabeçalho/banner) e os 8% inferiores (rodapé)
   const cropTopRatio = 0.28;
   const cropBottomRatio = 0.92;
   const activeSrcY = srcH * cropTopRatio;
@@ -3917,7 +2458,6 @@ let currentOcrMode = 'api';
 function detectFlyerCells(source) {
   const srcW = source.width || source.naturalWidth;
   const srcH = source.height || source.naturalHeight;
-  // Work on a downscaled copy for fast cell detection
   const maxWorkW = 900;
   const scale = srcW > maxWorkW ? maxWorkW / srcW : 1;
   const w = Math.max(1, Math.round(srcW * scale));
@@ -3933,7 +2473,6 @@ function detectFlyerCells(source) {
   const y0 = Math.floor(h * 0.18);
   const y1 = Math.floor(h * 0.90);
 
-  // Horizontal projection of bright pixels (white/light cards)
   const rowBright = new Float32Array(h);
   for (let y = y0; y < y1; y++) {
     let bright = 0;
@@ -3945,7 +2484,6 @@ function detectFlyerCells(source) {
     rowBright[y] = bright / w;
   }
 
-  // Smooth horizontal projection
   const rows = [];
   const win = 9;
   let inRow = false, rStart = y0;
@@ -3965,7 +2503,6 @@ function detectFlyerCells(source) {
   }
   if (inRow && y1 - rStart >= minRowH) rows.push([rStart, y1]);
 
-  // Merge close rows
   const mergedRows = [];
   for (const r of rows) {
     if (!mergedRows.length || r[0] - mergedRows[mergedRows.length - 1][1] > Math.floor(h * 0.015)) {
@@ -3975,9 +2512,8 @@ function detectFlyerCells(source) {
     }
   }
 
-  // Subdivide tall rows and split into columns using vertical edge valleys
   const cells = [];
-  const targetRatio = 0.24; // typical card height ~24% of page
+  const targetRatio = 0.24;
   const expandedRows = [];
   for (const [ry0, ry1] of mergedRows) {
     const rh = ry1 - ry0;
@@ -3994,7 +2530,6 @@ function detectFlyerCells(source) {
 
   const marginX = Math.floor(w * 0.03);
   const usableW = w - marginX * 2;
-  // Adaptive column detection (2 vs 4 cols) based on mid vs quarter brightness
   const midX = Math.floor(w * 0.5);
   const q1X = Math.floor(w * 0.25);
   const q3X = Math.floor(w * 0.75);
@@ -4025,7 +2560,6 @@ function detectFlyerCells(source) {
     }
   });
 
-  // Render preview on #flyerGridCanvas
   const gridCanvas = document.getElementById('flyerGridCanvas');
   if (gridCanvas) {
     gridCanvas.width = w;
@@ -4802,7 +3336,6 @@ Responda APENAS com um array JSON válido (sem markdown):
         ...(state.list || [])
       ];
       const annotated = annotateWithPriceDelta(siteItems, prevPool);
-      // Ordena: itens com mudança de preço ou novos primeiro
       annotated.sort((a, b) => {
         const aScore = (a.priceDelta && Math.abs(a.priceDelta) >= 0.005 ? 2 : 0) + (a.isNew ? 1 : 0);
         const bScore = (b.priceDelta && Math.abs(b.priceDelta) >= 0.005 ? 2 : 0) + (b.isNew ? 1 : 0);
@@ -4821,7 +3354,6 @@ Responda APENAS com um array JSON válido (sem markdown):
       };
       collected.push(...annotated);
     } else if (prevSnap && Array.isArray(prevSnap.items) && prevSnap.items.length) {
-      // Preserva a última leitura válida em vez de apagar a tela
       collected.push(...prevSnap.items);
       if (siteErrors.length) errors.push(`${site.market} (mantida última leitura) → ${siteErrors.join(' | ')}`);
     } else if (siteErrors.length) {
@@ -4829,7 +3361,6 @@ Responda APENAS com um array JSON válido (sem markdown):
     }
   }
 
-  // Só substitui state.newsItems se houver itens coletados/preservados
   if (collected.length > 0) {
     state.newsItems = collected;
   }
@@ -4995,6 +3526,7 @@ function renderNearbyResults() {
         ${p.website ? escapeHtml(p.website) : 'Site oficial não informado no mapa — use a busca ou informe ao cadastrar.'}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn-outline" style="padding:6px 11px;font-size:0.8rem;border-color:var(--accent-border);color:var(--accent);" type="button" onclick="openNearbyRoute(${idx})">Rota</button>
         ${p.website
           ? `<a class="btn-outline" style="padding:6px 11px;font-size:0.8rem;text-decoration:none;" href="${escapeHtml(p.website)}" target="_blank" rel="noopener">Abrir site</a>
              <button class="btn-sm edit" type="button" onclick="copyNearbyUrl(${idx})">Copiar link</button>
@@ -5006,6 +3538,32 @@ function renderNearbyResults() {
     </div>
   `).join('');
 }
+
+window.openNearbyRoute = (idx) => {
+  const p = nearbyPlaces[idx];
+  if (!p) return;
+  const destino = (p.lat != null && p.lon != null)
+    ? `${p.lat},${p.lon}`
+    : encodeURIComponent(`${p.name}${p.address ? ', ' + p.address : ''}`);
+
+  const abrirUrl = (originLat = null, originLon = null) => {
+    const origemParam = (originLat != null && originLon != null)
+      ? `&origin=${originLat},${originLon}`
+      : '';
+    const url = `https://www.google.com/maps/dir/?api=1${origemParam}&destination=${destino}&travelmode=driving`;
+    window.open(url, '_blank');
+  };
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => abrirUrl(pos.coords.latitude, pos.coords.longitude),
+      () => abrirUrl(nearbyCoords?.lat ?? null, nearbyCoords?.lon ?? null),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+  } else {
+    abrirUrl(nearbyCoords?.lat ?? null, nearbyCoords?.lon ?? null);
+  }
+};
 
 window.copyNearbyUrl = async (idx) => {
   const p = nearbyPlaces[idx];
@@ -5073,7 +3631,7 @@ async function fetchOverpassMarkets(lat, lon, radiusKm) {
         let website = (tags.website || tags['contact:website'] || tags.url || '').trim();
         if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
         const addr = [tags['addr:street'], tags['addr:housenumber'], tags['addr:suburb']].filter(Boolean).join(', ');
-        return { name, address: addr, website, distKm, sourceLabel: 'OSM' };
+        return { name, address: addr, website, distKm, lat: pLat, lon: pLon, sourceLabel: 'OSM' };
       }).filter(Boolean);
     } catch (_) {}
   }
@@ -5130,7 +3688,7 @@ async function runNearbySearch(useGps = false) {
         navigator.geolocation.getCurrentPosition(
           pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, label: 'GPS atual' }),
           err => reject(err),
-          { enableHighAccuracy: true, timeout: 10000 }
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
       });
       nearbyCoords = center;
@@ -5142,7 +3700,6 @@ async function runNearbySearch(useGps = false) {
     }
 
     let list = await fetchOverpassMarkets(center.lat, center.lon, nearbyRadiusKm);
-    // Deduplicate by normalized name keeping closest
     const dedup = new Map();
     list.forEach(item => {
       const key = normalize(item.name);
