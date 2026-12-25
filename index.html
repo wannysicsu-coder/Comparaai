@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v83-Index.beta</title>
+<title>COMPARAAÍ · v83 BETA</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -673,7 +673,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v83-Index.beta</span>
+      <span class="badge-v" data-version-badge>v83 BETA</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -694,7 +694,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v83-Index.beta</span>
+      <span class="badge-v" data-version-badge>v83 BETA</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -734,7 +734,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v83-Index.beta</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v83 BETA</div>
 </aside>
 
 <main>
@@ -1197,7 +1197,7 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v83-Index.beta';
+const APP_VERSION = 'v83 BETA';
 const STORAGE_KEY = 'comparaai_state_v83';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
@@ -5037,6 +5037,10 @@ function renderNearbyResults() {
         ${p.website ? escapeHtml(p.website) : 'Site oficial não informado no mapa — use a busca ou informe ao cadastrar.'}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        ${(p.lat != null && p.lon != null)
+          ? `<a class="btn-outline" style="padding:6px 11px;font-size:0.8rem;text-decoration:none;" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Ver rota</a>`
+          : `<a class="btn-outline" style="padding:6px 11px;font-size:0.8rem;text-decoration:none;" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + (p.address ? ' ' + p.address : ''))}" target="_blank" rel="noopener">Ver rota</a>`
+        }
         ${p.website
           ? `<a class="btn-outline" style="padding:6px 11px;font-size:0.8rem;text-decoration:none;" href="${escapeHtml(p.website)}" target="_blank" rel="noopener">Abrir site</a>
              <button class="btn-sm edit" type="button" onclick="copyNearbyUrl(${idx})">Copiar link</button>
