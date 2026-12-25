@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v84 BETA</title>
+<title>COMPARAAÍ · v85 BETA</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -673,7 +673,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v84 BETA</span>
+      <span class="badge-v" data-version-badge>v85 BETA</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -694,7 +694,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v84 BETA</span>
+      <span class="badge-v" data-version-badge>v85 BETA</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -734,7 +734,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v84 BETA</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v85 BETA</div>
 </aside>
 
 <main>
@@ -1037,11 +1037,16 @@
   <!-- SCREEN: MERCADOS PRÓXIMOS -->
   <section id="screen-nearby" class="screen">
     <div class="card" style="padding:12px 14px;">
-      <div class="row-between" style="margin-bottom:6px;">
+      <div class="row-between" style="margin-bottom:6px;flex-wrap:nowrap;">
         <div class="card-title" style="margin:0;">Mercados Próximos</div>
-        <span class="badge-v" id="nearbyCountBadge">0 locais</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="icon-btn" id="btnToggleNearbyConfig" type="button" title="Configurações da API" aria-label="Configurações da API" style="width:32px;height:32px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <span class="badge-v" id="nearbyCountBadge">0 locais</span>
+        </div>
       </div>
-      <p class="card-sub">Localize mercados no raio escolhido (5, 10 ou 15 km), acesse o site para conferir e copie ou cadastre o link direto em Novidades.</p>
+      <p class="card-sub">Localize mercados no raio escolhido (5, 10 ou 15 km), veja a rota e abra direto o leitor de encarte.</p>
     </div>
 
     <div class="card">
@@ -1054,7 +1059,7 @@
         <button class="btn-primary" id="btnSearchNearby" type="button">Buscar mercados</button>
       </div>
 
-      <div class="field" style="margin-bottom:10px;">
+      <div id="nearbyApiKeyBox" class="field" style="display:none;margin-bottom:10px;">
         <label>Chave da API Gemini (opcional para enriquecer sites oficiais/encartes)</label>
         <div style="display:flex;gap:8px;">
           <input class="input" id="nearbyApiKeyInput" type="password" autocomplete="off" data-lpignore="true" placeholder="Usa a chave de Novidades ou cole aqui">
@@ -1202,8 +1207,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v84 BETA';
-const STORAGE_KEY = 'comparaai_state_v84';
+const APP_VERSION = 'v85 BETA';
+const STORAGE_KEY = 'comparaai_state_v85';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2973,7 +2978,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v83') || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v81') || localStorage.getItem('comparaai_state_v80') || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v84') || localStorage.getItem('comparaai_state_v83') || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v81') || localStorage.getItem('comparaai_state_v80') || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -4880,14 +4885,19 @@ Responda APENAS com um array JSON válido (sem markdown):
     } else if (collected.length > 0) {
       badge.textContent = `${collected.length} ofertas`;
     } else {
-      badge.textContent = errors.length ? 'Erro' : 'Sem ofertas';
+      badge.textContent = (errors.length && errors.every(e => e.includes('HTTP 429') || e.includes('Cota atingida')))
+        ? 'Nada novo'
+        : (errors.length ? 'Erro' : 'Sem ofertas');
     }
   }
 
   renderNews();
 
+  const onlyQuotaErrors = errors.length > 0 && errors.every(e => e.includes('HTTP 429') || e.includes('Cota atingida'));
   if (errors.length && lastEl) {
-    lastEl.textContent = `Última tentativa: ${state.newsLastCheck} · ${errors.join(' | ')}`;
+    lastEl.textContent = onlyQuotaErrors
+      ? `Última verificação: ${state.newsLastCheck} · Nada novo no momento.`
+      : `Última tentativa: ${state.newsLastCheck} · ${errors.join(' | ')}`;
   } else if (lastEl) {
     lastEl.textContent = unchangedSites > 0 && updatedSites === 0
       ? `Última verificação: ${state.newsLastCheck} · Mesmas ofertas da leitura anterior (mantidas na tela).`
@@ -4900,7 +4910,7 @@ Responda APENAS com um array JSON válido (sem markdown):
     } else if (unchangedSites > 0 && collected.length > 0) {
       showToast('Sem alterações desde a última leitura (itens mantidos)');
     } else if (errors.length) {
-      showToast('Erro ao consultar site — veja o detalhe abaixo do botão');
+      showToast(onlyQuotaErrors ? 'Nada novo no momento' : 'Erro ao consultar site — veja o detalhe abaixo do botão');
     } else {
       showToast('Verificação concluída (0 ofertas encontradas)');
     }
@@ -5079,9 +5089,9 @@ function renderNearbyResults() {
         ${p.website
           ? `<a class="btn-outline" style="padding:6px 11px;font-size:0.8rem;text-decoration:none;" href="${escapeHtml(p.website)}" target="_blank" rel="noopener">Abrir site</a>
              <button class="btn-sm edit" type="button" onclick="copyNearbyUrl(${idx})">Copiar link</button>
-             <button class="btn-primary" style="padding:6px 12px;font-size:0.8rem;" type="button" onclick="registerNearbyInNews(${idx})">+ Cadastrar em Novidades</button>`
+             <button class="btn-primary" style="padding:6px 12px;font-size:0.8rem;" type="button" onclick="openFlyerFromNearby(${idx})">Ir para leitor de encarte</button>`
           : `<a class="btn-outline" style="padding:6px 11px;font-size:0.8rem;text-decoration:none;" href="https://www.google.com/search?q=${encodeURIComponent(p.name + ' encarte ofertas')}" target="_blank" rel="noopener">Buscar site</a>
-             <button class="btn-primary" style="padding:6px 12px;font-size:0.8rem;" type="button" onclick="registerNearbyInNews(${idx})">Cadastrar em Novidades</button>`
+             <button class="btn-primary" style="padding:6px 12px;font-size:0.8rem;" type="button" onclick="openFlyerFromNearby(${idx})">Ir para leitor de encarte</button>`
         }
       </div>
     </div>
@@ -5099,23 +5109,16 @@ window.copyNearbyUrl = async (idx) => {
   }
 };
 
-window.registerNearbyInNews = (idx) => {
+window.openFlyerFromNearby = (idx) => {
   const p = nearbyPlaces[idx];
-  if (!p) return;
-  const targetUrl = p.website || `https://www.google.com/search?q=${encodeURIComponent(p.name + ' encarte ofertas')}`;
-  state.newsSites = state.newsSites || [];
-  const exists = state.newsSites.some(s => normalize(s.market) === normalize(p.name) && s.url === targetUrl);
-  if (!exists) {
-    state.newsSites.unshift({ id: crypto.randomUUID(), market: p.name, url: targetUrl });
-    saveState();
-  }
-  newsConfigManualOpen = true;
-  navigateTo('news');
-  const mInp = document.getElementById('newsMarketInput');
-  const uInp = document.getElementById('newsUrlInput');
-  if (mInp) mInp.value = p.name;
-  if (uInp) uInp.value = p.website || '';
-  showToast(`${p.name} enviado para Novidades!`);
+  pendingFlyerSource = p ? {
+    market: p.name || '',
+    url: p.website || `https://www.google.com/search?q=${encodeURIComponent((p.name || '') + ' encarte ofertas')}`,
+    name: p.name || ''
+  } : null;
+  navigateTo('flyers');
+  renderPendingFlyerSource();
+  showToast('Selecione ou tire foto do encarte para ler os preços');
 };
 
 async function geocodeLocationText(query) {
@@ -5259,6 +5262,25 @@ document.querySelectorAll('#nearbyRadiusCtrl .seg-btn').forEach(btn => {
 });
 document.getElementById('btnSearchNearby').onclick = () => runNearbySearch(false);
 document.getElementById('btnUseGpsNearby').onclick = () => runNearbySearch(true);
+const _btnToggleNearbyCfg = document.getElementById('btnToggleNearbyConfig');
+const _nearbyApiKeyBox = document.getElementById('nearbyApiKeyBox');
+let _nearbyConfigOpen = false;
+function updateNearbyConfigVisibility() {
+  if (!_nearbyApiKeyBox) return;
+  _nearbyApiKeyBox.style.display = _nearbyConfigOpen ? 'flex' : 'none';
+  if (_btnToggleNearbyCfg) {
+    _btnToggleNearbyCfg.style.borderColor = _nearbyConfigOpen ? 'var(--accent-border)' : 'var(--border)';
+    _btnToggleNearbyCfg.style.color = _nearbyConfigOpen ? 'var(--accent)' : 'var(--text)';
+    _btnToggleNearbyCfg.style.background = _nearbyConfigOpen ? 'var(--accent-dim)' : 'var(--surface-2)';
+  }
+}
+if (_btnToggleNearbyCfg) {
+  _btnToggleNearbyCfg.onclick = () => {
+    _nearbyConfigOpen = !_nearbyConfigOpen;
+    updateNearbyConfigVisibility();
+  };
+}
+updateNearbyConfigVisibility();
 document.getElementById('btnSaveNearbyApiKey').onclick = () => {
   const k = (document.getElementById('nearbyApiKeyInput').value || '').trim();
   if (k) {
