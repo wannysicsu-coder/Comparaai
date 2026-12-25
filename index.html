@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v81</title>
+<title>COMPARAAÍ · v82</title>
 <meta name="theme-color" content="#071117">
 <style>
   :root {
@@ -673,7 +673,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v81</span>
+      <span class="badge-v" data-version-badge>v82</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -694,7 +694,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v81</span>
+      <span class="badge-v" data-version-badge>v82</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -730,7 +730,7 @@
       Histórico de compras
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v81</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v82</div>
 </aside>
 
 <main>
@@ -893,6 +893,13 @@
         <div class="card-title" style="margin:0;">Leitura de encarte</div>
         <button class="btn-sm del" id="btnResetFlyerTop" title="Reiniciar verificação">Reiniciar</button>
       </div>
+      <div id="pendingFlyerSourceBanner" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--blue-dim);border:1px solid rgba(56,189,248,0.35);color:var(--blue);font-size:0.78rem;font-weight:600;margin-bottom:10px;">
+        <span id="pendingFlyerSourceText" style="min-width:0;overflow:hidden;text-overflow:ellipsis;"></span>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <a id="pendingFlyerSourceLink" class="btn-sm" style="text-decoration:none;color:var(--text);" href="#" target="_blank" rel="noopener">Abrir</a>
+          <button class="btn-sm" id="btnClearPendingFlyerSource" type="button">✕</button>
+        </div>
+      </div>
       <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--warn-dim);border:1px solid rgba(245,185,66,0.35);color:var(--warn);font-size:0.8rem;font-weight:600;margin-bottom:10px;">
         <span>⚠️</span>
         <span>Esta ferramenta precisa de conexão com a internet para funcionar.</span>
@@ -913,7 +920,7 @@
       <div id="apiKeyBox" class="field" style="display:flex;margin-top:12px;">
         <label>Chave da API (salva apenas neste aparelho)</label>
         <div style="display:flex;gap:8px;">
-          <input class="input" id="geminiApiKey" type="password" placeholder="Cole sua chave da API Gemini">
+          <input class="input" id="geminiApiKey" type="password" autocomplete="off" data-lpignore="true" placeholder="Cole sua chave da API Gemini">
           <button class="btn-outline" id="btnSaveApiKey" type="button">Salvar</button>
         </div>
       </div>
@@ -954,7 +961,7 @@
       <div class="row-between" style="margin-bottom:8px;flex-wrap:nowrap;">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
           <div class="card-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Novidades e Promoções</div>
-          <span class="badge-v" id="newsStatusBadge">Pronto</span>
+          <span class="badge-v" id="newsStatusBadge" style="white-space:nowrap;flex-shrink:0;">Pronto</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <button class="icon-btn" id="btnToggleNewsConfig" type="button" title="Configurações" aria-label="Configurações" style="width:34px;height:34px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);">
@@ -978,7 +985,7 @@
         <div id="newsApiKeyBox" class="field" style="display:flex;margin-bottom:12px;">
           <label>Chave da API de Novidades (salva apenas neste aparelho)</label>
           <div style="display:flex;gap:8px;">
-            <input class="input" id="newsGeminiApiKey" type="password" placeholder="Cole a chave da API para Novidades">
+            <input class="input" id="newsGeminiApiKey" type="password" autocomplete="off" data-lpignore="true" placeholder="Cole a chave da API para Novidades">
             <button class="btn-outline" id="btnSaveNewsApiKey" type="button">Salvar</button>
           </div>
         </div>
@@ -1145,8 +1152,8 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v81';
-const STORAGE_KEY = 'comparaai_state_v81';
+const APP_VERSION = 'v82';
+const STORAGE_KEY = 'comparaai_state_v82';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
 const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
@@ -2916,7 +2923,7 @@ let ocrCandidates = [];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v80') || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v81') || localStorage.getItem('comparaai_state_v80') || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
@@ -3012,6 +3019,7 @@ function navigateTo(screen) {
   if (screen === 'catalog') renderCatalog();
   if (screen === 'history') renderHistory();
   if (screen === 'news') renderNews();
+  if (screen === 'flyers') renderPendingFlyerSource();
   if (screen === 'list') renderList();
 }
 
@@ -3701,6 +3709,54 @@ async function resetFlyerVerification() {
 
 let _flyerPreviewUrl = null;
 let _tesseractWorker = null;
+let pendingFlyerSource = null;
+const _flyerApiCache = new Map();
+
+function renderPendingFlyerSource() {
+  const banner = document.getElementById('pendingFlyerSourceBanner');
+  const txt = document.getElementById('pendingFlyerSourceText');
+  const link = document.getElementById('pendingFlyerSourceLink');
+  if (!banner || !txt || !link) return;
+  if (!pendingFlyerSource) {
+    banner.style.display = 'none';
+    return;
+  }
+  banner.style.display = 'flex';
+  const m = pendingFlyerSource.market ? `${pendingFlyerSource.market} — ` : '';
+  txt.textContent = `${m}anexe a foto ou print do encarte para ler os preços.`;
+  if (pendingFlyerSource.url) {
+    link.href = pendingFlyerSource.url;
+    link.style.display = 'inline-flex';
+  } else {
+    link.style.display = 'none';
+  }
+}
+
+window.openFlyerFromNews = (idx) => {
+  const it = (state.newsItems || [])[idx];
+  pendingFlyerSource = it ? { market: it.market || '', url: it.url || '', name: it.name || '' } : null;
+  navigateTo('flyers');
+  renderPendingFlyerSource();
+  showToast('Selecione ou tire foto do encarte para extrair os preços');
+};
+
+async function computeFileQuickHash(file) {
+  const size = file.size || 0;
+  const headBuf = await file.slice(0, 16384).arrayBuffer();
+  const tailStart = Math.max(0, size - 16384);
+  const tailBuf = await file.slice(tailStart, size).arrayBuffer();
+  let h = 2166136261 >>> 0;
+  const mix = (buf) => {
+    const v = new Uint8Array(buf);
+    for (let i = 0; i < v.length; i += 4) {
+      h ^= v[i];
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+  };
+  mix(headBuf);
+  mix(tailBuf);
+  return `${size}:${h.toString(16)}`;
+}
 
 async function loadImageFromFile(file) {
   if (typeof createImageBitmap === 'function') {
@@ -3952,13 +4008,14 @@ async function fileToResizedBase64(file, maxW = 1280) {
   const source = await loadImageFromFile(file);
   const srcW = source.width || source.naturalWidth;
   const srcH = source.height || source.naturalHeight;
-  const scale = srcW > maxW ? maxW / srcW : 1;
+  const adaptiveMaxW = (srcW >= 1600 && srcH / srcW > 1.35) ? Math.min(maxW, 1152) : maxW;
+  const scale = srcW > adaptiveMaxW ? adaptiveMaxW / srcW : 1;
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(srcW * scale));
   canvas.height = Math.max(1, Math.round(srcH * scale));
   canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
   if (typeof source.close === 'function') source.close();
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
   return { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] };
 }
 
@@ -3979,49 +4036,35 @@ async function readFlyerWithApi(file) {
   const apiKey = (localStorage.getItem('comparaai_gemini_key') || '').trim();
   if (!apiKey) throw new Error('NO_KEY');
 
-  const { mimeType, data } = await fileToResizedBase64(file);
-  const prompt = `Extrai os produtos deste encarte de supermercado e identifica TAMBÉM o nome do supermercado/loja no cabeçalho ou rodapé do encarte (ex.: "Fort Atacadista", "Komprão Koch Atacadista", "Stock Atacado", "Sup. Archer").
-Responde APENAS com um array JSON válido neste formato:
-[{"name":"Nome completo do produto","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":"Nome do supermercado"}]
-Regras:
-- Preencha "market" em TODOS os itens com o nome do mercado identificado no encarte.
-- Use "unit" apenas como "un", "kg" ou "L".
-- Use o preço normal (ou promocional se for o único) como número em "price".
-- Ignore selos de clube sem produto, formas de pagamento e avisos legais.`;
-
-  const errors = [];
-
-  // Tentativa 1: /v1beta/interactions com gemini-4-hydrogen
-  try {
-    const res1 = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify({
-        model: 'gemini-4-hydrogen',
-        input: [
-          { type: 'text', text: prompt },
-          { type: 'image', mime_type: mimeType, data }
-        ]
-      })
-    });
-    if (res1.ok) {
-      const json1 = await res1.json();
-      const text1 = extractTextFromApiResponse(json1);
-      return parseImportedFlyer(text1);
-    } else {
-      const body1 = await res1.text();
-      errors.push(`interactions (${res1.status}): ${body1.slice(0, 180)}`);
-    }
-  } catch (e1) {
-    errors.push(`interactions (rede): ${e1.message || e1}`);
+  const cacheKey = await computeFileQuickHash(file);
+  if (_flyerApiCache.has(cacheKey)) {
+    return _flyerApiCache.get(cacheKey).map(x => ({ ...x }));
   }
 
-  // Tentativa 2 (fallback): generateContent com gemini-2.5-flash / gemini-2.0-flash
-  const fallbackModels = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
-  for (const model of fallbackModels) {
+  const { mimeType, data } = await fileToResizedBase64(file, 1280);
+  const marketHint = pendingFlyerSource?.market ? `Mercado provável: "${pendingFlyerSource.market}". ` : '';
+  const prompt = `${marketHint}Extrai até 20 produtos deste encarte com nome, preço numérico (use o promocional se for o único), unidade ("un", "kg" ou "L"), categoria e mercado. Ignora avisos legais e selos sem produto.`;
+
+  const responseSchema = {
+    type: 'ARRAY',
+    items: {
+      type: 'OBJECT',
+      properties: {
+        name: { type: 'STRING' },
+        price: { type: 'NUMBER' },
+        unit: { type: 'STRING', enum: ['un', 'kg', 'L'] },
+        category: { type: 'STRING' },
+        market: { type: 'STRING' }
+      },
+      required: ['name', 'price', 'unit', 'market']
+    }
+  };
+
+  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const errors = [];
+
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -4035,17 +4078,26 @@ Regras:
                 { inline_data: { mime_type: mimeType, data } }
               ]
             }],
-            generationConfig: { responseMimeType: 'application/json' }
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema
+            }
           })
         }
       );
       if (res.ok) {
         const json = await res.json();
         const text = extractTextFromApiResponse(json);
-        return parseImportedFlyer(text);
+        const parsed = parseImportedFlyer(text);
+        if (pendingFlyerSource?.market) {
+          parsed.forEach(item => { if (!item.market) item.market = pendingFlyerSource.market; });
+        }
+        _flyerApiCache.set(cacheKey, parsed);
+        return parsed.map(x => ({ ...x }));
       } else {
         const body = await res.text();
-        errors.push(`${model} (${res.status}): ${body.slice(0, 180)}`);
+        errors.push(`${model} (${res.status}): ${body.slice(0, 140)}`);
+        if (res.status !== 429 && res.status !== 503 && res.status !== 404) break;
       }
     } catch (e) {
       errors.push(`${model} (rede): ${e.message || e}`);
@@ -4099,9 +4151,11 @@ async function handleFlyerFile(file) {
       renderOcrResults();
       status.textContent = `Leitura via IA concluída (${pluralItem(ocrCandidates.length)}).`;
     } catch (err) {
+      ocrCandidates = [];
+      document.getElementById('ocrResultsCard').style.display = 'none';
       status.textContent = err.message === 'NO_KEY'
-        ? 'Salve sua chave da API acima ou cole o JSON manualmente abaixo.'
-        : `Falha na API → ${err.message}. Cole o JSON manualmente abaixo.`;
+        ? 'Salve sua chave da API acima para ler preços ou cole o JSON manualmente abaixo.'
+        : `Erro na leitura via API (sem fallback sem preço): ${err.message}`;
     }
     return;
   }
@@ -4342,6 +4396,10 @@ if (_btnSaveKey) {
     }
   };
 }
+document.getElementById('btnClearPendingFlyerSource').onclick = () => {
+  pendingFlyerSource = null;
+  renderPendingFlyerSource();
+};
 document.getElementById('btnResetFlyerTop').onclick = resetFlyerVerification;
 document.getElementById('btnResetFlyer').onclick = resetFlyerVerification;
 document.getElementById('btnResetFlyerResults').onclick = resetFlyerVerification;
@@ -4534,7 +4592,7 @@ function renderNews() {
                 ? `<button class="btn-primary" style="padding:6px 10px;font-size:0.78rem;" onclick="addNewsItemToList(${idx})">+ Lista</button>`
                 : `<div style="display:flex;gap:6px;flex-shrink:0;">
                      ${it.url ? `<a class="btn-outline" style="padding:6px 9px;font-size:0.76rem;text-decoration:none;" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">Abrir encarte</a>` : ''}
-                     <button class="btn-primary" style="padding:6px 9px;font-size:0.76rem;" onclick="navigateTo('flyers')">Ler foto</button>
+                     <button class="btn-primary" style="padding:6px 9px;font-size:0.76rem;" onclick="openFlyerFromNews(${idx})">Enviar foto</button>
                    </div>`
               }
             </div>
@@ -4605,9 +4663,7 @@ Responda APENAS com um array JSON válido (sem markdown):
 
     const payloadCandidates = [
       { model: 'gemini-3.8-flash', tools: [{ google_search: {} }, { url_context: {} }] },
-      { model: 'gemini-3.5-flash-lite', tools: [{ google_search: {} }] },
-      { model: 'gemini-3.8-flash', tools: [{ google_search: {} }] },
-      { model: 'gemini-3.5-flash-lite', tools: null }
+      { model: 'gemini-3.5-flash-lite', tools: [{ google_search: {} }] }
     ];
 
     let siteOk = false;
