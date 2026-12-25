@@ -1,0 +1,5244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>COMPARAAÍ · v83-Index.beta</title>
+<meta name="theme-color" content="#071117">
+<style>
+  :root {
+    --bg: #071117;
+    --surface: #0d1a22;
+    --surface-2: #12232d;
+    --border: #1d3542;
+    --text: #eef6f8;
+    --muted: #8ea5b2;
+    --accent: #10c98f;
+    --accent-dim: rgba(16, 201, 143, 0.14);
+    --accent-border: rgba(16, 201, 143, 0.38);
+    --danger: #ff5d6c;
+    --danger-dim: rgba(255, 93, 108, 0.14);
+    --warn: #f5b942;
+    --warn-dim: rgba(245, 185, 66, 0.14);
+    --blue: #38bdf8;
+    --blue-dim: rgba(56, 189, 248, 0.14);
+    --radius: 14px;
+    --header-h: 58px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Update Banner */
+  #updateBanner {
+    display: none;
+    position: fixed;
+    top: calc(var(--header-h) + 8px);
+    left: 12px; right: 12px;
+    z-index: 90;
+    background: #0d2b24;
+    border: 1px solid var(--accent-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+  #updateBanner.show { display: flex; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    height: var(--header-h);
+    background: rgba(7, 17, 23, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px;
+  }
+  .head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .icon-btn {
+    background: transparent; border: none; color: var(--accent);
+    width: 38px; height: 38px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0;
+  }
+  .icon-btn:active { background: var(--surface-2); }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; letter-spacing: 0.4px; font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .brand svg { color: var(--accent); }
+  .badge-v {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 700;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+  .btn-refresh {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 0.82rem; font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-refresh:active { transform: scale(0.97); }
+
+  /* Drawer */
+  #drawerBackdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.62);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  #drawerBackdrop.open { opacity: 1; pointer-events: auto; }
+  #drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 110;
+    width: min(300px, 84vw);
+    background: #0a161e;
+    border-right: 1px solid var(--border);
+    transform: translateX(-102%);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; flex-direction: column;
+  }
+  #drawer.open { transform: translateX(0); }
+  .drawer-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-close {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); font-size: 1rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .drawer-nav {
+    flex: 1; overflow-y: auto; padding: 12px 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; text-align: left;
+    background: transparent; border: 1px solid transparent;
+    color: var(--text);
+    padding: 12px 14px; border-radius: 12px;
+    font-size: 0.96rem; font-weight: 500;
+    cursor: pointer;
+  }
+  .nav-item svg { width: 20px; height: 20px; flex-shrink: 0; opacity: 0.9; }
+  .nav-item.active {
+    background: var(--accent-dim);
+    border-color: var(--accent-border);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-sep { height: 1px; background: var(--border); margin: 6px 8px; }
+  .drawer-foot {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.2px;
+  }
+
+  /* Main */
+  main {
+    padding: 12px 12px 98px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  body.in-subscreen main {
+    padding-bottom: 24px;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Search */
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 6px 6px 12px;
+    margin-bottom: 12px;
+  }
+  .search-bar svg.s-ico { color: var(--muted); flex-shrink: 0; }
+  .search-bar input {
+    flex: 1; min-width: 0;
+    background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 0.96rem;
+    padding: 6px 0;
+  }
+  .search-bar input::placeholder { color: #6f8694; }
+
+  /* Elegant Mic Button (SVG) */
+  .mic-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    transition: all 0.18s ease;
+    padding: 0;
+  }
+  .mic-btn:hover { color: var(--text); border-color: var(--accent-border); }
+  .mic-btn svg { width: 18px; height: 18px; }
+  .mic-btn.recording {
+    background: rgba(255, 93, 108, 0.18);
+    border-color: var(--danger);
+    color: var(--danger);
+    animation: micPulse 1.15s infinite ease-in-out;
+  }
+  @keyframes micPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 93, 108, 0.35); }
+    50% { box-shadow: 0 0 0 6px rgba(255, 93, 108, 0); }
+  }
+
+  /* Controls Row */
+  .row-between {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .seg-ctrl {
+    display: inline-flex; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 999px; padding: 3px;
+  }
+  .seg-btn {
+    background: transparent; border: none; color: var(--muted);
+    padding: 7px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+    cursor: pointer;
+  }
+  .seg-btn.active { background: var(--accent); color: #042117; }
+  .btn-primary {
+    background: var(--accent); color: #042117;
+    border: none; border-radius: 999px;
+    padding: 9px 15px; font-size: 0.88rem; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* Filter Pills */
+  .pill-row {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .pill-row::-webkit-scrollbar { display: none; }
+  .pill {
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 500;
+    cursor: pointer;
+  }
+  .pill.active {
+    background: var(--accent-dim);
+    border-color: var(--accent-border);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Refined Quick Actions Bar (symmetrical full-width grid) */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 6px 0 14px;
+    width: 100%;
+  }
+  .qa-pill {
+    background: rgba(18, 35, 45, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .qa-pill.save { color: var(--accent); border-color: rgba(16, 201, 143, 0.3); }
+  .qa-pill.warn { color: var(--warn); border-color: rgba(245, 185, 66, 0.3); }
+  .qa-pill.danger { color: var(--danger); border-color: rgba(255, 93, 108, 0.3); }
+  .qa-pill:active { transform: scale(0.97); }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title { font-weight: 700; font-size: 1rem; margin: 0 0 4px; }
+  .card-sub { color: var(--muted); font-size: 0.82rem; margin: 0; }
+  .summary-box {
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: rgba(7, 17, 23, 0.45);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .summary-val { color: var(--accent); font-weight: 800; font-size: 1.35rem; }
+
+  /* List Item */
+  .item-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .item-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .item-check-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .item-check-wrap input[type="checkbox"] {
+    width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0;
+  }
+  .item-name { font-weight: 700; font-size: 0.98rem; }
+  .item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .btn-sm {
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; color: var(--text);
+  }
+  .btn-sm.edit { color: var(--blue); border-color: rgba(56, 189, 248, 0.35); }
+  .btn-sm.del { color: var(--danger); border-color: rgba(255, 93, 108, 0.35); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .tag {
+    font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  }
+  .tag.cat { background: var(--blue-dim); color: var(--blue); }
+  .tag.unit { background: var(--warn-dim); color: var(--warn); }
+  .tag.corr { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+  .item-bottom {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .qty-ctrl {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px;
+  }
+  .qty-ctrl button {
+    background: transparent; border: none; color: var(--text);
+    font-size: 1.05rem; font-weight: 700; cursor: pointer; padding: 2px 6px;
+  }
+  .price-pill {
+    background: var(--accent-dim); color: var(--accent);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px; padding: 5px 12px;
+    font-weight: 800; font-size: 0.92rem;
+  }
+
+  /* Expanded Viewing Area for Catalog */
+  .cat-visual-list {
+    display: flex; flex-direction: column; gap: 8px;
+    min-height: calc(100vh - 205px);
+    max-height: none;
+    overflow-y: auto;
+    padding-bottom: 18px;
+  }
+  body.in-subscreen .cat-visual-list {
+    min-height: calc(100vh - 150px);
+  }
+
+  /* Expandable Accordion Categories for Quick Album */
+  .quick-accordions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: calc(100vh - 220px);
+    padding-bottom: 20px;
+  }
+  body.in-subscreen .quick-accordions {
+    min-height: calc(100vh - 170px);
+  }
+  details.cat-acc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  details.cat-acc[open] {
+    border-color: var(--accent-border);
+  }
+  details.cat-acc summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.94rem;
+    background: var(--surface);
+    user-select: none;
+  }
+  details.cat-acc summary::-webkit-details-marker { display: none; }
+  details.cat-acc summary .acc-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  details.cat-acc summary .acc-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  details.cat-acc summary .acc-chev {
+    color: var(--muted);
+    font-size: 0.85rem;
+    transition: transform 0.2s ease;
+  }
+  details.cat-acc[open] summary .acc-chev {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+  .quick-grid-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px;
+    padding: 4px 12px 14px;
+    border-top: 1px solid rgba(29, 53, 66, 0.6);
+    background: rgba(7, 17, 23, 0.35);
+  }
+  .quick-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 8px;
+    text-align: center;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  .quick-card:active { border-color: var(--accent); background: var(--accent-dim); }
+  .quick-card .q-ico { font-size: 1.45rem; }
+  .quick-card .q-name { font-size: 0.8rem; font-weight: 600; line-height: 1.25; }
+
+  /* Flyer Scanner (Beta) */
+  .flyer-preview {
+    width: 100%; max-height: 280px; object-fit: contain;
+    border-radius: 12px; border: 1px solid var(--border);
+    background: #040b10; margin-top: 10px; display: none;
+  }
+  .flyer-preview.show { display: block; }
+  .flyer-mode-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 12px; flex-wrap: wrap;
+  }
+  .flyer-mode-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  .flyer-canvas-preview {
+    width: 100%; max-height: 360px; object-fit: contain;
+    border-radius: 12px; border: 1px solid var(--accent-border);
+    background: #040b10; margin-top: 10px; display: none;
+  }
+  .flyer-canvas-preview.show { display: block; }
+  .btn-outline {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .ocr-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .ocr-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; }
+  .ocr-item textarea.ocr-name-input {
+    width: 100%; background: transparent; border: none; color: var(--text);
+    font-size: 0.92rem; font-weight: 600; outline: none; resize: none;
+    line-height: 1.3; padding: 0; margin: 0; font-family: inherit;
+    overflow: hidden;
+  }
+  .ocr-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin-top: 6px;
+  }
+  .ocr-raw { color: var(--muted); font-size: 0.74rem; margin-top: 3px; }
+
+  /* Inputs */
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .field label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+  .input, select, textarea {
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 0.94rem; outline: none;
+    width: 100%; font-family: inherit;
+  }
+  .input:focus, select:focus, textarea:focus { border-color: var(--accent-border); }
+
+  /* Bottom Bar */
+  footer.app-foot {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    background: rgba(7, 17, 23, 0.96);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  body.in-subscreen footer.app-foot { display: none; }
+  .foot-val { color: var(--accent); font-size: 1.25rem; font-weight: 800; }
+
+  /* Custom In-App Confirmation Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.68);
+    display: none; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 360px;
+    background: #0d1a22;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal-brand {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 0.95rem; color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .modal-msg { font-size: 0.96rem; line-height: 1.45; margin: 0 0 18px; color: var(--text); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+
+  .modal-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .market-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-dim); color: var(--accent);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700;
+  }
+
+  
+  /* Budget Goal (Meta de gasto) */
+  .budget-box {
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: rgba(7, 17, 23, 0.45);
+  }
+  .budget-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .budget-label {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .budget-input-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px 8px;
+  }
+  .budget-input-wrap span {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .budget-input-wrap input {
+    width: 82px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: right;
+    font-family: inherit;
+  }
+  .budget-track {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .budget-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+  .budget-fill.warn { background: var(--warn); }
+  .budget-fill.over { background: var(--danger); }
+  .budget-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .budget-foot .ok { color: var(--accent); }
+  .budget-foot .warn { color: var(--warn); }
+  .budget-foot .over { color: var(--danger); }
+
+  
+  .price-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    letter-spacing: 0.1px;
+    line-height: 1.2;
+  }
+  .price-delta.down {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+  .price-delta.up {
+    background: var(--danger-dim);
+    color: var(--danger);
+    border: 1px solid rgba(255, 93, 108, 0.38);
+  }
+  .price-delta.same {
+    background: rgba(142, 165, 178, 0.12);
+    color: var(--muted);
+    border: 1px solid rgba(142, 165, 178, 0.25);
+  }
+  .tag.new-item {
+    background: var(--blue-dim);
+    color: var(--blue);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+    background: #122833; color: var(--text);
+    border: 1px solid var(--accent-border);
+    padding: 9px 16px; border-radius: 999px;
+    font-size: 0.85rem; font-weight: 600;
+    z-index: 250; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-left">
+    <button class="icon-btn" id="btnOpenDrawer" aria-label="Abrir menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
+      <span>COMPARAAÍ</span>
+      <span class="badge-v" data-version-badge>v83-Index.beta</span>
+    </div>
+  </div>
+  <button class="btn-refresh" id="btnRefreshApp">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    Atualizar
+  </button>
+</header>
+
+<div id="updateBanner">
+  <span id="updateBannerText" style="font-size:0.86rem;font-weight:600;color:#d6fff0;">Nova versão disponível!</span>
+  <button class="btn-primary" id="btnApplyUpdate" style="padding:6px 12px;font-size:0.8rem;">Atualizar</button>
+</div>
+
+<!-- Drawer -->
+<div id="drawerBackdrop"></div>
+<aside id="drawer">
+  <div class="drawer-head">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
+      <span>COMPARAAÍ</span>
+      <span class="badge-v" data-version-badge>v83-Index.beta</span>
+    </div>
+    <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <button class="nav-item active" data-screen="list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 12l2.5 2.5L16 9"/></svg>
+      Lista de compras
+    </button>
+    <button class="nav-item" data-screen="quick">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Álbum rápido
+    </button>
+    <button class="nav-item" data-screen="catalog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      Catálogo de produtos
+    </button>
+    <button class="nav-item" data-screen="register">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      Cadastro de produtos
+    </button>
+    <button class="nav-item" data-screen="flyers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      Leitura de encarte
+    </button>
+    <button class="nav-item" data-screen="news">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+      Novidades
+      <span class="tag cat" style="margin-left:auto;">Beta</span>
+    </button>
+    <button class="nav-item" data-screen="nearby">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11.5a7 7 0 0 1 14 0C19 15.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      Mercados Próximos
+    </button>
+    <div class="nav-sep"></div>
+    <button class="nav-item" data-screen="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+      Histórico de compras
+    </button>
+  </nav>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v83-Index.beta</div>
+</aside>
+
+<main>
+  <!-- SCREEN: LISTA DE COMPRAS -->
+  <section id="screen-list" class="screen active">
+    <div class="search-bar">
+      <svg class="s-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="text" id="listSearch" placeholder="Buscar e ir para o item...">
+      <button class="mic-btn" id="micSearchBtn" title="Buscar por voz" aria-label="Buscar por voz"></button>
+    </div>
+
+    <div class="row-between">
+      <div class="seg-ctrl">
+        <button class="seg-btn active" data-view="checklist">Checklist</button>
+        <button class="seg-btn" data-view="table">Tabela</button>
+      </div>
+      <button class="btn-primary" id="btnGoRegister">+ Adicionar Produto</button>
+    </div>
+
+    <div class="pill-row" id="filterPills">
+      <button class="pill active" data-filter="all">Todos</button>
+      <button class="pill" data-filter="checked">Marcados</button>
+      <button class="pill" data-filter="pending">Pendentes</button>
+    </div>
+
+    <!-- Symmetrical Quick Actions Bar -->
+    <div class="quick-actions">
+      <button class="qa-pill save" id="btnSavePurchase">Salvar compra</button>
+      <button class="qa-pill warn" id="btnUncheckAll">Desmarcar tudo</button>
+      <button class="qa-pill danger" id="btnClearList">Limpar lista</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Resumo da Lista</div>
+      <p class="card-sub" id="summarySub">Nenhum item adicionado ainda</p>
+      <div class="summary-box">
+        <span style="color:var(--muted);font-size:0.9rem;">Total estimado da lista</span>
+        <span class="summary-val" id="summaryTotal">R$ 0,00</span>
+      </div>
+      <div class="budget-box" id="budgetBox">
+        <div class="budget-head">
+          <span class="budget-label">Meta de gasto</span>
+          <div class="budget-input-wrap">
+            <span>R$</span>
+            <input type="number" id="budgetGoalInput" step="0.01" min="0" placeholder="0,00" inputmode="decimal" aria-label="Meta de gasto em reais">
+          </div>
+        </div>
+        <div class="budget-track" id="budgetTrack" style="display:none;">
+          <div class="budget-fill" id="budgetFill"></div>
+        </div>
+        <div class="budget-foot" id="budgetFoot">
+          <span id="budgetStatusText">Defina uma meta para acompanhar seus gastos</span>
+          <span id="budgetPctText"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="listContainer"></div>
+  </section>
+
+  <!-- SCREEN: ÁLBUM RÁPIDO (Expandable Categories) -->
+  <section id="screen-quick" class="screen">
+    <div class="card" style="padding:12px 14px;">
+      <div class="row-between" style="margin-bottom:4px;">
+        <div class="card-title" style="margin:0;">Álbum rápido</div>
+        <span class="badge-v" id="quickTotalBadge">280 itens</span>
+      </div>
+      <p class="card-sub">Toque em uma categoria para expandir e adicionar produtos à lista. Esta base também alimenta a leitura de encartes.</p>
+    </div>
+
+    <div class="search-bar">
+      <svg class="s-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="text" id="quickSearch" placeholder="Buscar no álbum rápido...">
+      <button class="mic-btn" id="micQuickBtn" title="Buscar por voz" aria-label="Buscar por voz"></button>
+    </div>
+
+    <div class="quick-accordions" id="quickAccordions"></div>
+  </section>
+
+  <!-- SCREEN: CATÁLOGO DE PRODUTOS -->
+  <section id="screen-catalog" class="screen">
+    <div class="card" style="padding:12px 14px;">
+      <div class="row-between" style="margin-bottom:4px;">
+        <div class="card-title" style="margin:0;">Catálogo de produtos</div>
+        <span class="badge-v" id="catalogCountBadge">0 itens</span>
+      </div>
+      <p class="card-sub">Exclusivo para itens editados ou cadastrados por você, com edição, exclusão e filtro por mercado.</p>
+    </div>
+
+    <div class="search-bar">
+      <svg class="s-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="text" id="catalogSearch" placeholder="Filtrar catálogo...">
+      <button class="mic-btn" id="micCatalogBtn" title="Buscar por voz" aria-label="Buscar por voz"></button>
+    </div>
+
+    <div class="pill-row" id="catalogMarketPills"></div>
+
+    <div class="cat-visual-list" id="catalogList"></div>
+  </section>
+
+  <!-- SCREEN: CADASTRO DE PRODUTOS -->
+  <section id="screen-register" class="screen">
+    <div class="card">
+      <div class="card-title">Cadastro de Produto</div>
+      <p class="card-sub" style="margin-bottom:12px;">Adicione um item ao catálogo e, se quiser, já inclua na lista de compras.</p>
+      <div class="field">
+        <label>Nome do produto</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="input" id="regName" placeholder="Ex.: Arroz branco 5kg">
+          <button class="mic-btn" id="micRegBtn" type="button" title="Ditar nome" aria-label="Ditar nome"></button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>Categoria</label>
+          <select id="regCat">
+            <option>Mercearia e Alimentos Secos</option>
+            <option>Açougue, Aves e Peixaria</option>
+            <option>Frios, Embutidos e Laticínios</option>
+            <option>Congelados</option>
+            <option>Hortifrúti</option>
+            <option>Padaria e Café da Manhã</option>
+            <option>Confeitaria e Sobremesas</option>
+            <option>Biscoitos, Doces e Snacks</option>
+            <option>Bebidas</option>
+            <option>Higiene e Cuidados Pessoais</option>
+            <option>Limpeza e Descartáveis</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Unidade</label>
+          <select id="regUnit">
+            <option value="un">Por unidade (un)</option>
+            <option value="kg">Por quilo (kg)</option>
+            <option value="L">Por litro (L)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>Preço de referência (R$)</label>
+          <input class="input" id="regPrice" type="number" step="0.01" min="0" placeholder="0,00">
+        </div>
+        <div class="field">
+          <label>Mercado (opcional)</label>
+          <input class="input" id="regMarket" list="marketsDatalist" placeholder="Ex.: Fort Atacadista">
+        </div>
+      </div>
+      <datalist id="marketsDatalist"></datalist>
+      <div style="display:flex;gap:10px;margin-top:6px;">
+        <button class="btn-primary" id="btnSaveProduct" style="flex:1;justify-content:center;">Salvar e adicionar à lista</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN: LEITURA DE ENCARTE (BETA) -->
+  <section id="screen-flyers" class="screen">
+    <div class="card">
+      <div class="row-between" style="margin-bottom:6px;">
+        <div class="card-title" style="margin:0;">Leitura de encarte</div>
+        <button class="btn-sm del" id="btnResetFlyerTop" title="Reiniciar verificação">Reiniciar</button>
+      </div>
+      <div id="pendingFlyerSourceBanner" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--blue-dim);border:1px solid rgba(56,189,248,0.35);color:var(--blue);font-size:0.78rem;font-weight:600;margin-bottom:10px;">
+        <span id="pendingFlyerSourceText" style="min-width:0;overflow:hidden;text-overflow:ellipsis;"></span>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <a id="pendingFlyerSourceLink" class="btn-sm" style="text-decoration:none;color:var(--text);" href="#" target="_blank" rel="noopener">Abrir</a>
+          <button class="btn-sm" id="btnClearPendingFlyerSource" type="button">✕</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--warn-dim);border:1px solid rgba(245,185,66,0.35);color:var(--warn);font-size:0.8rem;font-weight:600;margin-bottom:10px;">
+        <span>⚠️</span>
+        <span>Esta ferramenta precisa de conexão com a internet para funcionar.</span>
+      </div>
+
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+        <label class="btn-outline" style="cursor:pointer;">
+          Tirar foto
+          <input type="file" id="flyerCameraInput" accept="image/*" capture="environment" hidden>
+        </label>
+        <label class="btn-outline" style="cursor:pointer;">
+          Carregar foto
+          <input type="file" id="flyerGalleryInput" accept="image/*" hidden>
+        </label>
+      </div>
+
+      <div id="apiKeyBox" class="field" style="display:flex;margin-top:12px;">
+        <label>Chave da API (salva apenas neste aparelho)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="geminiApiKey" type="password" autocomplete="off" data-lpignore="true" placeholder="Cole sua chave da API Gemini">
+          <button class="btn-outline" id="btnSaveApiKey" type="button">Salvar</button>
+        </div>
+      </div>
+
+      <img id="flyerPreview" class="flyer-preview" alt="Prévia do encarte">
+      <canvas id="flyerGridCanvas" class="flyer-canvas-preview"></canvas>
+      <div id="ocrStatus" class="card-sub" style="margin-top:10px;"></div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>Ou teste colando texto bruto do encarte (opcional)</label>
+        <textarea id="flyerManualText" rows="3" placeholder="Ex.: OFERTA MARCAS 19,99 leite condensado creme de leite macar R$ 5,49 extrato de tomate..."></textarea>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" id="btnProcessFlyerText" style="flex:1;justify-content:center;">Identificar nomes</button>
+        <button class="btn-outline" id="btnResetFlyer" type="button">Limpar</button>
+      </div>
+    </div>
+
+    <div class="card" id="ocrResultsCard" style="display:none;">
+      <div class="row-between">
+        <div class="card-title" style="margin:0;">Produtos identificados</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge-v" id="ocrCountBadge">0 itens</span>
+          <button class="btn-sm" id="btnResetFlyerResults" type="button">Zerar</button>
+        </div>
+      </div>
+      <div id="ocrResultsList" style="margin-top:10px;"></div>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="btn-primary" id="btnAddOcrToList" style="flex:1;justify-content:center;">Adicionar à lista</button>
+        <button class="btn-outline" id="btnAddOcrToCatalog" style="flex:1;">Salvar no catálogo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN: NOVIDADES (BETA) -->
+  <section id="screen-news" class="screen">
+    <div class="card" style="padding:12px 14px;">
+      <div class="row-between" style="margin-bottom:8px;flex-wrap:nowrap;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <div class="card-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Novidades e Promoções</div>
+          <span class="badge-v" id="newsStatusBadge" style="white-space:nowrap;flex-shrink:0;">Pronto</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="icon-btn" id="btnToggleNewsConfig" type="button" title="Configurações" aria-label="Configurações" style="width:34px;height:34px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="btn-outline" id="btnCheckNewsNow" type="button" style="padding:7px 11px;font-size:0.8rem;">Atualizar</button>
+        </div>
+      </div>
+      <div id="newsLastCheck" class="card-sub" style="margin:0;"></div>
+    </div>
+
+    <!-- Configurações recolhíveis (chave da API + cadastro de sites) -->
+    <div id="newsConfigPanel" style="display:none;">
+      <div class="card">
+        <p class="card-sub" style="margin-bottom:10px;">Cadastre os sites de ofertas dos mercados. A ferramenta verifica novidades e extrai promoções automaticamente usando a API.</p>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--warn-dim);border:1px solid rgba(245,185,66,0.35);color:var(--warn);font-size:0.8rem;font-weight:600;margin-bottom:12px;">
+          <span>⚠️</span>
+          <span>Esta ferramenta precisa de conexão com a internet e de uma chave da API própria configurada abaixo.</span>
+        </div>
+
+        <div id="newsApiKeyBox" class="field" style="display:flex;margin-bottom:12px;">
+          <label>Chave da API de Novidades (salva apenas neste aparelho)</label>
+          <div style="display:flex;gap:8px;">
+            <input class="input" id="newsGeminiApiKey" type="password" autocomplete="off" data-lpignore="true" placeholder="Cole a chave da API para Novidades">
+            <button class="btn-outline" id="btnSaveNewsApiKey" type="button">Salvar</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field" style="margin-bottom:8px;">
+            <label>Mercado</label>
+            <input class="input" id="newsMarketInput" list="marketsDatalist" placeholder="Ex.: Fort Atacadista">
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Horário automático</label>
+            <input class="input" id="newsScheduleTime" type="time" value="08:00">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>URL da página de ofertas / encarte</label>
+          <input class="input" id="newsUrlInput" type="url" placeholder="https://...">
+        </div>
+        <button class="btn-primary" id="btnAddNewsSite" type="button" style="width:100%;justify-content:center;">+ Cadastrar site</button>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <div class="card-title" style="margin:0;">Sites monitorados</div>
+          <span class="badge-v" id="newsSitesCount">0</span>
+        </div>
+        <div id="newsSitesList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:8px;">
+        <div class="card-title" style="margin:0;">Promoções encontradas</div>
+        <button class="btn-sm" id="btnClearNewsItems" type="button">Limpar</button>
+      </div>
+      <div id="newsItemsList"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN: MERCADOS PRÓXIMOS -->
+  <section id="screen-nearby" class="screen">
+    <div class="card" style="padding:12px 14px;">
+      <div class="row-between" style="margin-bottom:6px;">
+        <div class="card-title" style="margin:0;">Mercados Próximos</div>
+        <span class="badge-v" id="nearbyCountBadge">0 locais</span>
+      </div>
+      <p class="card-sub">Localize mercados no raio escolhido (5, 10 ou 15 km), acesse o site para conferir e copie ou cadastre o link direto em Novidades.</p>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="seg-ctrl" id="nearbyRadiusCtrl">
+          <button class="seg-btn active" type="button" data-radius="5">5 km</button>
+          <button class="seg-btn" type="button" data-radius="10">10 km</button>
+          <button class="seg-btn" type="button" data-radius="15">15 km</button>
+        </div>
+        <button class="btn-primary" id="btnSearchNearby" type="button">Buscar mercados</button>
+      </div>
+
+      <div class="field" style="margin-bottom:10px;">
+        <label>Chave da API Gemini (opcional para enriquecer sites oficiais/encartes)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="nearbyApiKeyInput" type="password" autocomplete="off" data-lpignore="true" placeholder="Usa a chave de Novidades ou cole aqui">
+          <button class="btn-outline" id="btnSaveNearbyApiKey" type="button">Salvar</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <label>Localização de referência (ou use GPS)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="nearbyLocationInput" type="text" placeholder="Ex.: Brusque, SC">
+          <button class="btn-outline" id="btnUseGpsNearby" type="button">GPS</button>
+        </div>
+      </div>
+      <div id="nearbyStatus" class="card-sub" style="margin-top:10px;">Pronto para buscar mercados próximos.</div>
+    </div>
+
+    <div id="nearbyResultsList"></div>
+  </section>
+
+  <!-- SCREEN: HISTÓRICO DE COMPRAS -->
+  <section id="screen-history" class="screen">
+    <div class="card">
+      <div class="card-title">Histórico de compras</div>
+      <p class="card-sub">Compras salvas pelo botão "Salvar compra" na lista.</p>
+    </div>
+    <div id="historyList"></div>
+  </section>
+</main>
+
+<footer class="app-foot">
+  <div>
+    <div style="color:var(--muted);font-size:0.78rem;">Total Real (Marcados)</div>
+    <div class="foot-val" id="footCheckedTotal">R$ 0,00</div>
+  </div>
+  <div style="text-align:right;">
+    <div style="font-weight:700;font-size:0.9rem;" id="footCount">0 / 0 marcados</div>
+    <div style="color:var(--muted);font-size:0.78rem;" id="footRefTotal">Ref. lista: R$ 0,00</div>
+  </div>
+</footer>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-brand" id="confirmTitle">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
+      <span>COMPARAAÍ</span>
+    </div>
+    <p class="modal-msg" id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button class="btn-outline" id="confirmCancel">Cancelar</button>
+      <button class="btn-primary" id="confirmOk" style="background:var(--danger);color:#fff;">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Edit Catalog Product Modal -->
+<div class="modal-backdrop" id="editCatalogModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editCatalogTitle" style="max-width:400px;">
+    <div class="modal-brand" id="editCatalogTitle">
+      <span>Editar produto do catálogo</span>
+    </div>
+    <input type="hidden" id="editCatId">
+    <div class="field">
+      <label>Nome do produto</label>
+      <input class="input" id="editCatName" type="text">
+    </div>
+    <div class="modal-field-row">
+      <div class="field">
+        <label>Categoria</label>
+        <select id="editCatCategory">
+          <option>Mercearia e Alimentos Secos</option>
+          <option>Açougue, Aves e Peixaria</option>
+          <option>Frios, Embutidos e Laticínios</option>
+          <option>Congelados</option>
+          <option>Hortifrúti</option>
+          <option>Padaria e Café da Manhã</option>
+          <option>Confeitaria e Sobremesas</option>
+          <option>Biscoitos, Doces e Snacks</option>
+          <option>Bebidas</option>
+          <option>Higiene e Cuidados Pessoais</option>
+          <option>Limpeza e Descartáveis</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Unidade</label>
+        <select id="editCatUnit">
+          <option value="un">Por unidade (un)</option>
+          <option value="kg">Por quilo (kg)</option>
+          <option value="L">Por litro (L)</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-field-row">
+      <div class="field">
+        <label>Preço de referência (R$)</label>
+        <input class="input" id="editCatPrice" type="number" step="0.01" min="0">
+      </div>
+      <div class="field">
+        <label>Mercado</label>
+        <input class="input" id="editCatMarket" list="marketsDatalist" placeholder="Ex.: Fort Atacadista">
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:8px;">
+      <button class="btn-outline" id="editCatCancel" type="button">Cancelar</button>
+      <button class="btn-primary" id="editCatSave" type="button">Salvar edição</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit List Item Modal (v56) -->
+<div class="modal-backdrop" id="editListModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editListTitle" style="max-width:400px;">
+    <div class="modal-brand" id="editListTitle">
+      <span>Editar item da lista</span>
+    </div>
+    <input type="hidden" id="editListId">
+    <div id="editListNameDisplay" style="font-weight:700;font-size:1.02rem;margin-bottom:12px;color:var(--text);"></div>
+    <div class="modal-field-row">
+      <div class="field">
+        <label>Preço unitário (R$)</label>
+        <input class="input" id="editListPrice" type="number" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Unidade</label>
+        <select id="editListUnit">
+          <option value="un">Por unidade (un)</option>
+          <option value="kg">Por quilo (kg)</option>
+          <option value="L">Por litro (L)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Mercado (opcional)</label>
+      <input class="input" id="editListMarket" list="marketsDatalist" placeholder="Ex.: Fort Atacadista">
+    </div>
+    <div class="modal-actions" style="margin-top:8px;">
+      <button class="btn-outline" id="editListCancel" type="button">Cancelar</button>
+      <button class="btn-primary" id="editListSave" type="button">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const APP_VERSION = 'v83-Index.beta';
+const STORAGE_KEY = 'comparaai_state_v83';
+
+const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
+const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>`;
+
+const QUICK_BASE_ITEMS = [
+  {
+    "name": "Arroz",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Feijão",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Lentilha",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Macarrão",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Fettuccine",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Macarrão instantâneo",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Massa de lasanha",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Massa caseira",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Massa de pastel",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Farinha de trigo",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Farinha de mandioca",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Fubá",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Polentina",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Farofa temperada",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Aveia",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Farelo de aveia",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Óleo de soja",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Óleo de girassol",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Azeite",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Gordura vegetal",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Açúcar",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Sal",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Café em pó",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Café em cápsula",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Café solúvel",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Extrato de tomate",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Molho de tomate",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Passata de tomate",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Tomate triturado",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Tomate seco",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Maionese",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Catchup",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Mostarda",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Molho de alho",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Molho de pimenta",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Molho shoyu",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Molho barbecue",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Caldo em pó",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Alho triturado",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Milho em conserva",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Ervilha em conserva",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Dueto (milho e ervilha)",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Seleta de legumes",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Palmito",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Pepino em conserva",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Azeitona verde",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Ovos de codorna em conserva",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Pêssego em calda",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Figo doce / Cereja em conserva",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Carvão vegetal",
+    "icon": "🛒",
+    "category": "Mercearia e Alimentos Secos",
+    "unit": "un"
+  },
+  {
+    "name": "Contrafilé bovino",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Capa de contrafilé",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Coxão mole bovino",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Coxão de fora bovino",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Alcatra bovina",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Picanha bovina",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Maminha bovina",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Chuleta bovina",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Entrecôte bovino",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Cupim bovino",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Paleta bovina",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Filé americano bovino",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Filé mignon suíno",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Costela suína",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Paleta ou pernil suíno",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Pernil suíno",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Bisteca suína",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Copa de lombo suíno",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Toucinho fresco",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Paleta de cordeiro",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Coxinha da asa",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Meio da asa de frango",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Sobrecoxa de frango",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Filezinho sassami",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Filé de peito de frango",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Coração de frango",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Ave temperada",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Marreco recheado",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Filé de tilápia",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Filé de salmão",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Camarão",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Ovos",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "un"
+  },
+  {
+    "name": "Leite",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "L"
+  },
+  {
+    "name": "Leite em pó",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Leite fermentado",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "L"
+  },
+  {
+    "name": "Bebida láctea",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Iogurte",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Petit suisse",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Manteiga",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Margarina",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Nata",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Creme de leite",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Creme culinário",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Requeijão cremoso",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Cream cheese",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Creme quark",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Creme de ricota",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Ricota fresca",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Queijo mussarela",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Queijo prato",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Queijo provolone",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Queijo coalho",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Queijo coalho temperado",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Queijo colonial",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Queijo tipo brie",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Queijo processado sabor cheddar",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Presunto",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Apresuntado",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Peito de peru fatiado",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Peito de frango defumado",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Lanche (frios/peça)",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Mortadela",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Salame",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Salame snack",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Linguiça calabresa",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Linguiça toscana",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Linguiça suína para churrasco",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Linguiça de pernil",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Linguiça fininha defumada",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Salsicha hot dog",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Bacon em cubos",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Bacon de paleta",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Tender",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Patê",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Batata congelada",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Polenta congelada",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Anéis de cebola congelados",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Ervilha congelada",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Morango congelado",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Açaí",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Sorvete",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Pão de queijo congelado",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Waffle congelado",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Filezinho de frango empanado",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Tirinha de frango empanada",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Mini chicken de frango",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Tekitos",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Steak de frango",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Empanado de frango steak",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Hambúrguer congelado",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Almôndega bovina",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Pão com linguiça gourmet",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Torta doce congelada",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Petit gateau",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Alho",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Cebola",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Batata",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Batata doce",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Tomate",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Cenoura",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Beterraba",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Chuchu",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Abobrinha",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Abóbora itália",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Pepino",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Pimentão",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Alface",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "un"
+  },
+  {
+    "name": "Rúcula",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "un"
+  },
+  {
+    "name": "Couve",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "un"
+  },
+  {
+    "name": "Repolho",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Brócolis",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "un"
+  },
+  {
+    "name": "Couve-flor",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "un"
+  },
+  {
+    "name": "Cheiro-verde",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "un"
+  },
+  {
+    "name": "Banana",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Maçã",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Laranja",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Limão",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Mamão",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Melancia",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Melão",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Abacaxi",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "un"
+  },
+  {
+    "name": "Manga",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Uva",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Pera",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Pêssego",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Goiaba",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Abacate",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Ameixa vermelha",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Coco verde",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "un"
+  },
+  {
+    "name": "Morango (bandeja)",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "un"
+  },
+  {
+    "name": "Frutas cristalizadas",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Uva-passa",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Ameixa seca",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Tâmara",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Pão",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Bisnaguinha",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Pão caseirinho",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Pão para hot dog",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Pão para hambúrguer",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Pão torta fria",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Pão de alho",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Torrada",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Cereal matinal",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Granola",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Mingau",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Farinha láctea",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Barra de cereal",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Barra de proteína",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Pasta de amendoim",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Panettone",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Chocotone",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Rosca doce",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Leite condensado",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Doce de leite",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Creme de avelã",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Achocolatado",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Fermento químico em pó",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Amido de milho",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Coco ralado",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Leite de coco",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Cobertura fracionada",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Mistura para bolo",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Pudim em pó",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Gelatina em pó",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Sobremesa láctea",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Doce de fruta",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Canudinhos para rechear",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Casquinha para sorvete",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Suspiro",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  },
+  {
+    "name": "Biscoito recheado",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Biscoito água e sal",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Biscoito maisena",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Biscoito doce",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Biscoito folhado",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Wafer",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Cookies",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Salgadinho de milho",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Batata chips",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Batata palha",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Amendoim salgado",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Mix de amendoim",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Barra de chocolate",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Bombom",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Bis",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Pão de mel",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Bolinho pronto",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Paçoca",
+    "icon": "🍪",
+    "category": "Biscoitos, Doces e Snacks",
+    "unit": "un"
+  },
+  {
+    "name": "Água mineral",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "L"
+  },
+  {
+    "name": "Água de coco",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "L"
+  },
+  {
+    "name": "Água tônica",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "un"
+  },
+  {
+    "name": "Suco integral",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "L"
+  },
+  {
+    "name": "Suco de laranja integral",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "L"
+  },
+  {
+    "name": "Suco em lata",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "un"
+  },
+  {
+    "name": "Néctar de laranja",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "un"
+  },
+  {
+    "name": "Refresco em pó",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "un"
+  },
+  {
+    "name": "Refrigerante",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "L"
+  },
+  {
+    "name": "Isotônico",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "un"
+  },
+  {
+    "name": "Bebida energética",
+    "icon": "🥤",
+    "category": "Bebidas",
+    "unit": "un"
+  },
+  {
+    "name": "Fralda",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Papel higiênico",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Sabonete",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Sabonete líquido",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Creme dental",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Antisséptico bucal",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Escova dental",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Desodorante",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Shampoo e condicionador",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Toalha umedecida",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Aparelho de barbear",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Carga de aparelho de barbear",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Espuma de barbear",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Absorvente",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Protetor diário",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Creme facial",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Água micelar",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Protetor solar",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Bronzeador",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Escova de cabelo",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Repelente",
+    "icon": "🧴",
+    "category": "Higiene e Cuidados Pessoais",
+    "unit": "un"
+  },
+  {
+    "name": "Lava roupas",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "un"
+  },
+  {
+    "name": "Sabão em barra",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "un"
+  },
+  {
+    "name": "Amaciante",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "L"
+  },
+  {
+    "name": "Alvejante",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "un"
+  },
+  {
+    "name": "Tira manchas",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "un"
+  },
+  {
+    "name": "Água sanitária",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "L"
+  },
+  {
+    "name": "Desinfetante",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "L"
+  },
+  {
+    "name": "Lava louças líquido",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "un"
+  },
+  {
+    "name": "Inseticida",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "un"
+  },
+  {
+    "name": "Papel toalha",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "un"
+  },
+  {
+    "name": "Papel alumínio",
+    "icon": "🧹",
+    "category": "Limpeza e Descartáveis",
+    "unit": "un"
+  },
+  {
+    "name": "Abóbora cabotiá",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Abóbora seca",
+    "icon": "🥦",
+    "category": "Hortifrúti",
+    "unit": "kg"
+  },
+  {
+    "name": "Costela de cordeiro",
+    "icon": "🥩",
+    "category": "Açougue, Aves e Peixaria",
+    "unit": "kg"
+  },
+  {
+    "name": "Linguiça campeira",
+    "icon": "🧀",
+    "category": "Frios, Embutidos e Laticínios",
+    "unit": "un"
+  },
+  {
+    "name": "Pão francês",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Pão de queijo",
+    "icon": "🍞",
+    "category": "Padaria e Café da Manhã",
+    "unit": "un"
+  },
+  {
+    "name": "Pizza",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Mini coxinha",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Pastel",
+    "icon": "❄️",
+    "category": "Congelados",
+    "unit": "un"
+  },
+  {
+    "name": "Brownie",
+    "icon": "🧁",
+    "category": "Confeitaria e Sobremesas",
+    "unit": "un"
+  }
+];
+
+const CATEGORY_ORDER = [
+  "Mercearia e Alimentos Secos",
+  "Açougue, Aves e Peixaria",
+  "Frios, Embutidos e Laticínios",
+  "Congelados",
+  "Hortifrúti",
+  "Padaria e Café da Manhã",
+  "Confeitaria e Sobremesas",
+  "Biscoitos, Doces e Snacks",
+  "Bebidas",
+  "Higiene e Cuidados Pessoais",
+  "Limpeza e Descartáveis"
+];
+
+let state = loadState();
+let currentFilter = 'all';
+let currentView = 'checklist';
+let currentCatalogMarket = 'all';
+let ocrCandidates = [];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v82') || localStorage.getItem('comparaai_state_v81') || localStorage.getItem('comparaai_state_v80') || localStorage.getItem('comparaai_state_v78') || localStorage.getItem('comparaai_state_v77') || localStorage.getItem('comparaai_state_v76') || localStorage.getItem('comparaai_state_v75') || localStorage.getItem('comparaai_state_v74') || localStorage.getItem('comparaai_state_v73') || localStorage.getItem('comparaai_state_v72') || localStorage.getItem('comparaai_state_v71') || localStorage.getItem('comparaai_state_v70') || localStorage.getItem('comparaai_state_v69') || localStorage.getItem('comparaai_state_v68') || localStorage.getItem('comparaai_state_v67') || localStorage.getItem('comparaai_state_v66') || localStorage.getItem('comparaai_state_v65') || localStorage.getItem('comparaai_state_v64') || localStorage.getItem('comparaai_state_v63') || localStorage.getItem('comparaai_state_v62') || localStorage.getItem('comparaai_state_v61') || localStorage.getItem('comparaai_state_v60') || localStorage.getItem('comparaai_state_v59') || localStorage.getItem('comparaai_state_v58') || localStorage.getItem('comparaai_state_v57') || localStorage.getItem('comparaai_state_v56') || localStorage.getItem('comparaai_state_v55') || localStorage.getItem('comparaai_state_v54') || localStorage.getItem('comparaai_state_v53') || localStorage.getItem('comparaai_state_v52');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        list: Array.isArray(parsed.list) ? parsed.list : [],
+        catalog: Array.isArray(parsed.catalog) ? parsed.catalog.filter(x => x && (x.edited || x.userEdited || x.custom)) : [],
+        history: Array.isArray(parsed.history) ? parsed.history : [],
+        budgetGoal: Number(parsed.budgetGoal) > 0 ? Number(parsed.budgetGoal) : 0,
+        newsSites: Array.isArray(parsed.newsSites) ? parsed.newsSites : [],
+        newsItems: Array.isArray(parsed.newsItems) ? parsed.newsItems : [],
+        newsSnapshots: (parsed.newsSnapshots && typeof parsed.newsSnapshots === 'object') ? parsed.newsSnapshots : {},
+        newsScheduleTime: parsed.newsScheduleTime || '08:00',
+        newsLastCheck: parsed.newsLastCheck || ''
+      };
+    }
+  } catch (e) {}
+  return {
+    list: [],
+    catalog: [],
+    history: [],
+    budgetGoal: 0,
+    newsSites: [],
+    newsItems: [],
+    newsSnapshots: {},
+    newsScheduleTime: '08:00',
+    newsLastCheck: ''
+  };
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function applyVersion() {
+  document.title = `COMPARAAÍ · ${APP_VERSION}`;
+  document.querySelectorAll('[data-version-badge]').forEach(el => el.textContent = APP_VERSION);
+  const foot = document.getElementById('drawerFoot');
+  if (foot) foot.textContent = `COMPARAAÍ · ${APP_VERSION}`;
+  const bannerTxt = document.getElementById('updateBannerText');
+  if (bannerTxt) bannerTxt.textContent = `Nova versão ${APP_VERSION} disponível!`;
+  const qBadge = document.getElementById('quickTotalBadge');
+  if (qBadge) qBadge.textContent = pluralItem(QUICK_BASE_ITEMS.length);
+}
+
+function formatBRL(n) {
+  return (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+function pluralItem(n) {
+  return `${n} ${n === 1 ? 'item' : 'itens'}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* Custom Confirm Modal (replaces native confirm()) */
+function appConfirm(message, okLabel = 'Excluir') {
+  return new Promise(resolve => {
+    const modal = document.getElementById('confirmModal');
+    const msgEl = document.getElementById('confirmMessage');
+    const btnOk = document.getElementById('confirmOk');
+    const btnCancel = document.getElementById('confirmCancel');
+    msgEl.textContent = message;
+    btnOk.textContent = okLabel;
+    modal.classList.add('open');
+
+    const cleanup = (val) => {
+      modal.classList.remove('open');
+      btnOk.onclick = null;
+      btnCancel.onclick = null;
+      modal.onclick = null;
+      document.removeEventListener('keydown', onKey);
+      resolve(val);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') cleanup(false); };
+    btnOk.onclick = () => cleanup(true);
+    btnCancel.onclick = () => cleanup(false);
+    modal.onclick = (e) => { if (e.target === modal) cleanup(false); };
+    document.addEventListener('keydown', onKey);
+  });
+}
+
+/* Navigation */
+function navigateTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${screen}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.screen === screen));
+  document.body.classList.toggle('in-subscreen', screen !== 'list');
+  closeDrawer();
+  if (screen === 'quick') renderQuickAccordions();
+  if (screen === 'catalog') renderCatalog();
+  if (screen === 'history') renderHistory();
+  if (screen === 'news') renderNews();
+  if (screen === 'flyers') renderPendingFlyerSource();
+  if (screen === 'nearby') renderNearbyScreen();
+  if (screen === 'list') renderList();
+}
+
+function openDrawer() {
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawerBackdrop').classList.add('open');
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerBackdrop').classList.remove('open');
+}
+
+/* Render List */
+function renderList() {
+  const q = document.getElementById('listSearch').value.trim().toLowerCase();
+  const filtered = state.list.filter(item => {
+    if (q && !item.name.toLowerCase().includes(q)) return false;
+    if (currentFilter === 'checked') return item.checked;
+    if (currentFilter === 'pending') return !item.checked;
+    return true;
+  });
+
+  const totalEst = state.list.reduce((acc, i) => acc + i.qty * i.price, 0);
+  const checkedItems = state.list.filter(i => i.checked);
+  const totalChecked = checkedItems.reduce((acc, i) => acc + i.qty * i.price, 0);
+
+  document.getElementById('summaryTotal').textContent = formatBRL(totalEst);
+  document.getElementById('summarySub').textContent = state.list.length
+    ? `${pluralItem(state.list.length)} na lista · ${checkedItems.length} marcado(s)`
+    : 'Nenhum item adicionado ainda';
+  document.getElementById('footCheckedTotal').textContent = formatBRL(totalChecked);
+  document.getElementById('footCount').textContent = `${checkedItems.length} / ${state.list.length} marcados`;
+  document.getElementById('footRefTotal').textContent = `Ref. lista: ${formatBRL(totalEst)}`;
+  renderBudgetGoal(totalChecked, totalEst);
+
+  const container = document.getElementById('listContainer');
+  if (!filtered.length) {
+    container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Nenhum item encontrado.</div>`;
+    return;
+  }
+
+  if (currentView === 'table') {
+    container.innerHTML = `
+      <div class="card" style="padding:8px;overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.86rem;">
+          <thead>
+            <tr style="color:var(--muted);border-bottom:1px solid var(--border);text-align:left;">
+              <th style="padding:8px;">✓</th><th style="padding:8px;">Produto</th><th style="padding:8px;">Qtd</th><th style="padding:8px;text-align:right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(item => `
+              <tr style="border-bottom:1px solid rgba(29,53,66,0.5);">
+                <td style="padding:8px;"><input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')"></td>
+                <td style="padding:8px;font-weight:600;cursor:pointer;" onclick="openEditListModal('${item.id}')">${escapeHtml(item.name)}${item.market ? `<div style="font-size:0.72rem;color:var(--accent);font-weight:600;">🏪 ${escapeHtml(item.market)}</div>` : ''}</td>
+                <td style="padding:8px;">${item.qty} ${item.unit}</td>
+                <td style="padding:8px;text-align:right;color:var(--accent);font-weight:700;cursor:pointer;" onclick="openEditListModal('${item.id}')">${formatBRL(item.qty * item.price)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map((item, idx) => `
+    <div class="item-card">
+      <div class="item-top">
+        <label class="item-check-wrap">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')">
+          <span class="item-name">${idx + 1}. ${escapeHtml(item.name)}</span>
+        </label>
+        <div class="item-actions">
+          <button class="btn-sm edit" onclick="openEditListModal('${item.id}')">Editar</button>
+          <button class="btn-sm del" onclick="removeItem('${item.id}')">Excluir</button>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag cat">${escapeHtml(item.category)}</span>
+        <span class="tag unit">Por ${escapeHtml(item.unit)}</span>
+        ${item.market ? `<span class="market-pill">🏪 ${escapeHtml(item.market)}</span>` : ''}
+      </div>
+      <div class="item-bottom">
+        <div class="qty-ctrl">
+          <button onclick="changeQty('${item.id}', -1)">−</button>
+          <span style="font-weight:700;">${item.qty}</span>
+          <button onclick="changeQty('${item.id}', 1)">+</button>
+        </div>
+        <div style="color:var(--muted);font-size:0.82rem;">Unit.: ${formatBRL(item.price)}/${item.unit}</div>
+        <button type="button" class="price-pill" style="cursor:pointer;" onclick="openEditListModal('${item.id}')" title="Editar preço e mercado">${formatBRL(item.qty * item.price)}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.toggleCheck = (id) => {
+  const it = state.list.find(x => x.id === id);
+  if (it) { it.checked = !it.checked; saveState(); renderList(); }
+};
+window.changeQty = (id, delta) => {
+  const it = state.list.find(x => x.id === id);
+  if (it) { it.qty = Math.max(1, it.qty + delta); saveState(); renderList(); }
+};
+window.removeItem = async (id) => {
+  const it = state.list.find(x => x.id === id);
+  if (!it) return;
+  const ok = await appConfirm(`Excluir "${it.name}" da lista?`, 'Excluir');
+  if (!ok) return;
+  state.list = state.list.filter(x => x.id !== id);
+  saveState(); renderList();
+  showToast('Item removido');
+};
+
+
+window.openEditListModal = (id) => {
+  const it = state.list.find(x => x.id === id);
+  if (!it) return;
+  syncMarketsUI();
+  document.getElementById('editListId').value = it.id;
+  document.getElementById('editListNameDisplay').textContent = it.name || '';
+  document.getElementById('editListPrice').value = Number(it.price) > 0 ? Number(it.price) : '';
+  document.getElementById('editListUnit').value = it.unit || 'un';
+  document.getElementById('editListMarket').value = it.market || '';
+  document.getElementById('editListModal').classList.add('open');
+  setTimeout(() => document.getElementById('editListPrice').focus(), 80);
+};
+
+function closeEditListModal() {
+  document.getElementById('editListModal').classList.remove('open');
+}
+
+document.getElementById('editListCancel').onclick = closeEditListModal;
+document.getElementById('editListModal').onclick = (e) => {
+  if (e.target.id === 'editListModal') closeEditListModal();
+};
+document.getElementById('editListSave').onclick = () => {
+  const id = document.getElementById('editListId').value;
+  const it = state.list.find(x => x.id === id);
+  if (!it) return;
+  it.price = parseFloat(document.getElementById('editListPrice').value) || 0;
+  it.unit = document.getElementById('editListUnit').value;
+  it.market = document.getElementById('editListMarket').value.trim();
+  saveState();
+  syncMarketsUI();
+  closeEditListModal();
+  renderList();
+  showToast('Item atualizado');
+};
+
+
+function renderBudgetGoal(totalChecked, totalEst) {
+  const input = document.getElementById('budgetGoalInput');
+  const track = document.getElementById('budgetTrack');
+  const fill = document.getElementById('budgetFill');
+  const statusEl = document.getElementById('budgetStatusText');
+  const pctEl = document.getElementById('budgetPctText');
+  if (!input || !track || !fill || !statusEl || !pctEl) return;
+
+  const goal = Number(state.budgetGoal) || 0;
+  if (document.activeElement !== input) {
+    input.value = goal > 0 ? goal : '';
+  }
+
+  if (goal <= 0) {
+    track.style.display = 'none';
+    statusEl.className = '';
+    statusEl.textContent = 'Defina uma meta para acompanhar seus gastos';
+    pctEl.className = '';
+    pctEl.textContent = '';
+    return;
+  }
+
+  // Usa o total real (marcados) se houver itens marcados; caso contrário, o estimado da lista
+  const baseValue = totalChecked > 0 ? totalChecked : totalEst;
+  const labelRef = totalChecked > 0 ? 'marcados' : 'estimado';
+  const pct = (baseValue / goal) * 100;
+  const diff = goal - baseValue;
+
+  track.style.display = 'block';
+  fill.style.width = `${Math.min(100, Math.max(0, pct)).toFixed(1)}%`;
+  fill.classList.remove('warn', 'over');
+  statusEl.className = '';
+  pctEl.className = '';
+
+  if (diff >= 0) {
+    const cls = pct >= 85 ? 'warn' : 'ok';
+    if (cls === 'warn') fill.classList.add('warn');
+    statusEl.classList.add(cls);
+    pctEl.classList.add(cls);
+    statusEl.textContent = `Restam ${formatBRL(diff)} (${labelRef})`;
+    pctEl.textContent = `${Math.round(pct)}%`;
+  } else {
+    fill.classList.add('over');
+    statusEl.classList.add('over');
+    pctEl.classList.add('over');
+    statusEl.textContent = `Acima da meta em ${formatBRL(Math.abs(diff))} (${labelRef})`;
+    pctEl.textContent = `${Math.round(pct)}%`;
+  }
+}
+
+/* Expandable Quick Album Accordions */
+function renderQuickAccordions() {
+  const q = normalize(document.getElementById('quickSearch').value);
+  const container = document.getElementById('quickAccordions');
+  const html = [];
+
+  for (const cat of CATEGORY_ORDER) {
+    const items = QUICK_BASE_ITEMS
+      .map((item, idx) => ({ ...item, idx }))
+      .filter(item => item.category === cat && (!q || normalize(item.name).includes(q) || normalize(cat).includes(q)));
+
+    if (!items.length) continue;
+    const icon = items[0].icon;
+    const isOpen = Boolean(q);
+    html.push(`
+      <details class="cat-acc"${isOpen ? ' open' : ''}>
+        <summary>
+          <span class="acc-left"><span>${icon}</span><span>${escapeHtml(cat)}</span></span>
+          <span class="acc-right">
+            <span class="badge-v">${pluralItem(items.length)}</span>
+            <span class="acc-chev">▼</span>
+          </span>
+        </summary>
+        <div class="quick-grid-inner">
+          ${items.map(it => `
+            <div class="quick-card" onclick="addFromQuick(${it.idx})">
+              <div class="q-ico">${it.icon}</div>
+              <div class="q-name">${escapeHtml(it.name)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </details>
+    `);
+  }
+
+  container.innerHTML = html.length
+    ? html.join('')
+    : `<div class="card" style="text-align:center;color:var(--muted);">Nenhum produto encontrado no álbum rápido.</div>`;
+}
+
+window.addFromQuick = (idx) => {
+  const item = QUICK_BASE_ITEMS[idx];
+  state.list.unshift({
+    id: crypto.randomUUID(),
+    name: item.name, category: item.category, unit: item.unit,
+    market: '', qty: 1, price: 0, checked: false
+  });
+  saveState();
+  showToast(`${item.name} adicionado à lista`);
+};
+
+function getRegisteredMarkets() {
+  const set = new Set();
+  state.catalog.forEach(x => { if (x.market && x.market.trim()) set.add(x.market.trim()); });
+  state.list.forEach(x => { if (x.market && x.market.trim()) set.add(x.market.trim()); });
+  state.history.forEach(h => { if (h.market && h.market.trim()) set.add(h.market.trim()); });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+function syncMarketsUI() {
+  const markets = getRegisteredMarkets();
+  const dl = document.getElementById('marketsDatalist');
+  if (dl) {
+    dl.innerHTML = markets.map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
+  }
+  const pillsEl = document.getElementById('catalogMarketPills');
+  if (pillsEl) {
+    if (currentCatalogMarket !== 'all' && !markets.includes(currentCatalogMarket)) {
+      currentCatalogMarket = 'all';
+    }
+    const pills = [
+      `<button class="pill ${currentCatalogMarket === 'all' ? 'active' : ''}" data-market="all">Todos os mercados</button>`,
+      ...markets.map(m => `<button class="pill ${currentCatalogMarket === m ? 'active' : ''}" data-market="${escapeHtml(m)}">${escapeHtml(m)}</button>`)
+    ];
+    pillsEl.innerHTML = pills.join('');
+    pillsEl.querySelectorAll('.pill').forEach(p => {
+      p.onclick = () => {
+        currentCatalogMarket = p.dataset.market;
+        renderCatalog();
+      };
+    });
+  }
+}
+
+function renderCatalog() {
+  syncMarketsUI();
+  const q = normalize(document.getElementById('catalogSearch').value);
+  const userCatalog = state.catalog.filter(x => x && (x.edited || x.userEdited || x.custom));
+  const items = userCatalog.filter(x => {
+    if (currentCatalogMarket !== 'all' && (x.market || '').trim() !== currentCatalogMarket) return false;
+    if (!q) return true;
+    return normalize(x.name).includes(q)
+      || normalize(x.category || '').includes(q)
+      || normalize(x.market || '').includes(q);
+  });
+
+  const badge = document.getElementById('catalogCountBadge');
+  if (badge) badge.textContent = pluralItem(items.length);
+
+  document.getElementById('catalogList').innerHTML = items.length
+    ? items.map(it => `
+        <div class="item-card" style="margin:0;">
+          <div class="item-top">
+            <div style="min-width:0;">
+              <div class="item-name">${escapeHtml(it.name)}</div>
+              <div class="tags" style="margin:6px 0 0;">
+                <span class="tag cat">${escapeHtml(it.category || 'Mercearia e Alimentos Secos')}</span>
+                <span class="tag unit">Por ${escapeHtml(it.unit || 'un')}</span>
+                ${it.market ? `<span class="market-pill">🏪 ${escapeHtml(it.market)}</span>` : ''}
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm edit" onclick="openEditCatalogModal('${it.id}')">Editar</button>
+              <button class="btn-sm del" onclick="deleteCatalogItem('${it.id}')">Apagar</button>
+            </div>
+          </div>
+          <div class="item-bottom">
+            <div style="color:var(--muted);font-size:0.82rem;">Ref.: ${formatBRL(it.price || 0)}/${escapeHtml(it.unit || 'un')}</div>
+            <button class="btn-primary" style="padding:6px 12px;font-size:0.8rem;" onclick="addCatalogToList('${it.id}')">+ Lista</button>
+          </div>
+        </div>`).join('')
+    : `<div class="card" style="text-align:center;color:var(--muted);">Nenhum produto editado neste filtro. Cadastre ou edite um item para vê-lo aqui.</div>`;
+}
+
+window.openEditCatalogModal = (id) => {
+  const it = state.catalog.find(x => x.id === id);
+  if (!it) return;
+  document.getElementById('editCatId').value = it.id;
+  document.getElementById('editCatName').value = it.name || '';
+  document.getElementById('editCatCategory').value = it.category || 'Mercearia e Alimentos Secos';
+  document.getElementById('editCatUnit').value = it.unit || 'un';
+  document.getElementById('editCatPrice').value = Number(it.price) || 0;
+  document.getElementById('editCatMarket').value = it.market || '';
+  document.getElementById('editCatalogModal').classList.add('open');
+};
+
+function closeEditCatalogModal() {
+  document.getElementById('editCatalogModal').classList.remove('open');
+}
+
+document.getElementById('editCatCancel').onclick = closeEditCatalogModal;
+document.getElementById('editCatalogModal').onclick = (e) => {
+  if (e.target.id === 'editCatalogModal') closeEditCatalogModal();
+};
+document.getElementById('editCatSave').onclick = () => {
+  const id = document.getElementById('editCatId').value;
+  const name = document.getElementById('editCatName').value.trim();
+  if (!name) { showToast('Digite o nome do produto'); return; }
+  const it = state.catalog.find(x => x.id === id);
+  if (!it) return;
+  it.name = name;
+  it.category = document.getElementById('editCatCategory').value;
+  it.unit = document.getElementById('editCatUnit').value;
+  it.price = parseFloat(document.getElementById('editCatPrice').value) || 0;
+  it.market = document.getElementById('editCatMarket').value.trim();
+  it.edited = true;
+  it.userEdited = true;
+  saveState();
+  closeEditCatalogModal();
+  renderCatalog();
+  showToast('Produto atualizado no catálogo');
+};
+
+window.deleteCatalogItem = async (id) => {
+  const it = state.catalog.find(x => x.id === id);
+  if (!it) return;
+  const ok = await appConfirm(`Apagar "${it.name}" do catálogo?`, 'Apagar');
+  if (!ok) return;
+  state.catalog = state.catalog.filter(x => x.id !== id);
+  saveState();
+  renderCatalog();
+  showToast('Produto apagado do catálogo');
+};
+
+window.addCatalogToList = (id) => {
+  const it = state.catalog.find(x => x.id === id);
+  if (!it) return;
+  state.list.unshift({
+    id: crypto.randomUUID(),
+    name: it.name,
+    category: it.category,
+    unit: it.unit,
+    market: it.market || '',
+    qty: 1,
+    price: it.price || 0,
+    checked: false
+  });
+  saveState();
+  showToast(`${it.name} adicionado à lista`);
+};
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!state.history.length) {
+    el.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Nenhuma compra salva ainda.</div>`;
+    return;
+  }
+  el.innerHTML = state.history.map(h => `
+    <div class="card">
+      <div class="row-between" style="margin:0;">
+        <div>
+          <div style="font-weight:700;">${escapeHtml(h.date)}</div>
+          <div style="font-size:0.8rem;color:var(--muted);">${pluralItem(h.count)}</div>
+        </div>
+        <div class="summary-val" style="font-size:1.1rem;">${formatBRL(h.total)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* Noise Filtering + Longest-Phrase-First Matching */
+const NOISE_WORDS = new Set([
+  'oferta','ofertas','leve','pague','clube','super','mega','promocao','promoção',
+  'kg','un','ml','lt','reais','por','apenas','validade','ate','até','cada','pct',
+  'unid','caixa','pacote','lata','garrafa','novo','mais','marcas','marca','precos',
+  'preço','preco','validos','válidos','enquanto','durarem','estoques','lojas','loja',
+  'atacadista','supermercado','aproveitar','limite','sex','sab','dom','seg','ter','qua','qui'
+]);
+
+function normalize(s) {
+  return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
+  return dp[m][n];
+}
+function getKnowledgeBase() {
+  const map = new Map();
+  QUICK_BASE_ITEMS.forEach(i => map.set(normalize(i.name), i.name));
+  state.catalog.forEach(i => map.set(normalize(i.name), i.name));
+  return Array.from(map.entries())
+    .map(([norm, orig]) => ({ orig, norm }))
+    .sort((a, b) => b.norm.length - a.norm.length);
+}
+
+const OCR_SYNONYMS = [
+  { terms: ['missatela', 'mozarela', 'mussarela', 'fratelli', 'frateli'], target: 'Queijo mussarela' },
+  { terms: ['morango'], target: 'Morango congelado' },
+  { terms: ['linguica', 'calabresa'], target: 'Linguiça calabresa', all: true },
+  { terms: ['bacon', 'cubos'], target: 'Bacon em cubos', all: true },
+  { terms: ['bocon', 'boconsao', 'bacon'], target: 'Bacon em cubos' },
+  { terms: ['tilapia', 'tilopio'], target: 'Filé de tilápia' },
+  { terms: ['oleo', 'soja', 'desaio', 'desoja'], target: 'Óleo de soja', all: true },
+  { terms: ['nectar', 'pioneira'], target: 'Néctar de laranja' },
+  { terms: ['peito', 'frango', 'desfiado'], target: 'Filé de peito de frango', all: true },
+  { terms: ['filezinho', 'frango', 'empanado'], target: 'Empanado de frango steak', all: true },
+  { terms: ['polenta', 'congelada'], target: 'Polenta congelada', all: true },
+  { terms: ['batata', 'congelada'], target: 'Batata congelada', all: true },
+  { terms: ['cupim'], target: 'Cupim bovino', all: true },
+  { terms: ['cofabress', 'catabriesa', 'calabresa', 'calabres'], target: 'Linguiça calabresa' },
+  { terms: ['cosnsoo', 'sao pedro', 'bacon'], target: 'Bacon em cubos' },
+  { terms: ['pegj2ango', '2ango', 'morango'], target: 'Morango congelado' },
+  { terms: ['batata'], target: 'Batata congelada' },
+  { terms: ['di fratelli', 'fratelli', 'litoral'], target: 'Queijo mussarela' },
+  { terms: ['powerade', 'coa45'], target: 'Isotônico' },
+  { terms: ['coca-cola', 'co25'], target: 'Refrigerante' },
+  { terms: ['im fri', 'friboi', 'cupim'], target: 'Cupim bovino' },
+  { terms: ['peito frango', 'copacol'], target: 'Filé de peito de frango' },
+  { terms: ['empanadotar', 'empanado'], target: 'Empanado de frango steak' },
+  { terms: ['coxinha da asa'], target: 'Coxinha da asa' },
+  { terms: ['polenta', 'deutiner', 'deuttner'], target: 'Polenta congelada' },
+  { terms: ['fitezinho', 'sassami'], target: 'Filezinho sassami' },
+  { terms: ['easyehe', 'easychef', 'moran'], target: 'Morango congelado' },
+  { terms: ['oleo', 'ja'], target: 'Óleo de soja', all: true },
+  { terms: ['fry max', 'soya'], target: 'Óleo de soja' },
+  { terms: ['fi', 'fiber'], target: 'Cupim bovino', all: true },
+  { terms: ['sobrecoxa', 'dorsal'], target: 'Sobrecoxa de frango' },
+  { terms: ['gran', 'ave', 'macedo'], target: 'Ave temperada', all: true },
+  { terms: ['eoinsabores', '500ml sabores', 'powes'], target: 'Isotônico' },
+  { terms: ['roma'], target: 'Romã' },
+  { terms: ['caotia', 'cabotia', 'abobora cabotia'], target: 'Abóbora cabotiá' },
+  { terms: ['batata doce'], target: 'Batata doce' },
+  { terms: ['repolho liso', 'repolho'], target: 'Repolho' },
+  { terms: ['ameixa'], target: 'Ameixa vermelha' },
+  { terms: ['pimentao misto', 'pimentao'], target: 'Pimentão' },
+  { terms: ['milho verde', 'milho'], target: 'Milho verde' },
+  { terms: ['maca cantu', 'maca escolinha', 'maca'], target: 'Maçã' },
+  { terms: ['lentilha caldo', 'lentilha'], target: 'Lentilha' },
+  { terms: ['alho triturado', 'sabor nobre', 'lobre'], target: 'Alho triturado' },
+  { terms: ['coco verde', 'melancia baby'], target: 'Coco verde' },
+  { terms: ['melao espanhol', 'melao rei'], target: 'Melão' },
+  { terms: ['pepino comum', 'pepino'], target: 'Pepino' },
+  { terms: ['abobora italia'], target: 'Abóbora itália' },
+  { terms: ['gisnaguinha', 'bisnaguinha'], target: 'Bisnaguinha' },
+  { terms: ['izza', 'pizza carolitas'], target: 'Pizza' },
+  { terms: ['astel', 'pastel carolitas'], target: 'Pastel' },
+  { terms: ['coxinha carolitas', 'mini coxinha'], target: 'Mini coxinha' },
+  { terms: ['brownie carolitas'], target: 'Brownie' },
+  { terms: ['pao france', 'pao frances'], target: 'Pão francês' },
+  { terms: ['vale mineiro', 'pao de queijo'], target: 'Pão de queijo' },
+  { terms: ['requeuao', 'friolack', 'requeijao'], target: 'Requeijão cremoso' },
+  { terms: ['entrecot', 'trecot', 'entrecote'], target: 'Entrecôte bovino' },
+  { terms: ['stela rdeiro', 'cordeiro'], target: 'Costela de cordeiro' },
+  { terms: ['niguica', 'linguica sulita'], target: 'Linguiça campeira' },
+  { terms: ['uvi passa', 'uva passa'], target: 'Uva-passa' }
+];
+
+const GENERIC_BLOCK_IF_COMPOUND = [
+  { generic: 'Batata', compounds: ['Batata congelada', 'Batata doce', 'Batata chips', 'Batata palha'] },
+  { generic: 'Laranja', compounds: ['Néctar de laranja', 'Suco de laranja integral'] },
+  { generic: 'Queijo mussarela', compounds: [] },
+  { generic: 'Presunto', compounds: [] },
+  { generic: 'Mamão', compounds: [] },
+  { generic: 'Melão', compounds: [] }
+];
+
+function extractAndCorrectNames(rawText) {
+  const kb = getKnowledgeBase();
+  const cleaned = (rawText || '')
+    .replace(/r\$\s*\d+[.,]?\d*/gi, ' ')
+    .replace(/\b\d+[.,]?\d*\s*(k?kg|g|ml|l|un|pct)?\b/gi, ' ')
+    .replace(/leo\s*de\s*s?oja|leo\s*desaio/gi, ' oleo de soja ')
+    .replace(/tilopio/gi, ' tilapia ')
+    .replace(/boconsao|bocon/gi, ' bacon ');
+
+  const results = [];
+  const seen = new Set();
+  let workingNorm = ` ${normalize(cleaned)} `;
+
+  // Layer 1: Full-phrase / compound-name match (longest first)
+  for (const k of kb) {
+    if (k.norm.includes(' ')) {
+      const target = ` ${k.norm} `;
+      if (workingNorm.includes(target) && !seen.has(k.orig)) {
+        seen.add(k.orig);
+        results.push({ name: k.orig, raw: k.orig, corrected: false, checked: true });
+        workingNorm = workingNorm.split(target).join(' ');
+      }
+    }
+  }
+
+  // Layer 1b: Synonyms & co-occurring keywords for split OCR columns
+  const normTokensSet = new Set(workingNorm.split(/\s+/).filter(Boolean));
+  for (const syn of OCR_SYNONYMS) {
+    if (seen.has(syn.target)) continue;
+    const matched = syn.all
+      ? syn.terms.every(t => Array.from(normTokensSet).some(tok => tok.startsWith(t) || levenshtein(tok, t) <= 1))
+      : syn.terms.some(t => Array.from(normTokensSet).some(tok => tok.startsWith(t) || levenshtein(tok, t) <= 1));
+    if (matched) {
+      seen.add(syn.target);
+      const targetNorm = normalize(syn.target);
+      const isCleanMatch = workingNorm.includes(` ${targetNorm} `);
+      results.push({ name: syn.target, raw: syn.terms.join(' '), corrected: !isCleanMatch, checked: true });
+    }
+  }
+
+  // Layer 2: Strict single-word exact & high-confidence fuzzy match
+  const tokens = workingNorm.split(/\s+/).filter(Boolean);
+  const singleKb = kb.filter(k => !k.norm.includes(' '));
+
+  for (const n of tokens) {
+    if (n.length < 3 || NOISE_WORDS.has(n)) continue;
+
+    let best = singleKb.find(k => k.norm === n);
+    let corrected = false;
+    if (!best && n.length < 4) continue;
+
+    if (!best && n.length >= 5) {
+      let minDist = Infinity;
+      for (const k of singleKb) {
+        if (k.norm[0] !== n[0]) continue;
+        const maxLen = Math.max(n.length, k.norm.length);
+        const d = levenshtein(n, k.norm);
+        const maxAllowed = maxLen >= 7 ? 1 : 1;
+        if (d <= maxAllowed && d < minDist && Math.abs(k.norm.length - n.length) <= 1) {
+          minDist = d;
+          best = k;
+          corrected = true;
+        }
+      }
+    }
+
+    if (best && !seen.has(best.orig)) {
+      seen.add(best.orig);
+      results.push({ name: best.orig, raw: n, corrected, checked: true });
+    }
+  }
+
+  // Layer 3: Suppress generic duplicates when a more specific compound is present
+  const foundNames = new Set(results.map(r => r.name));
+  const filtered = results.filter(r => {
+    const rule = GENERIC_BLOCK_IF_COMPOUND.find(g => g.generic === r.name);
+    if (!rule) return true;
+    if (rule.compounds.length && rule.compounds.some(c => foundNames.has(c))) {
+      return false;
+    }
+    if (r.name === 'Presunto' && r.corrected) {
+      const hasMeatOrCheese = Array.from(foundNames).some(fn =>
+        fn.includes('Coxinha') || fn.includes('Tilápia') || fn.includes('Cupim') || fn.includes('Filezinho')
+      );
+      if (hasMeatOrCheese && !workingNorm.includes('presunto')) return false;
+    }
+    if (r.name === 'Pera') {
+      const rawLower = (rawText || '').toLowerCase();
+      const hasRawPriceNearPera = /pera\s*\d{3,4}|pera\s*r?\$|\bpe[çc]a\s*kg/.test(rawLower);
+      const hasCheeseContext = /fratell?i|mussarela|missatela|peca/.test(workingNorm);
+      if (!/\bpera\b/.test(workingNorm) || hasRawPriceNearPera || hasCheeseContext) {
+        return false;
+      }
+    }
+    if (r.name === 'Batata doce' && /\bpao\b.*batata\s+doce|batata\s+doce.*caseiro|sem\s+gluten/.test(workingNorm)) {
+      return false;
+    }
+    if (r.name === 'Laranja' && (workingNorm.includes('nectar') || workingNorm.includes('pioneira'))) {
+      return false;
+    }
+    if (r.name === 'Mamão' && r.corrected && (workingNorm.includes('sorvete') || workingNorm.includes('milkcream') || workingNorm.includes('marao'))) {
+      return false;
+    }
+    if (r.name === 'Melão' && !workingNorm.includes('fruta') && (workingNorm.includes('acucar') || workingNorm.includes('nescau') || workingNorm.includes('achocolatado'))) {
+      return false;
+    }
+    return true;
+  });
+
+  return filtered;
+}
+
+function renderOcrResults() {
+  const card = document.getElementById('ocrResultsCard');
+  const list = document.getElementById('ocrResultsList');
+  const badge = document.getElementById('ocrCountBadge');
+  card.style.display = 'block';
+  badge.textContent = pluralItem(ocrCandidates.length);
+
+  if (!ocrCandidates.length) {
+    list.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">Nenhum nome reconhecido na base atual. Tente outra foto ou ajuste o texto.</div>`;
+    return;
+  }
+  list.innerHTML = ocrCandidates.map((c, i) => `
+    <div class="ocr-item">
+      <input type="checkbox" ${c.checked ? 'checked' : ''} onchange="ocrCandidates[${i}].checked = this.checked">
+      <div style="flex:1;min-width:0;">
+        <textarea class="ocr-name-input" rows="2" onchange="ocrCandidates[${i}].name = this.value">${escapeHtml(c.name)}</textarea>
+        <div class="ocr-meta">
+          ${c.price > 0 ? `<span class="price-pill" style="padding:2px 9px;font-size:0.78rem;">${formatBRL(c.price)}/${escapeHtml(c.unit || 'un')}</span>` : ''}
+          ${renderPriceDeltaBadge(c.prevPrice, c.price, c.priceDelta)}
+          ${c.isNew ? `<span class="tag new-item">Novo</span>` : ''}
+          ${c.market ? `<span class="market-pill">🏪 ${escapeHtml(c.market)}</span>` : ''}
+          ${c.corrected ? `<span class="tag corr">Corrigido</span>` : ''}
+        </div>
+        ${c.corrected ? `<div class="ocr-raw">Autocorrigido de "${escapeHtml(c.raw)}"</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function resetFlyerVerification() {
+  const hasContent = ocrCandidates.length > 0
+    || document.getElementById('flyerManualText').value.trim().length > 0
+    || document.getElementById('flyerPreview').classList.contains('show');
+
+  if (ocrCandidates.length > 0) {
+    const ok = await appConfirm(`Descartar os ${pluralItem(ocrCandidates.length)} identificados e reiniciar a verificação?`, 'Reiniciar');
+    if (!ok) return;
+  }
+
+  ocrCandidates = [];
+  document.getElementById('flyerCameraInput').value = '';
+  document.getElementById('flyerGalleryInput').value = '';
+  document.getElementById('flyerManualText').value = '';
+  const preview = document.getElementById('flyerPreview');
+  if (_flyerPreviewUrl) { URL.revokeObjectURL(_flyerPreviewUrl); _flyerPreviewUrl = null; }
+  preview.src = '';
+  preview.classList.remove('show');
+  const gridCanvas = document.getElementById('flyerGridCanvas');
+  if (gridCanvas) {
+    gridCanvas.classList.remove('show');
+    const gctx = gridCanvas.getContext('2d');
+    if (gctx) gctx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
+  }
+  document.getElementById('ocrStatus').textContent = '';
+  document.getElementById('ocrResultsCard').style.display = 'none';
+  document.getElementById('ocrResultsList').innerHTML = '';
+  if (hasContent) showToast('Verificação reiniciada');
+}
+
+let _flyerPreviewUrl = null;
+let _tesseractWorker = null;
+let pendingFlyerSource = null;
+const _flyerApiCache = new Map();
+
+function renderPendingFlyerSource() {
+  const banner = document.getElementById('pendingFlyerSourceBanner');
+  const txt = document.getElementById('pendingFlyerSourceText');
+  const link = document.getElementById('pendingFlyerSourceLink');
+  if (!banner || !txt || !link) return;
+  if (!pendingFlyerSource) {
+    banner.style.display = 'none';
+    return;
+  }
+  banner.style.display = 'flex';
+  const m = pendingFlyerSource.market ? `${pendingFlyerSource.market} — ` : '';
+  txt.textContent = `${m}anexe a foto ou print do encarte para ler os preços.`;
+  if (pendingFlyerSource.url) {
+    link.href = pendingFlyerSource.url;
+    link.style.display = 'inline-flex';
+  } else {
+    link.style.display = 'none';
+  }
+}
+
+window.openFlyerFromNews = (idx) => {
+  const it = (state.newsItems || [])[idx];
+  pendingFlyerSource = it ? { market: it.market || '', url: it.url || '', name: it.name || '' } : null;
+  navigateTo('flyers');
+  renderPendingFlyerSource();
+  showToast('Selecione ou tire foto do encarte para extrair os preços');
+};
+
+async function computeFileQuickHash(file) {
+  const size = file.size || 0;
+  const headBuf = await file.slice(0, 16384).arrayBuffer();
+  const tailStart = Math.max(0, size - 16384);
+  const tailBuf = await file.slice(tailStart, size).arrayBuffer();
+  let h = 2166136261 >>> 0;
+  const mix = (buf) => {
+    const v = new Uint8Array(buf);
+    for (let i = 0; i < v.length; i += 4) {
+      h ^= v[i];
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+  };
+  mix(headBuf);
+  mix(tailBuf);
+  return `${size}:${h.toString(16)}`;
+}
+
+async function loadImageFromFile(file) {
+  if (typeof createImageBitmap === 'function') {
+    try { return await createImageBitmap(file); } catch (_) {}
+  }
+  return await new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+    img.src = url;
+  });
+}
+
+function preprocessSliceInMemory(ctx, width, height) {
+  try {
+    const imgData = ctx.getImageData(0, 0, width, height);
+    const d = imgData.data;
+    const contrast = 1.45;
+    for (let i = 0; i < d.length; i += 4) {
+      // Escala de cinza com peso perceptual
+      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      // Aumento de contraste em segundo plano (sem mostrar na tela)
+      const enhanced = Math.min(255, Math.max(0, (gray - 128) * contrast + 128));
+      d[i] = enhanced;
+      d[i + 1] = enhanced;
+      d[i + 2] = enhanced;
+    }
+    ctx.putImageData(imgData, 0, 0);
+  } catch (_) {}
+}
+
+function cleanOcrRawText(text) {
+  const promoNoise = /(ganhe|desconto|vuon\s*card|vuohicard|clube\s*mais|club\s*mais|clube\s*k|exclusivo\s+no\s+kompr[aã]o|archer\s*\+\s*vc|oferta\s+exclusiva|por\s+cpf|ofertas?\s+v[aá]lidas?|formas\s*de\s*pagamento|encontre\s*nossas\s*lojas|mesmo\s*produto|sai\s*por|pagando)/i;
+  return (text || '')
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => {
+      if (line.length < 3) return false;
+      if (promoNoise.test(line)) return false;
+      const letters = (line.match(/[a-zA-ZÀ-ÿ]/g) || []).length;
+      const vowels = (line.match(/[aeiouAEIOUáéíóúâêîôûãõÁÉÍÓÚÂÊÎÔÛÃÕ]/g) || []).length;
+      // Descarta linhas só de ruído/símbolos
+      return letters >= 3 && vowels >= 1 && (letters / line.length) >= 0.38;
+    })
+    .join('\n');
+}
+
+async function sliceFlyerForOcr(file, slicesCount = 6, overlap = 0.22) {
+  const source = await loadImageFromFile(file);
+  const srcW = source.width || source.naturalWidth;
+  const srcH = source.height || source.naturalHeight;
+  if (!srcW || !srcH) throw new Error('Dimensões da imagem inválidas');
+
+  const isLowRes = srcW < 700;
+  // Ignora os 28% superiores (cabeçalho/banner) e os 8% inferiores (rodapé)
+  const cropTopRatio = 0.28;
+  const cropBottomRatio = 0.92;
+  const activeSrcY = srcH * cropTopRatio;
+  const activeSrcH = srcH * (cropBottomRatio - cropTopRatio);
+
+  const minW = 1800;
+  const maxW = 2200;
+  const scale = srcW < minW ? Math.min(minW / srcW, 2.2) : (srcW > maxW ? maxW / srcW : 1);
+  const targetW = Math.round(srcW * scale);
+  const targetH = Math.round(activeSrcH * scale);
+
+  const baseSliceH = targetH / slicesCount;
+  const overlapPx = Math.round(baseSliceH * overlap);
+  const canvases = [];
+
+  for (let i = 0; i < slicesCount; i++) {
+    const rawY = i * baseSliceH - (i > 0 ? overlapPx : 0);
+    const y = Math.max(0, Math.floor(rawY));
+    const endY = Math.min(targetH, Math.ceil((i + 1) * baseSliceH + (i < slicesCount - 1 ? overlapPx : 0)));
+    const h = Math.max(1, endY - y);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(
+      source,
+      0, activeSrcY + y * (activeSrcH / targetH),
+      srcW, h * (activeSrcH / targetH),
+      0, 0, targetW, h
+    );
+    preprocessSliceInMemory(ctx, targetW, h);
+    canvases.push(canvas);
+  }
+  if (typeof source.close === 'function') source.close();
+  return { canvases, isLowRes, srcW, srcH };
+}
+
+async function getPortugueseOcrWorker() {
+  if (!window.Tesseract) {
+    await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+  if (!_tesseractWorker && typeof window.Tesseract.createWorker === 'function') {
+    _tesseractWorker = await window.Tesseract.createWorker('por');
+  }
+  return _tesseractWorker;
+}
+
+let currentOcrMode = 'api';
+
+function detectFlyerCells(source) {
+  const srcW = source.width || source.naturalWidth;
+  const srcH = source.height || source.naturalHeight;
+  // Work on a downscaled copy for fast cell detection
+  const maxWorkW = 900;
+  const scale = srcW > maxWorkW ? maxWorkW / srcW : 1;
+  const w = Math.max(1, Math.round(srcW * scale));
+  const h = Math.max(1, Math.round(srcH * scale));
+
+  const tmp = document.createElement('canvas');
+  tmp.width = w;
+  tmp.height = h;
+  const tctx = tmp.getContext('2d', { willReadFrequently: true });
+  tctx.drawImage(source, 0, 0, w, h);
+  const data = tctx.getImageData(0, 0, w, h).data;
+
+  const y0 = Math.floor(h * 0.18);
+  const y1 = Math.floor(h * 0.90);
+
+  // Horizontal projection of bright pixels (white/light cards)
+  const rowBright = new Float32Array(h);
+  for (let y = y0; y < y1; y++) {
+    let bright = 0;
+    const rowOff = y * w * 4;
+    for (let x = 0; x < w; x++) {
+      const idx = rowOff + x * 4;
+      if (data[idx] > 205 && data[idx + 1] > 205 && data[idx + 2] > 180) bright++;
+    }
+    rowBright[y] = bright / w;
+  }
+
+  // Smooth horizontal projection
+  const rows = [];
+  const win = 9;
+  let inRow = false, rStart = y0;
+  const minRowH = Math.floor(h * 0.06);
+  for (let y = y0; y < y1; y++) {
+    let sum = 0, cnt = 0;
+    for (let k = -win; k <= win; k++) {
+      const yy = y + k;
+      if (yy >= y0 && yy < y1) { sum += rowBright[yy]; cnt++; }
+    }
+    const avg = sum / cnt;
+    if (avg > 0.25 && !inRow) { inRow = true; rStart = y; }
+    else if (avg <= 0.25 && inRow) {
+      inRow = false;
+      if (y - rStart >= minRowH) rows.push([rStart, y]);
+    }
+  }
+  if (inRow && y1 - rStart >= minRowH) rows.push([rStart, y1]);
+
+  // Merge close rows
+  const mergedRows = [];
+  for (const r of rows) {
+    if (!mergedRows.length || r[0] - mergedRows[mergedRows.length - 1][1] > Math.floor(h * 0.015)) {
+      mergedRows.push([...r]);
+    } else {
+      mergedRows[mergedRows.length - 1][1] = r[1];
+    }
+  }
+
+  // Subdivide tall rows and split into columns using vertical edge valleys
+  const cells = [];
+  const targetRatio = 0.24; // typical card height ~24% of page
+  const expandedRows = [];
+  for (const [ry0, ry1] of mergedRows) {
+    const rh = ry1 - ry0;
+    if (rh > h * targetRatio * 1.45) {
+      const parts = Math.max(2, Math.round(rh / (h * targetRatio)));
+      const step = rh / parts;
+      for (let p = 0; p < parts; p++) {
+        expandedRows.push([Math.floor(ry0 + p * step), Math.floor(ry0 + (p + 1) * step)]);
+      }
+    } else {
+      expandedRows.push([ry0, ry1]);
+    }
+  }
+
+  const marginX = Math.floor(w * 0.03);
+  const usableW = w - marginX * 2;
+  // Adaptive column detection (2 vs 4 cols) based on mid vs quarter brightness
+  const midX = Math.floor(w * 0.5);
+  const q1X = Math.floor(w * 0.25);
+  const q3X = Math.floor(w * 0.75);
+  const sampleCol = (cx) => {
+    let s = 0, c = 0;
+    for (let y = y0; y < y1; y += 6) {
+      const idx = (y * w + cx) * 4;
+      s += (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+      c++;
+    }
+    return c ? s / c : 0;
+  };
+  const bMid = sampleCol(midX), bQ1 = sampleCol(q1X), bQ3 = sampleCol(q3X);
+  const colsCount = (bMid > bQ1 + 12 && bMid > bQ3 + 12) ? 2 : 4;
+
+  expandedRows.forEach(([ry0, ry1], rIdx) => {
+    const colW = usableW / colsCount;
+    for (let c = 0; c < colsCount; c++) {
+      const cx0 = Math.floor(marginX + c * colW);
+      const cx1 = Math.floor(marginX + (c + 1) * colW);
+      cells.push({
+        label: `R${rIdx + 1}C${c + 1}`,
+        x: Math.floor(cx0 / scale),
+        y: Math.floor(ry0 / scale),
+        w: Math.floor((cx1 - cx0) / scale),
+        h: Math.floor((ry1 - ry0) / scale)
+      });
+    }
+  });
+
+  // Render preview on #flyerGridCanvas
+  const gridCanvas = document.getElementById('flyerGridCanvas');
+  if (gridCanvas) {
+    gridCanvas.width = w;
+    gridCanvas.height = h;
+    const gctx = gridCanvas.getContext('2d');
+    gctx.drawImage(source, 0, 0, w, h);
+    gctx.strokeStyle = '#10c98f';
+    gctx.lineWidth = Math.max(2, Math.round(w / 280));
+    gctx.font = `bold ${Math.max(11, Math.round(w / 52))}px sans-serif`;
+    cells.forEach(cell => {
+      const sx = cell.x * scale, sy = cell.y * scale, sw = cell.w * scale, sh = cell.h * scale;
+      gctx.strokeRect(sx + 1, sy + 1, sw - 2, sh - 2);
+      const tw = gctx.measureText(cell.label).width + 10;
+      gctx.fillStyle = '#10c98f';
+      gctx.fillRect(sx + 1, sy + 1, tw, 20);
+      gctx.fillStyle = '#071117';
+      gctx.fillText(cell.label, sx + 6, sy + 15);
+    });
+    gridCanvas.classList.add('show');
+  }
+
+  return cells;
+}
+
+async function fileToResizedBase64(file, maxW = 1280) {
+  const source = await loadImageFromFile(file);
+  const srcW = source.width || source.naturalWidth;
+  const srcH = source.height || source.naturalHeight;
+  const adaptiveMaxW = (srcW >= 1600 && srcH / srcW > 1.35) ? Math.min(maxW, 1152) : maxW;
+  const scale = srcW > adaptiveMaxW ? adaptiveMaxW / srcW : 1;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(srcW * scale));
+  canvas.height = Math.max(1, Math.round(srcH * scale));
+  canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+  if (typeof source.close === 'function') source.close();
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+  return { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] };
+}
+
+function extractTextFromApiResponse(json) {
+  if (!json) return '';
+  if (typeof json.output_text === 'string' && json.output_text.trim()) return json.output_text;
+  if (Array.isArray(json.outputs)) {
+    const t = json.outputs.map(o => o?.text || o?.content || '').filter(Boolean).join('\n');
+    if (t.trim()) return t;
+  }
+  const candText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (typeof candText === 'string' && candText.trim()) return candText;
+  if (typeof json.text === 'string' && json.text.trim()) return json.text;
+  return JSON.stringify(json);
+}
+
+async function readFlyerWithApi(file) {
+  const apiKey = (localStorage.getItem('comparaai_gemini_key') || '').trim();
+  if (!apiKey) throw new Error('NO_KEY');
+
+  const cacheKey = await computeFileQuickHash(file);
+  if (_flyerApiCache.has(cacheKey)) {
+    return _flyerApiCache.get(cacheKey).map(x => ({ ...x }));
+  }
+
+  const { mimeType, data } = await fileToResizedBase64(file, 1280);
+  const marketHint = pendingFlyerSource?.market ? `Mercado provável: "${pendingFlyerSource.market}". ` : '';
+  const prompt = `${marketHint}Extrai até 40 produtos (todos os visíveis) deste encarte com nome, preço numérico (use o promocional se for o único), unidade ("un", "kg" ou "L"), categoria e mercado. Ignora avisos legais e selos sem produto.`;
+
+  const responseSchema = {
+    type: 'ARRAY',
+    items: {
+      type: 'OBJECT',
+      properties: {
+        name: { type: 'STRING' },
+        price: { type: 'NUMBER' },
+        unit: { type: 'STRING', enum: ['un', 'kg', 'L'] },
+        category: { type: 'STRING' },
+        market: { type: 'STRING' }
+      },
+      required: ['name', 'price', 'unit', 'market']
+    }
+  };
+
+  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const errors = [];
+
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: mimeType, data } }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema
+            }
+          })
+        }
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const text = extractTextFromApiResponse(json);
+        const parsed = parseImportedFlyer(text);
+        if (pendingFlyerSource?.market) {
+          parsed.forEach(item => { if (!item.market) item.market = pendingFlyerSource.market; });
+        }
+        _flyerApiCache.set(cacheKey, parsed);
+        return parsed.map(x => ({ ...x }));
+      } else {
+        const body = await res.text();
+        errors.push(`${model} (${res.status}): ${body.slice(0, 140)}`);
+        if (res.status !== 429 && res.status !== 503 && res.status !== 404) break;
+      }
+    } catch (e) {
+      errors.push(`${model} (rede): ${e.message || e}`);
+    }
+  }
+
+  throw new Error(errors.join(' | '));
+}
+
+function parseImportedFlyer(rawText) {
+  const trimmed = (rawText || '').trim();
+  const jsonMatch = trimmed.match(/\[[\s\S]*\]/);
+  if (jsonMatch) {
+    try {
+      const arr = JSON.parse(jsonMatch[0]);
+      if (Array.isArray(arr)) {
+        return arr
+          .filter(x => x && String(x.name || '').trim())
+          .map(x => ({
+            name: String(x.name).trim(),
+            raw: 'JSON',
+            corrected: false,
+            checked: true,
+            price: Number(x.price) || 0,
+            unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
+            category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos',
+            market: String(x.market || '').trim()
+          }));
+      }
+    } catch (_) {}
+  }
+  return extractAndCorrectNames(trimmed);
+}
+
+async function handleFlyerFile(file) {
+  if (!file) return;
+  const preview = document.getElementById('flyerPreview');
+  const status = document.getElementById('ocrStatus');
+  const manualBox = document.getElementById('flyerManualText');
+
+  if (_flyerPreviewUrl) URL.revokeObjectURL(_flyerPreviewUrl);
+  _flyerPreviewUrl = URL.createObjectURL(file);
+  preview.src = _flyerPreviewUrl;
+  preview.classList.add('show');
+  if (currentOcrMode === 'api') {
+    status.textContent = 'Enviando encarte para leitura estruturada...';
+    try {
+      const prevOcrPool = [...(ocrCandidates || []), ...(state.newsItems || []), ...(state.catalog || []), ...(state.list || [])];
+      const rawCandidates = await readFlyerWithApi(file);
+      ocrCandidates = annotateWithPriceDelta(rawCandidates, prevOcrPool);
+      renderOcrResults();
+      status.textContent = `Leitura via IA concluída (${pluralItem(ocrCandidates.length)}).`;
+    } catch (err) {
+      ocrCandidates = [];
+      document.getElementById('ocrResultsCard').style.display = 'none';
+      status.textContent = err.message === 'NO_KEY'
+        ? 'Salve sua chave da API acima para ler preços ou cole o JSON manualmente abaixo.'
+        : `Erro na leitura via API (sem fallback sem preço): ${err.message}`;
+    }
+    return;
+  }
+  status.textContent = 'Preparando fatias do encarte em segundo plano...';
+
+  let slices = [];
+  try {
+    const gridCanvas = document.getElementById('flyerGridCanvas');
+    if (gridCanvas) gridCanvas.classList.remove('show');
+
+    const worker = await getPortugueseOcrWorker();
+    const texts = [];
+    let modeSummary = '';
+
+    if (currentOcrMode === 'cells') {
+      const source = await loadImageFromFile(file);
+      const cells = detectFlyerCells(source);
+      if (cells.length >= 2) {
+        preview.classList.remove('show');
+        const cellCandidatesMap = new Map();
+        for (let i = 0; i < cells.length; i++) {
+          const cell = cells[i];
+          status.textContent = `Lendo célula ${cell.label} (${i + 1} de ${cells.length})...`;
+          const cc = document.createElement('canvas');
+          const up = cell.w < 420 ? 2 : 1;
+          cc.width = Math.max(1, Math.round(cell.w * up));
+          cc.height = Math.max(1, Math.round(cell.h * up));
+          const cctx = cc.getContext('2d', { willReadFrequently: true });
+          cctx.drawImage(source, cell.x, cell.y, cell.w, cell.h, 0, 0, cc.width, cc.height);
+          preprocessSliceInMemory(cctx, cc.width, cc.height);
+          const res = worker
+            ? await worker.recognize(cc)
+            : await window.Tesseract.recognize(cc, 'por');
+          const txt = res && res.data && res.data.text ? cleanOcrRawText(res.data.text) : '';
+          if (txt) {
+            texts.push(`[${cell.label}] ${txt}`);
+            const cellMatches = extractAndCorrectNames(txt);
+            cellMatches.forEach(m => {
+              if (!cellCandidatesMap.has(m.name)) cellCandidatesMap.set(m.name, m);
+            });
+          }
+          cc.width = 0;
+          cc.height = 0;
+        }
+        if (typeof source.close === 'function') source.close();
+        const combinedText = texts.join('\n');
+        if (combinedText || !manualBox.value.trim()) manualBox.value = combinedText;
+        ocrCandidates = Array.from(cellCandidatesMap.values());
+        renderOcrResults();
+        status.textContent = `Leitura concluída (${pluralItem(ocrCandidates.length)} encontrado(s) em ${cells.length} células isoladas).`;
+        return;
+      } else {
+        if (typeof source.close === 'function') source.close();
+        status.textContent = 'Poucas células detectadas. Usando fallback em faixas horizontais...';
+      }
+    }
+
+    if (!modeSummary) {
+      const sliced = await sliceFlyerForOcr(file, 6, 0.22);
+      slices = sliced.canvases;
+      for (let i = 0; i < slices.length; i++) {
+        const canvas = slices[i];
+        status.textContent = sliced.isLowRes
+          ? `Imagem de baixa resolução (${sliced.srcW}px). Lendo faixa ${i + 1} de ${slices.length}...`
+          : `Lendo faixa ${i + 1} de ${slices.length}...`;
+        const res = worker
+          ? await worker.recognize(canvas)
+          : await window.Tesseract.recognize(canvas, 'por');
+        const txt = res && res.data && res.data.text ? cleanOcrRawText(res.data.text) : '';
+        if (txt) texts.push(txt);
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      modeSummary = `${slices.length} faixas horizontais` + (sliced.isLowRes ? ' · Dica: envie um recorte de 3 itens para melhor precisão.' : '');
+    }
+
+    const combinedText = texts.join('\n');
+    if (combinedText || !manualBox.value.trim()) manualBox.value = combinedText;
+    const sourceText = combinedText || manualBox.value;
+    ocrCandidates = extractAndCorrectNames(sourceText);
+    renderOcrResults();
+    status.textContent = `Leitura concluída (${pluralItem(ocrCandidates.length)} encontrado(s) em ${modeSummary}).`;
+  } catch (e) {
+    console.error('Erro no OCR de encarte:', e);
+    slices.forEach(c => { c.width = 0; c.height = 0; });
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    status.textContent = offline
+      ? 'Sem conexão com a internet para carregar o OCR. Cole ou digite o texto abaixo.'
+      : 'Não foi possível concluir o OCR automático. Cole ou digite o texto abaixo.';
+  }
+}
+
+/* Voice Input (SVG mic state) */
+function bindVoiceButton(btnId, targetInputId, onResult) {
+  const btn = document.getElementById(btnId);
+  btn.innerHTML = MIC_SVG;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, active = false;
+
+  btn.addEventListener('click', () => {
+    if (!SR) { showToast('Reconhecimento de voz não suportado neste navegador'); return; }
+    if (active && rec) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = 'pt-BR';
+    rec.interimResults = false;
+    active = true;
+    btn.classList.add('recording');
+    btn.innerHTML = STOP_SVG;
+    rec.onresult = (e) => {
+      const txt = e.results[0][0].transcript;
+      document.getElementById(targetInputId).value = txt;
+      if (onResult) onResult(txt);
+    };
+    rec.onend = () => {
+      active = false;
+      btn.classList.remove('recording');
+      btn.innerHTML = MIC_SVG;
+    };
+    rec.onerror = () => { active = false; btn.classList.remove('recording'); btn.innerHTML = MIC_SVG; };
+    rec.start();
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+/* Event Bindings */
+document.getElementById('btnOpenDrawer').onclick = openDrawer;
+document.getElementById('btnCloseDrawer').onclick = closeDrawer;
+document.getElementById('drawerBackdrop').onclick = closeDrawer;
+document.querySelectorAll('.nav-item').forEach(btn => btn.onclick = () => navigateTo(btn.dataset.screen));
+
+document.getElementById('btnRefreshApp').onclick = () => {
+  showToast(`App atualizado (${APP_VERSION})`);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.update()));
+  }
+};
+document.getElementById('btnApplyUpdate').onclick = () => location.reload();
+
+document.getElementById('listSearch').oninput = renderList;
+document.getElementById('budgetGoalInput').addEventListener('input', (e) => {
+  const val = parseFloat(String(e.target.value).replace(',', '.'));
+  state.budgetGoal = (!isNaN(val) && val > 0) ? val : 0;
+  saveState();
+  const totalEst = state.list.reduce((acc, i) => acc + i.qty * i.price, 0);
+  const totalChecked = state.list.filter(i => i.checked).reduce((acc, i) => acc + i.qty * i.price, 0);
+  renderBudgetGoal(totalChecked, totalEst);
+});
+document.getElementById('quickSearch').oninput = renderQuickAccordions;
+document.getElementById('catalogSearch').oninput = renderCatalog;
+document.getElementById('btnGoRegister').onclick = () => navigateTo('register');
+
+document.querySelectorAll('.seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentView = btn.dataset.view;
+    renderList();
+  };
+});
+document.querySelectorAll('#filterPills .pill').forEach(pill => {
+  pill.onclick = () => {
+    document.querySelectorAll('#filterPills .pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    currentFilter = pill.dataset.filter;
+    renderList();
+  };
+});
+
+document.getElementById('btnSavePurchase').onclick = () => {
+  if (!state.list.length) { showToast('A lista está vazia'); return; }
+  const total = state.list.reduce((a, i) => a + i.qty * i.price, 0);
+  state.history.unshift({
+    id: crypto.randomUUID(),
+    date: new Date().toLocaleString('pt-BR'),
+    count: state.list.length,
+    total
+  });
+  saveState();
+  showToast('Compra salva no histórico!');
+};
+
+document.getElementById('btnUncheckAll').onclick = () => {
+  state.list.forEach(i => i.checked = false);
+  saveState(); renderList();
+  showToast('Itens desmarcados');
+};
+
+document.getElementById('btnClearList').onclick = async () => {
+  if (!state.list.length) return;
+  const ok = await appConfirm('Limpar toda a lista de compras?', 'Limpar');
+  if (!ok) return;
+  state.list = [];
+  saveState(); renderList();
+  showToast('Lista limpa');
+};
+
+document.getElementById('btnSaveProduct').onclick = () => {
+  const name = document.getElementById('regName').value.trim();
+  if (!name) { showToast('Digite o nome do produto'); return; }
+  const category = document.getElementById('regCat').value;
+  const unit = document.getElementById('regUnit').value;
+  const price = parseFloat(document.getElementById('regPrice').value) || 0;
+  const market = document.getElementById('regMarket').value.trim();
+  state.catalog.unshift({ id: crypto.randomUUID(), name, category, unit, price, market, edited: true, userEdited: true });
+  state.list.unshift({ id: crypto.randomUUID(), name, category, unit, market, qty: 1, price, checked: false });
+  saveState();
+  document.getElementById('regName').value = '';
+  document.getElementById('regPrice').value = '';
+  document.getElementById('regMarket').value = '';
+  showToast(`${name} salvo e adicionado!`);
+  navigateTo('list');
+};
+
+
+document.getElementById('flyerCameraInput').onchange = (e) => handleFlyerFile(e.target.files[0]);
+document.getElementById('flyerGalleryInput').onchange = (e) => handleFlyerFile(e.target.files[0]);
+document.getElementById('btnProcessFlyerText').onclick = () => {
+  const txt = document.getElementById('flyerManualText').value;
+  ocrCandidates = parseImportedFlyer(txt);
+  renderOcrResults();
+};
+const _savedKey = localStorage.getItem('comparaai_gemini_key') || '';
+const _keyInput = document.getElementById('geminiApiKey');
+if (_keyInput && _savedKey) _keyInput.value = _savedKey;
+const _btnSaveKey = document.getElementById('btnSaveApiKey');
+if (_btnSaveKey) {
+  _btnSaveKey.onclick = () => {
+    const k = (document.getElementById('geminiApiKey').value || '').trim();
+    if (k) {
+      localStorage.setItem('comparaai_gemini_key', k);
+      showToast('Chave da API salva neste aparelho');
+    } else {
+      localStorage.removeItem('comparaai_gemini_key');
+      showToast('Chave da API removida');
+    }
+  };
+}
+document.getElementById('btnClearPendingFlyerSource').onclick = () => {
+  pendingFlyerSource = null;
+  renderPendingFlyerSource();
+};
+document.getElementById('btnResetFlyerTop').onclick = resetFlyerVerification;
+document.getElementById('btnResetFlyer').onclick = resetFlyerVerification;
+document.getElementById('btnResetFlyerResults').onclick = resetFlyerVerification;
+
+document.getElementById('btnAddOcrToList').onclick = () => {
+  const selected = ocrCandidates.filter(c => c.checked && c.name.trim());
+  selected.forEach(c => {
+    const base = QUICK_BASE_ITEMS.find(q => q.name.toLowerCase() === c.name.toLowerCase());
+    state.list.unshift({
+      id: crypto.randomUUID(), name: c.name.trim(),
+      category: c.category || (base ? base.category : 'Mercearia e Alimentos Secos'),
+      unit: c.unit || (base ? base.unit : 'un'),
+      market: c.market || '',
+      qty: 1, price: Number(c.price) || 0, checked: false
+    });
+  });
+  saveState();
+  showToast(`${pluralItem(selected.length)} adicionado(s) à lista`);
+  navigateTo('list');
+};
+document.getElementById('btnAddOcrToCatalog').onclick = () => {
+  const selected = ocrCandidates.filter(c => c.checked && c.name.trim());
+  selected.forEach(c => {
+    if (!state.catalog.some(x => x.name.toLowerCase() === c.name.toLowerCase() && (x.market || '').toLowerCase() === (c.market || '').toLowerCase())) {
+      const base = QUICK_BASE_ITEMS.find(q => q.name.toLowerCase() === c.name.toLowerCase());
+      state.catalog.unshift({
+        id: crypto.randomUUID(), name: c.name.trim(),
+        category: c.category || (base ? base.category : 'Mercearia e Alimentos Secos'),
+        unit: c.unit || (base ? base.unit : 'un'),
+        price: Number(c.price) || 0,
+        market: c.market || '',
+        edited: true, userEdited: true
+      });
+    }
+  });
+  saveState();
+  showToast(`${pluralItem(selected.length)} salvo(s) no catálogo`);
+};
+
+
+
+function normalizeProductCompareKey(name, market = '') {
+  const n = normalize(name || '').replace(/\b(un|kg|l|ml|g|pct|cx)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = normalize(market || '');
+  return m ? `${m}::${n}` : n;
+}
+
+function findComparablePrevPrice(item, pool = []) {
+  const targetNorm = normalize(item.name || '');
+  if (!targetNorm) return null;
+  const targetMarket = normalize(item.market || '');
+  let best = null;
+  let bestScore = 0;
+
+  for (const prev of pool) {
+    if (!prev || !(Number(prev.price) > 0)) continue;
+    const pNorm = normalize(prev.name || '');
+    if (!pNorm) continue;
+    const pMarket = normalize(prev.market || '');
+    const sameMarket = !targetMarket || !pMarket || targetMarket === pMarket;
+
+    let score = 0;
+    if (pNorm === targetNorm) {
+      score = sameMarket ? 1.0 : 0.9;
+    } else if (pNorm.includes(targetNorm) || targetNorm.includes(pNorm)) {
+      const ratio = Math.min(pNorm.length, targetNorm.length) / Math.max(pNorm.length, targetNorm.length);
+      if (ratio >= 0.6) score = ratio * (sameMarket ? 0.92 : 0.78);
+    } else {
+      const aTokens = new Set(targetNorm.split(/\s+/).filter(t => t.length >= 2));
+      const bTokens = new Set(pNorm.split(/\s+/).filter(t => t.length >= 2));
+      if (aTokens.size && bTokens.size) {
+        let common = 0;
+        aTokens.forEach(t => { if (bTokens.has(t)) common++; });
+        const jaccard = common / (aTokens.size + bTokens.size - common);
+        if (jaccard >= 0.6) score = jaccard * (sameMarket ? 0.88 : 0.72);
+      }
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = prev;
+    }
+  }
+  return bestScore >= 0.6 ? best : null;
+}
+
+function annotateWithPriceDelta(newItems, prevPool) {
+  return newItems.map(it => {
+    const newPrice = Number(it.price) || 0;
+    const match = findComparablePrevPrice(it, prevPool);
+    if (!match) {
+      return { ...it, isNew: true, prevPrice: 0, priceDelta: 0 };
+    }
+    const prevPrice = Number(match.price) || 0;
+    if (newPrice > 0 && prevPrice > 0) {
+      const diff = Number((newPrice - prevPrice).toFixed(2));
+      return { ...it, isNew: false, prevPrice, priceDelta: diff };
+    }
+    return { ...it, isNew: false, prevPrice, priceDelta: 0 };
+  });
+}
+
+function renderPriceDeltaBadge(prevPrice, newPrice, priceDelta) {
+  const prev = Number(prevPrice) || 0;
+  const curr = Number(newPrice) || 0;
+  const diff = (priceDelta !== undefined && priceDelta !== null)
+    ? Number(priceDelta)
+    : (prev > 0 && curr > 0 ? Number((curr - prev).toFixed(2)) : 0);
+  if (!(prev > 0 && curr > 0)) return '';
+  if (Math.abs(diff) < 0.005) {
+    return `<span class="price-delta same" title="Mesmo preço da leitura anterior (${formatBRL(prev)})">= ${formatBRL(prev)}</span>`;
+  }
+  if (diff < 0) {
+    return `<span class="price-delta down" title="Anterior: ${formatBRL(prev)}">▼ -${formatBRL(Math.abs(diff))}</span>`;
+  }
+  return `<span class="price-delta up" title="Anterior: ${formatBRL(prev)}">▲ +${formatBRL(diff)}</span>`;
+}
+
+function buildSnapshotHash(items) {
+  return (items || [])
+    .map(i => `${normalize(i.market || '')}|${normalize(i.name || '')}|${(Number(i.price) || 0).toFixed(2)}`)
+    .sort()
+    .join(';;');
+}
+
+/* ===== NOVIDADES E PROMOÇÕES (BETA) ===== */
+let newsConfigManualOpen = null;
+function updateNewsConfigVisibility() {
+  const panel = document.getElementById('newsConfigPanel');
+  const btn = document.getElementById('btnToggleNewsConfig');
+  if (!panel) return;
+  const hasKey = Boolean((localStorage.getItem('comparaai_news_gemini_key') || '').trim());
+  const hasSites = Array.isArray(state.newsSites) && state.newsSites.length > 0;
+  const shouldShow = newsConfigManualOpen !== null ? newsConfigManualOpen : !(hasKey && hasSites);
+  panel.style.display = shouldShow ? 'block' : 'none';
+  if (btn) {
+    btn.style.borderColor = shouldShow ? 'var(--accent-border)' : 'var(--border)';
+    btn.style.color = shouldShow ? 'var(--accent)' : 'var(--text)';
+    btn.style.background = shouldShow ? 'var(--accent-dim)' : 'var(--surface-2)';
+  }
+}
+
+function renderNews() {
+  updateNewsConfigVisibility();
+  const timeInput = document.getElementById('newsScheduleTime');
+  if (timeInput) timeInput.value = state.newsScheduleTime || '08:00';
+  const lastEl = document.getElementById('newsLastCheck');
+  if (lastEl) {
+    lastEl.textContent = state.newsLastCheck
+      ? `Última verificação: ${state.newsLastCheck} · Agendado diariamente para ${state.newsScheduleTime || '08:00'}`
+      : `Agendado diariamente para ${state.newsScheduleTime || '08:00'} (verifica automaticamente ao abrir o app após esse horário).`;
+  }
+  const countBadge = document.getElementById('newsSitesCount');
+  if (countBadge) countBadge.textContent = String((state.newsSites || []).length);
+
+  const sitesEl = document.getElementById('newsSitesList');
+  if (sitesEl) {
+    sitesEl.innerHTML = (state.newsSites || []).length
+      ? state.newsSites.map(s => `
+          <div class="item-card" style="margin-bottom:8px;padding:10px 12px;">
+            <div class="item-top">
+              <div style="min-width:0;">
+                <div class="item-name" style="font-size:0.92rem;">${escapeHtml(s.market)}</div>
+                <div style="font-size:0.76rem;color:var(--muted);word-break:break-all;margin-top:2px;">${escapeHtml(s.url)}</div>
+              </div>
+              <button class="btn-sm del" onclick="removeNewsSite('${s.id}')">Remover</button>
+            </div>
+          </div>
+        `).join('')
+      : `<div style="color:var(--muted);font-size:0.84rem;">Nenhum site cadastrado ainda.</div>`;
+  }
+
+  const itemsEl = document.getElementById('newsItemsList');
+  if (itemsEl) {
+    itemsEl.innerHTML = (state.newsItems || []).length
+      ? state.newsItems.map((it, idx) => `
+          <div class="item-card" style="margin-bottom:8px;padding:10px 12px;">
+            <div class="item-top">
+              <div style="min-width:0;">
+                <div class="item-name" style="font-size:0.92rem;">${escapeHtml(it.name)}</div>
+                <div class="tags" style="margin:6px 0 0;align-items:center;">
+                  ${it.price > 0 ? `<span class="price-pill" style="padding:2px 9px;font-size:0.78rem;">${formatBRL(it.price)}/${escapeHtml(it.unit || 'un')}</span>` : ''}
+                  ${renderPriceDeltaBadge(it.prevPrice, it.price, it.priceDelta)}
+                  ${it.isNew ? `<span class="tag new-item">Novo</span>` : ''}
+                  ${it.market ? `<span class="market-pill">${escapeHtml(it.market)}</span>` : ''}
+                  ${it.promo_tag ? `<span class="tag corr">${escapeHtml(it.promo_tag)}</span>` : ''}
+                </div>
+              </div>
+              ${it.price > 0
+                ? `<button class="btn-primary" style="padding:6px 10px;font-size:0.78rem;" onclick="addNewsItemToList(${idx})">+ Lista</button>`
+                : `<div style="display:flex;gap:6px;flex-shrink:0;">
+                     ${it.url ? `<a class="btn-outline" style="padding:6px 9px;font-size:0.76rem;text-decoration:none;" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">Abrir encarte</a>` : ''}
+                     <button class="btn-primary" style="padding:6px 9px;font-size:0.76rem;" onclick="openFlyerFromNews(${idx})">Enviar foto</button>
+                   </div>`
+              }
+            </div>
+          </div>
+        `).join('')
+      : `<div style="color:var(--muted);font-size:0.84rem;">Nenhuma promoção carregada ainda. Toque em "Atualizar novidades agora".</div>`;
+  }
+}
+
+window.removeNewsSite = (id) => {
+  state.newsSites = (state.newsSites || []).filter(s => s.id !== id);
+  saveState();
+  renderNews();
+};
+
+window.addNewsItemToList = (idx) => {
+  const it = (state.newsItems || [])[idx];
+  if (!it) return;
+  state.list.unshift({
+    id: crypto.randomUUID(),
+    name: it.name,
+    category: it.category || 'Mercearia e Alimentos Secos',
+    unit: it.unit || 'un',
+    market: it.market || '',
+    qty: 1,
+    price: Number(it.price) || 0,
+    checked: false
+  });
+  saveState();
+  showToast(`${it.name} adicionado à lista`);
+};
+
+async function checkNewsUpdates(isAuto = false) {
+  const badge = document.getElementById('newsStatusBadge');
+  const lastEl = document.getElementById('newsLastCheck');
+  const apiKey = (localStorage.getItem('comparaai_news_gemini_key') || '').trim();
+  if (!(state.newsSites || []).length) {
+    if (!isAuto) showToast('Cadastre pelo menos um site primeiro');
+    return;
+  }
+  if (!apiKey) {
+    if (badge) badge.textContent = 'Sem chave';
+    if (lastEl) lastEl.textContent = 'Erro: salve sua chave da API de Novidades acima.';
+    if (!isAuto) showToast('Salve sua chave da API de Novidades acima');
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (badge) badge.textContent = 'Offline';
+    if (!isAuto) showToast('Sem internet para buscar novidades');
+    return;
+  }
+
+  state.newsSnapshots = state.newsSnapshots || {};
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  if (badge) badge.textContent = 'Buscando...';
+  const collected = [];
+  const errors = [];
+  let updatedSites = 0;
+  let unchangedSites = 0;
+
+  for (const site of state.newsSites) {
+    const prompt = `Pesquise as ofertas e promoções ATUAIS do mercado "${site.market}" na página ${site.url} (ou pesquisando "${site.market} ofertas encarte atual").
+Regras estritas:
+1) Extraia até 12 PRODUTOS REAIS em oferta que tenham NOME e PREÇO (price > 0). Nunca devolva apenas o título genérico do encarte.
+2) Se a página só tiver encartes em imagem ou PDF (sem produtos em texto HTML), NÃO invente preços: devolva 1 item com o URL direto da página ou do encarte em "url", price: 0 e promo_tag: "Abrir encarte".
+Responda APENAS com um array JSON válido (sem markdown):
+[{"name":"Nome do produto","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":"${site.market}","promo_tag":"Oferta","url":"${site.url}"}]`;
+
+    const payloadCandidates = [
+      { model: 'gemini-3.8-flash', tools: [{ google_search: {} }, { url_context: {} }] },
+      { model: 'gemini-3.5-flash-lite', tools: [{ google_search: {} }] }
+    ];
+
+    let siteOk = false;
+    let siteItems = [];
+    const siteErrors = [];
+
+    for (const cfg of payloadCandidates) {
+      const maxAttempts = 2;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          if (badge) {
+            badge.textContent = attempt > 1 ? `Tentando (${attempt})...` : 'Buscando...';
+          }
+          const bodyObj = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: cfg.tools ? undefined : { responseMimeType: 'application/json' }
+          };
+          if (cfg.tools) bodyObj.tools = cfg.tools;
+
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(bodyObj)
+            }
+          );
+
+          if (!res.ok) {
+            const errBody = await res.text();
+            let errMsg = errBody;
+            try {
+              const parsedErr = JSON.parse(errBody);
+              if (parsedErr?.error?.message) errMsg = parsedErr.error.message;
+            } catch (_) {}
+            const toolLabel = cfg.tools ? cfg.tools.map(t => Object.keys(t)[0]).join('+') : 'sem-tools';
+            siteErrors.push(`${cfg.model} [${toolLabel}] (HTTP ${res.status}): ${errMsg}`);
+            if ((res.status === 503 || res.status === 429) && attempt < maxAttempts) {
+              await sleep(1500 * attempt);
+              continue;
+            }
+            break;
+          }
+
+          const json = await res.json();
+          const txt = extractTextFromApiResponse(json);
+          const match = String(txt).match(/\[[\s\S]*\]/);
+          if (match) {
+            const arr = JSON.parse(match[0]);
+            if (Array.isArray(arr) && arr.length > 0) {
+              siteItems = arr
+                .filter(x => x && String(x.name || '').trim())
+                .map(x => ({
+                  name: String(x.name).trim(),
+                  price: Number(x.price) || 0,
+                  unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
+                  category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos',
+                  market: String(x.market || site.market).trim(),
+                  promo_tag: String(x.promo_tag || 'Oferta').trim(),
+                  url: String(x.url || site.url || '').trim()
+                }));
+              if (siteItems.length > 0) {
+                siteOk = true;
+                break;
+              }
+            }
+          }
+          const toolLabelEmpty = cfg.tools ? cfg.tools.map(t => Object.keys(t)[0]).join('+') : 'sem-tools';
+          siteErrors.push(`${cfg.model} [${toolLabelEmpty}]: resposta sem ofertas/encartes`);
+          break;
+        } catch (e) {
+          const toolLabelNet = cfg.tools ? cfg.tools.map(t => Object.keys(t)[0]).join('+') : 'sem-tools';
+          siteErrors.push(`${cfg.model} [${toolLabelNet}] (rede): ${e.message || e}`);
+          if (attempt < maxAttempts) {
+            await sleep(1000);
+            continue;
+          }
+          break;
+        }
+      }
+      if (siteOk) break;
+    }
+
+    const prevSnap = state.newsSnapshots[site.id] || null;
+    if (siteOk && siteItems.length) {
+      const prevPool = [
+        ...(prevSnap?.items || []),
+        ...(state.newsItems || []).filter(i => normalize(i.market) === normalize(site.market)),
+        ...(state.catalog || []),
+        ...(state.list || [])
+      ];
+      const annotated = annotateWithPriceDelta(siteItems, prevPool);
+      // Ordena: itens com mudança de preço ou novos primeiro
+      annotated.sort((a, b) => {
+        const aScore = (a.priceDelta && Math.abs(a.priceDelta) >= 0.005 ? 2 : 0) + (a.isNew ? 1 : 0);
+        const bScore = (b.priceDelta && Math.abs(b.priceDelta) >= 0.005 ? 2 : 0) + (b.isNew ? 1 : 0);
+        return bScore - aScore;
+      });
+      const newHash = buildSnapshotHash(siteItems);
+      if (prevSnap && prevSnap.hash === newHash) {
+        unchangedSites++;
+      } else {
+        updatedSites++;
+      }
+      state.newsSnapshots[site.id] = {
+        hash: newHash,
+        items: annotated,
+        fetchedAt: new Date().toLocaleString('pt-BR')
+      };
+      collected.push(...annotated);
+    } else if (prevSnap && Array.isArray(prevSnap.items) && prevSnap.items.length) {
+      // Preserva a última leitura válida em vez de apagar a tela
+      collected.push(...prevSnap.items);
+      if (siteErrors.length) errors.push(`${site.market} (mantida última leitura) → ${siteErrors.join(' | ')}`);
+    } else if (siteErrors.length) {
+      errors.push(`${site.market} → ${siteErrors.join(' | ')}`);
+    }
+  }
+
+  // Só substitui state.newsItems se houver itens coletados/preservados
+  if (collected.length > 0) {
+    state.newsItems = collected;
+  }
+  state.newsLastCheck = new Date().toLocaleString('pt-BR');
+  saveState();
+
+  const changedCount = state.newsItems.filter(i => i.isNew || (i.priceDelta && Math.abs(i.priceDelta) >= 0.005)).length;
+  if (badge) {
+    if (changedCount > 0 && updatedSites > 0) {
+      badge.textContent = `${changedCount} novidades`;
+    } else if (collected.length > 0 && unchangedSites > 0) {
+      badge.textContent = 'Sem alterações';
+    } else if (collected.length > 0) {
+      badge.textContent = `${collected.length} ofertas`;
+    } else {
+      badge.textContent = errors.length ? 'Erro' : 'Sem ofertas';
+    }
+  }
+
+  renderNews();
+
+  if (errors.length && lastEl) {
+    lastEl.textContent = `Última tentativa: ${state.newsLastCheck} · ${errors.join(' | ')}`;
+  } else if (lastEl) {
+    lastEl.textContent = unchangedSites > 0 && updatedSites === 0
+      ? `Última verificação: ${state.newsLastCheck} · Mesmas ofertas da leitura anterior (mantidas na tela).`
+      : `Última verificação: ${state.newsLastCheck} · ${state.newsItems.length} oferta(s) exibida(s) (${changedCount} nova(s)/alterada(s)).`;
+  }
+
+  if (!isAuto) {
+    if (updatedSites > 0) {
+      showToast(`${state.newsItems.length} oferta(s) carregada(s) (${changedCount} nova(s)/alterada(s))`);
+    } else if (unchangedSites > 0 && collected.length > 0) {
+      showToast('Sem alterações desde a última leitura (itens mantidos)');
+    } else if (errors.length) {
+      showToast('Erro ao consultar site — veja o detalhe abaixo do botão');
+    } else {
+      showToast('Verificação concluída (0 ofertas encontradas)');
+    }
+  }
+}
+
+document.getElementById('btnToggleNewsConfig').onclick = () => {
+  const panel = document.getElementById('newsConfigPanel');
+  const isOpen = panel && panel.style.display !== 'none';
+  newsConfigManualOpen = !isOpen;
+  updateNewsConfigVisibility();
+};
+document.getElementById('btnAddNewsSite').onclick = () => {
+  const market = document.getElementById('newsMarketInput').value.trim();
+  const url = document.getElementById('newsUrlInput').value.trim();
+  if (!market || !url) { showToast('Informe o mercado e a URL do site'); return; }
+  state.newsSites = state.newsSites || [];
+  state.newsSites.unshift({ id: crypto.randomUUID(), market, url });
+  saveState();
+  document.getElementById('newsMarketInput').value = '';
+  document.getElementById('newsUrlInput').value = '';
+  renderNews();
+  showToast(`Site de ${market} cadastrado!`);
+};
+document.getElementById('newsScheduleTime').onchange = (e) => {
+  state.newsScheduleTime = e.target.value || '08:00';
+  saveState();
+  renderNews();
+  showToast(`Horário automático salvo: ${state.newsScheduleTime}`);
+};
+document.getElementById('btnCheckNewsNow').onclick = () => checkNewsUpdates(false);
+document.getElementById('btnClearNewsItems').onclick = () => {
+  state.newsItems = [];
+  saveState();
+  renderNews();
+};
+
+const _savedNewsKey = localStorage.getItem('comparaai_news_gemini_key') || '';
+const _newsKeyInput = document.getElementById('newsGeminiApiKey');
+if (_newsKeyInput && _savedNewsKey) _newsKeyInput.value = _savedNewsKey;
+const _btnSaveNewsKey = document.getElementById('btnSaveNewsApiKey');
+if (_btnSaveNewsKey) {
+  _btnSaveNewsKey.onclick = () => {
+    const k = (document.getElementById('newsGeminiApiKey').value || '').trim();
+    if (k) {
+      localStorage.setItem('comparaai_news_gemini_key', k);
+      showToast('Chave da API de Novidades salva neste aparelho');
+    } else {
+      localStorage.removeItem('comparaai_news_gemini_key');
+      showToast('Chave da API de Novidades removida');
+    }
+  };
+}
+
+function maybeAutoCheckNews() {
+  if (!(state.newsSites || []).length) return;
+  const now = new Date();
+  const [hh, mm] = (state.newsScheduleTime || '08:00').split(':').map(Number);
+  const scheduled = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh || 8, mm || 0);
+  if (now >= scheduled) {
+    const todayStr = now.toLocaleDateString('pt-BR');
+    if (!state.newsLastCheck || !state.newsLastCheck.startsWith(todayStr)) {
+      checkNewsUpdates(true);
+    }
+  }
+}
+
+/* ===== MERCADOS PRÓXIMOS ===== */
+let nearbyRadiusKm = 5;
+let nearbyCoords = null;
+let nearbyPlaces = [];
+
+function getNearbyApiKey() {
+  return (
+    localStorage.getItem('comparaai_nearby_gemini_key') ||
+    localStorage.getItem('comparaai_news_gemini_key') ||
+    localStorage.getItem('comparaai_gemini_key') ||
+    ''
+  ).trim();
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function fetchOsrmDrivingDistance(lat1, lon1, lat2, lon2) {
+  if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return null;
+  const url = `https://router.project-osrm.org/route/v1/driving/${lon1},${lat1};${lon2},${lat2}?overview=false`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data && data.routes && data.routes.length > 0) {
+      return {
+        distKm: data.routes[0].distance / 1000,
+        durationMin: Math.round(data.routes[0].duration / 60),
+        isRoute: true
+      };
+    }
+  } catch (_) {
+    clearTimeout(timer);
+  }
+  return null;
+}
+
+async function applyOsrmDistances(center, places, limit = 15, onProgress = null) {
+  const targets = places.slice(0, limit);
+  let done = 0;
+  await Promise.all(targets.map(async (p) => {
+    const route = await fetchOsrmDrivingDistance(center.lat, center.lon, p.lat, p.lon);
+    if (route) {
+      p.distKm = route.distKm;
+      p.durationMin = route.durationMin;
+      p.isRoute = true;
+    } else {
+      p.isRoute = false;
+    }
+    done++;
+    if (onProgress) onProgress(done, targets.length);
+  }));
+  return places.sort((a, b) => (a.distKm ?? 999) - (b.distKm ?? 999));
+}
+
+
+function renderNearbyScreen() {
+  const locInput = document.getElementById('nearbyLocationInput');
+  if (locInput && !locInput.value.trim()) {
+    locInput.value = 'Brusque, SC';
+  }
+  const keyInput = document.getElementById('nearbyApiKeyInput');
+  const savedLocal = localStorage.getItem('comparaai_nearby_gemini_key') || '';
+  if (keyInput && document.activeElement !== keyInput) {
+    keyInput.value = savedLocal || getNearbyApiKey();
+  }
+  const badge = document.getElementById('nearbyCountBadge');
+  if (badge) badge.textContent = `${nearbyPlaces.length} ${nearbyPlaces.length === 1 ? 'local' : 'locais'}`;
+  renderNearbyResults();
+}
+
+function renderNearbyResults() {
+  const el = document.getElementById('nearbyResultsList');
+  if (!el) return;
+  if (!nearbyPlaces.length) {
+    el.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Nenhum mercado carregado ainda. Escolha 5, 10 ou 15 km e toque em <strong>Buscar mercados</strong>.</div>`;
+    return;
+  }
+  el.innerHTML = nearbyPlaces.map((p, idx) => `
+    <div class="item-card">
+      <div class="item-top">
+        <div style="min-width:0;">
+          <div class="item-name">${escapeHtml(p.name)}</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">
+            ${p.distKm != null ? (p.isRoute ? `${p.distKm.toFixed(1)} km de carro${p.durationMin ? ` (${p.durationMin} min)` : ''}` : `~${p.distKm.toFixed(1)} km (linha reta)`) : ''}${p.address ? ` · ${escapeHtml(p.address)}` : ''}
+          </div>
+        </div>
+        <span class="tag cat">${escapeHtml(p.sourceLabel || 'Mapa')}</span>
+      </div>
+      <div style="font-size:0.8rem;color:var(--blue);word-break:break-all;margin-top:8px;">
+        ${p.website ? escapeHtml(p.website) : 'Site oficial não informado no mapa — use a busca ou informe ao cadastrar.'}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        ${p.website
+          ? `<a class="btn-outline" style="padding:6px 11px;font-size:0.8rem;text-decoration:none;" href="${escapeHtml(p.website)}" target="_blank" rel="noopener">Abrir site</a>
+             <button class="btn-sm edit" type="button" onclick="copyNearbyUrl(${idx})">Copiar link</button>
+             <button class="btn-primary" style="padding:6px 12px;font-size:0.8rem;" type="button" onclick="registerNearbyInNews(${idx})">+ Cadastrar em Novidades</button>`
+          : `<a class="btn-outline" style="padding:6px 11px;font-size:0.8rem;text-decoration:none;" href="https://www.google.com/search?q=${encodeURIComponent(p.name + ' encarte ofertas')}" target="_blank" rel="noopener">Buscar site</a>
+             <button class="btn-primary" style="padding:6px 12px;font-size:0.8rem;" type="button" onclick="registerNearbyInNews(${idx})">Cadastrar em Novidades</button>`
+        }
+      </div>
+    </div>
+  `).join('');
+}
+
+window.copyNearbyUrl = async (idx) => {
+  const p = nearbyPlaces[idx];
+  if (!p || !p.website) return;
+  try {
+    await navigator.clipboard.writeText(p.website);
+    showToast('Link copiado!');
+  } catch (_) {
+    showToast(p.website);
+  }
+};
+
+window.registerNearbyInNews = (idx) => {
+  const p = nearbyPlaces[idx];
+  if (!p) return;
+  const targetUrl = p.website || `https://www.google.com/search?q=${encodeURIComponent(p.name + ' encarte ofertas')}`;
+  state.newsSites = state.newsSites || [];
+  const exists = state.newsSites.some(s => normalize(s.market) === normalize(p.name) && s.url === targetUrl);
+  if (!exists) {
+    state.newsSites.unshift({ id: crypto.randomUUID(), market: p.name, url: targetUrl });
+    saveState();
+  }
+  newsConfigManualOpen = true;
+  navigateTo('news');
+  const mInp = document.getElementById('newsMarketInput');
+  const uInp = document.getElementById('newsUrlInput');
+  if (mInp) mInp.value = p.name;
+  if (uInp) uInp.value = p.website || '';
+  showToast(`${p.name} enviado para Novidades!`);
+};
+
+async function geocodeLocationText(query) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if (!res.ok) throw new Error('Falha ao localizar cidade/endereço');
+  const arr = await res.json();
+  if (!Array.isArray(arr) || !arr.length) throw new Error('Localização não encontrada');
+  return { lat: parseFloat(arr[0].lat), lon: parseFloat(arr[0].lon), label: arr[0].display_name || query };
+}
+
+async function fetchOverpassMarkets(lat, lon, radiusKm) {
+  const radiusM = Math.round(radiusKm * 1000);
+  const query = `[out:json][timeout:18];(node["shop"~"supermarket|hypermarket|wholesale"](around:${radiusM},${lat},${lon});way["shop"~"supermarket|hypermarket|wholesale"](around:${radiusM},${lat},${lon}););out center 40;`;
+  const endpoints = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter'
+  ];
+  for (const ep of endpoints) {
+    try {
+      const res = await fetch(ep, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: 'data=' + encodeURIComponent(query)
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const els = Array.isArray(data.elements) ? data.elements : [];
+      return els.map(el => {
+        const tags = el.tags || {};
+        const name = (tags.name || '').trim();
+        if (!name) return null;
+        const pLat = el.lat ?? el.center?.lat;
+        const pLon = el.lon ?? el.center?.lon;
+        const distKm = (pLat != null && pLon != null) ? haversineKm(lat, lon, pLat, pLon) : null;
+        let website = (tags.website || tags['contact:website'] || tags.url || '').trim();
+        if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
+        const addr = [tags['addr:street'], tags['addr:housenumber'], tags['addr:suburb']].filter(Boolean).join(', ');
+        return { name, address: addr, website, distKm, sourceLabel: 'OSM' };
+      }).filter(Boolean);
+    } catch (_) {}
+  }
+  return [];
+}
+
+async function enrichMarketsWithGeminiApi(places, locationLabel, radiusKm) {
+  const apiKey = getNearbyApiKey();
+  if (!apiKey || !places.length) return places;
+  const names = places.slice(0, 15).map(p => p.name);
+  const prompt = `Para estes mercados próximos a "${locationLabel}" (raio ${radiusKm} km), informe o site oficial ou página de encartes/ofertas quando conhecido (use google_search). Responda APENAS com JSON array: [{"name":"...","website":"https://..."}]. Mercados: ${names.join(', ')}`;
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }]
+        })
+      }
+    );
+    if (!res.ok) return places;
+    const json = await res.json();
+    const txt = extractTextFromApiResponse(json);
+    const match = String(txt).match(/\[[\s\S]*\]/);
+    if (!match) return places;
+    const arr = JSON.parse(match[0]);
+    const mapByName = new Map();
+    arr.forEach(x => {
+      if (x && x.name && x.website && /^https?:\/\//i.test(String(x.website).trim())) {
+        mapByName.set(normalize(x.name), String(x.website).trim());
+      }
+    });
+    return places.map(p => {
+      if (p.website) return p;
+      const found = mapByName.get(normalize(p.name));
+      return found ? { ...p, website: found, sourceLabel: 'OSM + API' } : p;
+    });
+  } catch (_) {
+    return places;
+  }
+}
+
+async function runNearbySearch(useGps = false) {
+  const statusEl = document.getElementById('nearbyStatus');
+  const locInput = document.getElementById('nearbyLocationInput');
+  if (statusEl) statusEl.textContent = `Buscando mercados em um raio de ${nearbyRadiusKm} km...`;
+  try {
+    let center = nearbyCoords;
+    if (useGps && navigator.geolocation) {
+      center = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, label: 'GPS atual' }),
+          err => reject(err),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+      nearbyCoords = center;
+      if (locInput) locInput.value = `${center.lat.toFixed(4)}, ${center.lon.toFixed(4)}`;
+    } else {
+      const q = (locInput?.value || '').trim() || 'Brusque, SC';
+      center = await geocodeLocationText(q);
+      nearbyCoords = center;
+    }
+
+    let list = await fetchOverpassMarkets(center.lat, center.lon, nearbyRadiusKm);
+    // Deduplicate by normalized name keeping closest
+    const dedup = new Map();
+    list.forEach(item => {
+      const key = normalize(item.name);
+      const prev = dedup.get(key);
+      if (!prev || (item.distKm != null && (prev.distKm == null || item.distKm < prev.distKm))) {
+        dedup.set(key, item);
+      }
+    });
+    list = Array.from(dedup.values()).sort((a, b) => (a.distKm ?? 999) - (b.distKm ?? 999));
+    if (statusEl && list.length) {
+      statusEl.textContent = `Calculando distância real de rota (OSRM) para os ${Math.min(15, list.length)} mais próximos...`;
+    }
+    list = await applyOsrmDistances(center, list, 15);
+    list = await enrichMarketsWithGeminiApi(list, center.label, nearbyRadiusKm);
+
+    nearbyPlaces = list;
+    const badge = document.getElementById('nearbyCountBadge');
+    if (badge) badge.textContent = `${nearbyPlaces.length} ${nearbyPlaces.length === 1 ? 'local' : 'locais'}`;
+    if (statusEl) statusEl.textContent = `${nearbyPlaces.length} mercado(s) encontrado(s) em ${nearbyRadiusKm} km.`;
+    renderNearbyResults();
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `Não foi possível buscar mercados: ${err.message || err}`;
+    showToast('Erro ao buscar mercados próximos');
+  }
+}
+
+document.querySelectorAll('#nearbyRadiusCtrl .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#nearbyRadiusCtrl .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    nearbyRadiusKm = Number(btn.dataset.radius) || 5;
+  };
+});
+document.getElementById('btnSearchNearby').onclick = () => runNearbySearch(false);
+document.getElementById('btnUseGpsNearby').onclick = () => runNearbySearch(true);
+document.getElementById('btnSaveNearbyApiKey').onclick = () => {
+  const k = (document.getElementById('nearbyApiKeyInput').value || '').trim();
+  if (k) {
+    localStorage.setItem('comparaai_nearby_gemini_key', k);
+    showToast('Chave da API de Mercados Próximos salva');
+  } else {
+    localStorage.removeItem('comparaai_nearby_gemini_key');
+    showToast('Chave removida');
+  }
+};
+
+/* Init */
+applyVersion();
+bindVoiceButton('micSearchBtn', 'listSearch', renderList);
+bindVoiceButton('micQuickBtn', 'quickSearch', renderQuickAccordions);
+bindVoiceButton('micCatalogBtn', 'catalogSearch', renderCatalog);
+bindVoiceButton('micRegBtn', 'regName');
+renderList();
+maybeAutoCheckNews();
+</script>
+</body>
+</html>
