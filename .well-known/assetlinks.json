@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.wannysicsu_coder.twa",
+        "sha256_cert_fingerprints": ["53:8E:17:7D:E9:09:C7:97:21:13:B5:E9:6C:29:1B:EE:06:05:07:AE:5D:0F:58:9D:FC:CB:24:58:50:32:AE:45"]
+      }
+    }]
