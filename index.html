@@ -1090,9 +1090,60 @@
         <div class="row-between" style="margin-bottom:8px;">
           <div class="card-title" style="margin:0;">Sites monitorados</div>
           <span class="badge-v" id="newsSitesCount">0</span>
+    
+      <div class="card" id="comparaai-backup-box" style="margin-top:12px;">
+        <div class="card-title" style="font-size:0.95rem;margin-bottom:4px;">Backup local (chaves + dados)</div>
+        <p class="card-sub" style="margin-bottom:10px;">Exporte suas chaves de API, sites monitorados, lista e histórico para não perder nada se limpar o armazenamento.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-outline" type="button" id="btnExportarBackup" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Exportar JSON</button>
+          <button class="btn-outline" type="button" id="btnCopiarBackup" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Copiar texto</button>
+          <button class="btn-outline" type="button" id="btnImportarArquivo" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Importar arquivo</button>
+          <input type="file" id="inputImportarBackup" accept="application/json,.json" style="display:none;" />
         </div>
-        <div id="newsSitesList"></div>
+        <div class="field" style="margin-top:10px;margin-bottom:6px;">
+          <textarea id="backupJsonArea" rows="3" placeholder="Ou cole aqui o JSON do backup para restaurar..."></textarea>
+        </div>
+        <button class="btn-primary" type="button" id="btnImportarTexto" style="width:100%;justify-content:center;padding:9px 12px;font-size:0.85rem;">Restaurar do texto</button>
+        <div id="backupStatusMsg" class="card-sub" style="margin-top:8px;"></div>
       </div>
+
+    </div>
+        <div id="newsSitesList"></div>
+  
+      <div class="card" id="comparaai-backup-box" style="margin-top:12px;">
+        <div class="card-title" style="font-size:0.95rem;margin-bottom:4px;">Backup local (chaves + dados)</div>
+        <p class="card-sub" style="margin-bottom:10px;">Exporte suas chaves de API, sites monitorados, lista e histórico para não perder nada se limpar o armazenamento.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-outline" type="button" id="btnExportarBackup" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Exportar JSON</button>
+          <button class="btn-outline" type="button" id="btnCopiarBackup" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Copiar texto</button>
+          <button class="btn-outline" type="button" id="btnImportarArquivo" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Importar arquivo</button>
+          <input type="file" id="inputImportarBackup" accept="application/json,.json" style="display:none;" />
+        </div>
+        <div class="field" style="margin-top:10px;margin-bottom:6px;">
+          <textarea id="backupJsonArea" rows="3" placeholder="Ou cole aqui o JSON do backup para restaurar..."></textarea>
+        </div>
+        <button class="btn-primary" type="button" id="btnImportarTexto" style="width:100%;justify-content:center;padding:9px 12px;font-size:0.85rem;">Restaurar do texto</button>
+        <div id="backupStatusMsg" class="card-sub" style="margin-top:8px;"></div>
+      </div>
+
+    </div>
+
+      <div class="card" id="comparaai-backup-box" style="margin-top:12px;">
+        <div class="card-title" style="font-size:0.95rem;margin-bottom:4px;">Backup local (chaves + dados)</div>
+        <p class="card-sub" style="margin-bottom:10px;">Exporte suas chaves de API, sites monitorados, lista e histórico para não perder nada se limpar o armazenamento.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-outline" type="button" id="btnExportarBackup" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Exportar JSON</button>
+          <button class="btn-outline" type="button" id="btnCopiarBackup" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Copiar texto</button>
+          <button class="btn-outline" type="button" id="btnImportarArquivo" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Importar arquivo</button>
+          <input type="file" id="inputImportarBackup" accept="application/json,.json" style="display:none;" />
+        </div>
+        <div class="field" style="margin-top:10px;margin-bottom:6px;">
+          <textarea id="backupJsonArea" rows="3" placeholder="Ou cole aqui o JSON do backup para restaurar..."></textarea>
+        </div>
+        <button class="btn-primary" type="button" id="btnImportarTexto" style="width:100%;justify-content:center;padding:9px 12px;font-size:0.85rem;">Restaurar do texto</button>
+        <div id="backupStatusMsg" class="card-sub" style="margin-top:8px;"></div>
+      </div>
+
     </div>
 
     <div class="card">
@@ -5375,6 +5426,151 @@ document.getElementById('btnSaveNearbyApiKey').onclick = () => {
     showToast('Chave removida');
   }
 };
+
+
+/* ===== BACKUP LOCAL (EXPORTAR / IMPORTAR) ===== */
+(function () {
+  function setBackupStatus(msg) {
+    const el = document.getElementById('backupStatusMsg');
+    if (el) el.textContent = msg;
+  }
+
+  function montarBackup() {
+    const payload = {
+      app: 'COMPARAAÍ',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      data: {
+        state: state,
+        keys: {
+          geminiKey: localStorage.getItem('comparaai_gemini_key') || '',
+          newsGeminiKey: localStorage.getItem('comparaai_news_gemini_key') || '',
+          nearbyGeminiKey: localStorage.getItem('comparaai_nearby_gemini_key') || ''
+        }
+      }
+    };
+    return JSON.stringify(payload, null, 2);
+  }
+
+  function aplicarBackup(textoJson) {
+    const parsed = JSON.parse(textoJson);
+    if (!parsed || typeof parsed !== 'object' || !parsed.data) {
+      throw new Error('Formato de backup inválido.');
+    }
+
+    if (parsed.data.keys && typeof parsed.data.keys === 'object') {
+      const k = parsed.data.keys;
+      if (typeof k.geminiKey === 'string') {
+        if (k.geminiKey.trim()) localStorage.setItem('comparaai_gemini_key', k.geminiKey.trim());
+        else localStorage.removeItem('comparaai_gemini_key');
+        const el = document.getElementById('geminiApiKey');
+        if (el) el.value = k.geminiKey.trim();
+      }
+      if (typeof k.newsGeminiKey === 'string') {
+        if (k.newsGeminiKey.trim()) localStorage.setItem('comparaai_news_gemini_key', k.newsGeminiKey.trim());
+        else localStorage.removeItem('comparaai_news_gemini_key');
+        const el = document.getElementById('newsGeminiApiKey');
+        if (el) el.value = k.newsGeminiKey.trim();
+      }
+      if (typeof k.nearbyGeminiKey === 'string') {
+        if (k.nearbyGeminiKey.trim()) localStorage.setItem('comparaai_nearby_gemini_key', k.nearbyGeminiKey.trim());
+        else localStorage.removeItem('comparaai_nearby_gemini_key');
+        const el = document.getElementById('nearbyApiKeyInput');
+        if (el) el.value = k.nearbyGeminiKey.trim();
+      }
+    }
+
+    if (parsed.data.state && typeof parsed.data.state === 'object') {
+      const s = parsed.data.state;
+      state = {
+        list: Array.isArray(s.list) ? s.list : [],
+        catalog: Array.isArray(s.catalog) ? s.catalog : [],
+        history: Array.isArray(s.history) ? s.history : [],
+        budgetGoal: Number(s.budgetGoal) > 0 ? Number(s.budgetGoal) : 0,
+        newsSites: Array.isArray(s.newsSites) ? s.newsSites : [],
+        newsItems: Array.isArray(s.newsItems) ? s.newsItems : [],
+        newsSnapshots: (s.newsSnapshots && typeof s.newsSnapshots === 'object') ? s.newsSnapshots : {},
+        newsScheduleTime: s.newsScheduleTime || '08:00',
+        newsLastCheck: s.newsLastCheck || ''
+      };
+      saveState();
+    }
+
+    if (typeof updateFlyerConfigVisibility === 'function') updateFlyerConfigVisibility();
+    if (typeof renderList === 'function') renderList();
+    if (typeof renderCatalog === 'function') renderCatalog();
+    if (typeof renderNews === 'function') renderNews();
+    if (typeof renderHistory === 'function') renderHistory();
+
+    setBackupStatus('Backup restaurado com sucesso neste aparelho.');
+    showToast('Backup restaurado!');
+  }
+
+  document.getElementById('btnExportarBackup')?.addEventListener('click', () => {
+    const json = montarBackup();
+    const area = document.getElementById('backupJsonArea');
+    if (area) area.value = json;
+
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dataHoje = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `comparaai-backup-${dataHoje}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setBackupStatus('Arquivo JSON gerado. Guarde em local seguro (as chaves ficam em texto puro).');
+  });
+
+  document.getElementById('btnCopiarBackup')?.addEventListener('click', async () => {
+    const json = montarBackup();
+    const area = document.getElementById('backupJsonArea');
+    if (area) area.value = json;
+
+    try {
+      await navigator.clipboard.writeText(json);
+      setBackupStatus('Backup copiado para a área de transferência.');
+      showToast('Backup copiado!');
+    } catch {
+      setBackupStatus('Não foi possível copiar automaticamente; use o texto da caixa.');
+    }
+  });
+
+  const inputFile = document.getElementById('inputImportarBackup');
+  document.getElementById('btnImportarArquivo')?.addEventListener('click', () => {
+    inputFile?.click();
+  });
+
+  inputFile?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const texto = await file.text();
+      const area = document.getElementById('backupJsonArea');
+      if (area) area.value = texto;
+      aplicarBackup(texto);
+    } catch (err) {
+      setBackupStatus('Erro ao importar arquivo: ' + (err?.message || 'JSON inválido'));
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  document.getElementById('btnImportarTexto')?.addEventListener('click', () => {
+    const texto = document.getElementById('backupJsonArea')?.value?.trim();
+    if (!texto) {
+      setBackupStatus('Cole o JSON do backup antes de restaurar.');
+      return;
+    }
+    try {
+      aplicarBackup(texto);
+    } catch (err) {
+      setBackupStatus('Erro ao restaurar: ' + (err?.message || 'JSON inválido'));
+    }
+  });
+})();
 
 /* Init */
 applyVersion();
