@@ -1,17 +1,22 @@
 {
-  "name": "COMPARAAÍ",
-  "short_name": "COMPARAAÍ",
-  "description": "Comparador de preços, lista de compras, catálogo persistente e histórico de compras.",
+  "name": "COMPARAÍ",
+  "short_name": "COMPARAÍ",
+  "description": "Lista de compras inteligente, comparação de preços e leitura de encartes de supermercados.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#09111a",
+  "background_color": "#081214",
   "theme_color": "#10b981",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2309111a'/%3E%3Cpath d='M36 52h18l16 66h68l16-48H62' fill='none' stroke='%2310b981' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='78' cy='142' r='10' fill='%2334d399'/%3E%3Ccircle cx='130' cy='142' r='10' fill='%2334d399'/%3E%3C/svg%3E",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
