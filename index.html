@@ -803,6 +803,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
       Histórico de compras
     </button>
+    <button class="nav-item" data-screen="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Configuração
+    </button>
   </nav>
   <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v87 BETA</div>
 </aside>
@@ -1093,21 +1097,6 @@
         </div>
         <div id="newsSitesList"></div>
       </div>
-      <div class="card" id="comparaai-backup-box" style="margin-top:12px;">
-        <div class="card-title" style="font-size:0.95rem;margin-bottom:4px;">Backup local (chaves + dados)</div>
-        <p class="card-sub" style="margin-bottom:10px;">Exporte suas chaves de API, sites monitorados, lista e histórico para não perder nada se limpar o armazenamento.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-outline" type="button" id="btnExportarBackup" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Exportar JSON</button>
-          <button class="btn-outline" type="button" id="btnCopiarBackup" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Copiar texto</button>
-          <button class="btn-outline" type="button" id="btnImportarArquivo" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Importar arquivo</button>
-          <input type="file" id="inputImportarBackup" accept="application/json,.json" style="display:none;" />
-        </div>
-        <div class="field" style="margin-top:10px;margin-bottom:6px;">
-          <textarea id="backupJsonArea" rows="3" placeholder="Ou cole aqui o JSON do backup para restaurar..."></textarea>
-        </div>
-        <button class="btn-primary" type="button" id="btnImportarTexto" style="width:100%;justify-content:center;padding:9px 12px;font-size:0.85rem;">Restaurar do texto</button>
-        <div id="backupStatusMsg" class="card-sub" style="margin-top:8px;"></div>
-      </div>
     </div>
 
     <div class="card">
@@ -1172,6 +1161,29 @@
       <p class="card-sub">Compras salvas pelo botão "Salvar compra" na lista.</p>
     </div>
     <div id="historyList"></div>
+  </section>
+
+  <!-- SCREEN: CONFIGURAÇÃO -->
+  <section id="screen-settings" class="screen">
+    <div class="card">
+      <div class="card-title">Configuração</div>
+      <p class="card-sub">Gerencie o backup local das suas chaves de API, sites monitorados, lista e histórico.</p>
+    </div>
+      <div class="card" id="comparaai-backup-box" style="margin-top:12px;">
+        <div class="card-title" style="font-size:0.95rem;margin-bottom:4px;">Backup local (chaves + dados)</div>
+        <p class="card-sub" style="margin-bottom:10px;">Exporte suas chaves de API, sites monitorados, lista e histórico para não perder nada se limpar o armazenamento.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-outline" type="button" id="btnExportarBackup" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Exportar JSON</button>
+          <button class="btn-outline" type="button" id="btnCopiarBackup" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Copiar texto</button>
+          <button class="btn-outline" type="button" id="btnImportarArquivo" style="flex:1;min-width:110px;padding:8px 10px;font-size:0.82rem;">Importar arquivo</button>
+          <input type="file" id="inputImportarBackup" accept="application/json,.json" style="display:none;" />
+        </div>
+        <div class="field" style="margin-top:10px;margin-bottom:6px;">
+          <textarea id="backupJsonArea" rows="3" placeholder="Ou cole aqui o JSON do backup para restaurar..."></textarea>
+        </div>
+        <button class="btn-primary" type="button" id="btnImportarTexto" style="width:100%;justify-content:center;padding:9px 12px;font-size:0.85rem;">Restaurar do texto</button>
+        <div id="backupStatusMsg" class="card-sub" style="margin-top:8px;"></div>
+      </div>
   </section>
 </main>
 
