@@ -790,8 +790,13 @@
       Leitura de encarte
     </button>
     <button class="nav-item" data-screen="news">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
-      Novidades
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+      Analista de Economia
+      <span class="tag cat" style="margin-left:auto;">Beta</span>
+    </button>
+    <button class="nav-item" data-screen="planner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      Planejador
       <span class="tag cat" style="margin-left:auto;">Beta</span>
     </button>
     <button class="nav-item" data-screen="nearby">
@@ -1038,73 +1043,76 @@
     </div>
   </section>
 
-  <!-- SCREEN: NOVIDADES (BETA) -->
+  <!-- SCREEN: ANALISTA DE ECONOMIA (OPÇÃO 1) -->
   <section id="screen-news" class="screen">
     <div class="card" style="padding:12px 14px;">
       <div class="row-between" style="margin-bottom:8px;flex-wrap:nowrap;">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-          <div class="card-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Novidades e Promoções</div>
+          <div class="card-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Analista de Economia</div>
           <span class="badge-v" id="newsStatusBadge" style="white-space:nowrap;flex-shrink:0;">Pronto</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <button class="icon-btn" id="btnToggleNewsConfig" type="button" title="Configurações" aria-label="Configurações" style="width:34px;height:34px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);">
+          <button class="icon-btn" id="btnToggleNewsConfig" type="button" title="Configurações da API" aria-label="Configurações da API" style="width:34px;height:34px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
-          <button class="btn-outline" id="btnCheckNewsNow" type="button" style="padding:7px 11px;font-size:0.8rem;">Atualizar</button>
+          <button class="btn-primary" id="btnCheckNewsNow" type="button" style="padding:7px 12px;font-size:0.8rem;">Analisar</button>
         </div>
       </div>
-      <div id="newsLastCheck" class="card-sub" style="margin:0;"></div>
+      <div id="newsLastCheck" class="card-sub" style="margin:0;">Analisa sua lista atual, histórico de compras e meta de gasto usando sua chave da API Gemini (sem busca web).</div>
     </div>
 
-    <!-- Configurações recolhíveis (chave da API + cadastro de sites) -->
     <div id="newsConfigPanel" style="display:none;">
       <div class="card">
-        <p class="card-sub" style="margin-bottom:10px;">Cadastre os sites de ofertas dos mercados. A ferramenta verifica novidades e extrai promoções automaticamente usando a API.</p>
-        <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--warn-dim);border:1px solid rgba(245,185,66,0.35);color:var(--warn);font-size:0.8rem;font-weight:600;margin-bottom:12px;">
-          <span>⚠️</span>
-          <span>Esta ferramenta precisa de conexão com a internet e de uma chave da API própria configurada abaixo.</span>
-        </div>
-
-        <div id="newsApiKeyBox" class="field" style="display:flex;margin-bottom:12px;">
-          <label>Chave da API de Novidades (salva apenas neste aparelho)</label>
+        <p class="card-sub" style="margin-bottom:10px;">Usa a chave salva em <strong>comparaai_news_gemini_key</strong> (compartilhada com o Planejador).</p>
+        <div id="newsApiKeyBox" class="field" style="display:flex;margin-bottom:4px;">
+          <label>Chave da API (salva apenas neste aparelho)</label>
           <div style="display:flex;gap:8px;">
-            <input class="input" id="newsGeminiApiKey" type="password" autocomplete="off" data-lpignore="true" placeholder="Cole a chave da API para Novidades">
+            <input class="input" id="newsGeminiApiKey" type="password" autocomplete="off" data-lpignore="true" placeholder="Cole a chave da API Gemini">
             <button class="btn-outline" id="btnSaveNewsApiKey" type="button">Salvar</button>
           </div>
         </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="field" style="margin-bottom:8px;">
-            <label>Mercado</label>
-            <input class="input" id="newsMarketInput" list="marketsDatalist" placeholder="Ex.: Fort Atacadista">
-          </div>
-          <div class="field" style="margin-bottom:8px;">
-            <label>Horário automático</label>
-            <input class="input" id="newsScheduleTime" type="time" value="08:00">
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:8px;">
-          <label>URL da página de ofertas / encarte</label>
-          <input class="input" id="newsUrlInput" type="url" placeholder="https://...">
-        </div>
-        <button class="btn-primary" id="btnAddNewsSite" type="button" style="width:100%;justify-content:center;">+ Cadastrar site</button>
-      </div>
-
-      <div class="card">
-        <div class="row-between" style="margin-bottom:8px;">
-          <div class="card-title" style="margin:0;">Sites monitorados</div>
-          <span class="badge-v" id="newsSitesCount">0</span>
-        </div>
-        <div id="newsSitesList"></div>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="analystSummaryCard">
       <div class="row-between" style="margin-bottom:8px;">
-        <div class="card-title" style="margin:0;">Promoções encontradas</div>
+        <div class="card-title" style="margin:0;">Diagnóstico da sua lista</div>
         <button class="btn-sm" id="btnClearNewsItems" type="button">Limpar</button>
       </div>
-      <div id="newsItemsList"></div>
+      <div id="analystResultArea">
+        <div class="news-status-banner idle" style="margin-bottom:0;"><span class="ns-ico">📊</span><div><div style="font-weight:700;color:var(--text);">Pronto para analisar</div><div>Toque em <strong>Analisar</strong> para ver onde está indo o seu gasto e receber sugestões para caber na meta.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN: PLANEJADOR (OPÇÃO 2) -->
+  <section id="screen-planner" class="screen">
+    <div class="card" style="padding:12px 14px;">
+      <div class="row-between" style="margin-bottom:6px;flex-wrap:nowrap;">
+        <div class="card-title" style="margin:0;">Planejador de Lista</div>
+        <span class="badge-v" id="plannerStatusBadge">Pronto</span>
+      </div>
+      <p class="card-sub" style="margin:0;">Descreva o que você precisa (ex.: "jantar para 4 pessoas" ou "lista econômica da semana") e a IA monta os itens para adicionar à lista.</p>
+    </div>
+
+    <div class="card">
+      <div class="field" style="margin-bottom:10px;">
+        <label>O que você quer planejar?</label>
+        <textarea id="plannerPromptInput" rows="3" placeholder="Ex.: Lista econômica para 4 pessoas por 7 dias, foco em café da manhã, almoço e janta..."></textarea>
+      </div>
+      <button class="btn-primary" id="btnGeneratePlan" type="button" style="width:100%;justify-content:center;">Gerar lista com IA</button>
+      <div id="plannerStatusMsg" class="card-sub" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card" id="plannerResultsCard" style="display:none;">
+      <div class="row-between" style="margin-bottom:8px;">
+        <div class="card-title" style="margin:0;">Itens sugeridos</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm edit" id="btnAddAllPlanned" type="button">+ Adicionar tudo</button>
+          <button class="btn-sm" id="btnClearPlanned" type="button">Limpar</button>
+        </div>
+      </div>
+      <div id="plannerItemsList"></div>
     </div>
   </section>
 
@@ -3171,6 +3179,7 @@ function navigateTo(screen) {
   if (screen === 'catalog') renderCatalog();
   if (screen === 'history') renderHistory();
   if (screen === 'news') renderNews();
+  if (screen === 'planner') renderPlanner();
   if (screen === 'flyers') renderPendingFlyerSource();
   if (screen === 'nearby') renderNearbyScreen();
   if (screen === 'list') renderList();
@@ -4699,15 +4708,24 @@ function buildSnapshotHash(items) {
     .join(';;');
 }
 
-/* ===== NOVIDADES E PROMOÇÕES (BETA) ===== */
+/* ===== ANALISTA DE ECONOMIA & PLANEJADOR (BETA) ===== */
 let newsConfigManualOpen = null;
+let plannerItems = [];
+
+function getSharedAiKey() {
+  return (
+    localStorage.getItem('comparaai_news_gemini_key') ||
+    localStorage.getItem('comparaai_gemini_key') ||
+    ''
+  ).trim();
+}
+
 function updateNewsConfigVisibility() {
   const panel = document.getElementById('newsConfigPanel');
   const btn = document.getElementById('btnToggleNewsConfig');
   if (!panel) return;
-  const hasKey = Boolean((localStorage.getItem('comparaai_news_gemini_key') || '').trim());
-  const hasSites = Array.isArray(state.newsSites) && state.newsSites.length > 0;
-  const shouldShow = newsConfigManualOpen !== null ? newsConfigManualOpen : !(hasKey && hasSites);
+  const hasKey = Boolean(getSharedAiKey());
+  const shouldShow = newsConfigManualOpen !== null ? newsConfigManualOpen : !hasKey;
   panel.style.display = shouldShow ? 'block' : 'none';
   if (btn) {
     btn.style.borderColor = shouldShow ? 'var(--accent-border)' : 'var(--border)';
@@ -4718,315 +4736,87 @@ function updateNewsConfigVisibility() {
 
 function renderNews() {
   updateNewsConfigVisibility();
-  const timeInput = document.getElementById('newsScheduleTime');
-  if (timeInput) timeInput.value = state.newsScheduleTime || '08:00';
-  const lastEl = document.getElementById('newsLastCheck');
-  if (lastEl) {
-    lastEl.textContent = state.newsLastCheck
-      ? `Última verificação: ${state.newsLastCheck} · Agendado diariamente para ${state.newsScheduleTime || '08:00'}`
-      : `Agendado diariamente para ${state.newsScheduleTime || '08:00'} (verifica automaticamente ao abrir o app após esse horário).`;
-  }
-  const countBadge = document.getElementById('newsSitesCount');
-  if (countBadge) countBadge.textContent = String((state.newsSites || []).length);
-
-  const sitesEl = document.getElementById('newsSitesList');
-  if (sitesEl) {
-    sitesEl.innerHTML = (state.newsSites || []).length
-      ? state.newsSites.map(s => `
-          <div class="item-card" style="margin-bottom:8px;padding:10px 12px;">
-            <div class="item-top">
-              <div style="min-width:0;">
-                <div class="item-name" style="font-size:0.92rem;">${escapeHtml(s.market)}</div>
-                <div style="font-size:0.76rem;color:var(--muted);word-break:break-all;margin-top:2px;">${escapeHtml(s.url)}</div>
-              </div>
-              <button class="btn-sm del" onclick="removeNewsSite('${s.id}')">Remover</button>
-            </div>
-          </div>
-        `).join('')
-      : `<div style="color:var(--muted);font-size:0.84rem;">Nenhum site cadastrado ainda.</div>`;
-  }
-
-  const itemsEl = document.getElementById('newsItemsList');
-  if (itemsEl) {
-    const items = state.newsItems || [];
-    const hasNoNew = items.length > 0 && (state.newsLastCheck && String(document.getElementById('newsLastCheck')?.textContent || '').includes('Nada novo'));
-    const idleBanner = hasNoNew
-      ? `<div class="news-status-banner idle"><span class="ns-ico">✓</span><div><div style="font-weight:700;color:var(--text);">Tudo em dia por aqui</div><div>Não há novas alterações desde a última verificação.</div></div></div>`
-      : '';
-    itemsEl.innerHTML = items.length
-      ? idleBanner + items.map((it, idx) => {
-          const isFlyerOnly = !(it.price > 0);
-          const cleanTag = (it.promo_tag || '').trim();
-          const showPromoTag = cleanTag && !/abrir encarte/i.test(cleanTag);
-          const displayTitle = isFlyerOnly
-            ? (it.market ? `Encarte · ${it.market}` : (it.name || 'Encarte atual'))
-            : it.name;
-          return `
-          <div class="news-card">
-            <div class="news-card-head">
-              <div style="min-width:0;flex:1;">
-                <div class="news-card-title">${escapeHtml(displayTitle)}</div>
-                <div class="tags" style="margin:6px 0 0;align-items:center;">
-                  ${it.price > 0 ? `<span class="price-pill" style="padding:2px 9px;font-size:0.78rem;">${formatBRL(it.price)}/${escapeHtml(it.unit || 'un')}</span>` : ''}
-                  ${renderPriceDeltaBadge(it.prevPrice, it.price, it.priceDelta)}
-                  ${it.isNew && !isFlyerOnly ? `<span class="tag new-item">Novo</span>` : ''}
-                  ${it.market && !isFlyerOnly ? `<span class="market-pill">${escapeHtml(it.market)}</span>` : ''}
-                  ${showPromoTag ? `<span class="tag corr">${escapeHtml(cleanTag)}</span>` : ''}
-                </div>
-              </div>
-              ${!isFlyerOnly
-                ? `<button class="btn-primary" style="padding:7px 12px;font-size:0.8rem;flex-shrink:0;" onclick="addNewsItemToList(${idx})">+ Lista</button>`
-                : (it.isNew ? `<span class="tag new-item" style="flex-shrink:0;">Encarte</span>` : '')
-              }
-            </div>
-            ${isFlyerOnly
-              ? `<div class="news-card-actions">
-                   ${it.url ? `<a class="btn-outline" style="text-decoration:none;" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">Abrir encarte</a>` : `<div></div>`}
-                   <button class="btn-primary" type="button" onclick="openFlyerFromNews(${idx})">Ler encarte</button>
-                 </div>`
-              : ''
-            }
-          </div>`;
-        }).join('')
-      : `<div class="news-status-banner idle" style="margin-bottom:0;"><span class="ns-ico">○</span><div><div style="font-weight:700;color:var(--text);">Nenhuma oferta carregada</div><div>Toque em <strong>Atualizar</strong> para verificar os sites cadastrados.</div></div></div>`;
+  const keyInput = document.getElementById('newsGeminiApiKey');
+  const savedKey = localStorage.getItem('comparaai_news_gemini_key') || '';
+  if (keyInput && document.activeElement !== keyInput && savedKey) keyInput.value = savedKey;
+  const area = document.getElementById('analystResultArea');
+  if (!area) return;
+  const saved = state.analystReport || '';
+  if (saved) {
+    area.innerHTML = `<div style="white-space:pre-wrap;font-size:0.9rem;line-height:1.5;color:var(--text);">${escapeHtml(saved)}</div>`;
+  } else {
+    area.innerHTML = `<div class="news-status-banner idle" style="margin-bottom:0;"><span class="ns-ico">📊</span><div><div style="font-weight:700;color:var(--text);">Pronto para analisar</div><div>Toque em <strong>Analisar</strong> para ver onde está indo o seu gasto e receber sugestões para caber na meta.</div></div></div>`;
   }
 }
 
-window.removeNewsSite = (id) => {
-  state.newsSites = (state.newsSites || []).filter(s => s.id !== id);
-  saveState();
-  renderNews();
-};
-
-window.addNewsItemToList = (idx) => {
-  const it = (state.newsItems || [])[idx];
-  if (!it) return;
-  state.list.unshift({
-    id: crypto.randomUUID(),
-    name: it.name,
-    category: it.category || 'Mercearia e Alimentos Secos',
-    unit: it.unit || 'un',
-    market: it.market || '',
-    qty: 1,
-    price: Number(it.price) || 0,
-    checked: false
-  });
-  saveState();
-  showToast(`${it.name} adicionado à lista`);
-};
-
-async function checkNewsUpdates(isAuto = false) {
+async function runEconomyAnalyst() {
   const badge = document.getElementById('newsStatusBadge');
   const lastEl = document.getElementById('newsLastCheck');
-  const apiKey = (localStorage.getItem('comparaai_news_gemini_key') || '').trim();
-  if (!(state.newsSites || []).length) {
-    if (!isAuto) showToast('Cadastre pelo menos um site primeiro');
-    return;
-  }
+  const apiKey = getSharedAiKey();
   if (!apiKey) {
     if (badge) badge.textContent = 'Sem chave';
-    if (lastEl) lastEl.textContent = 'Erro: salve sua chave da API de Novidades acima.';
-    if (!isAuto) showToast('Salve sua chave da API de Novidades acima');
+    newsConfigManualOpen = true;
+    updateNewsConfigVisibility();
+    showToast('Salve sua chave da API Gemini primeiro');
     return;
   }
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    if (badge) badge.textContent = 'Offline';
-    if (!isAuto) showToast('Sem internet para buscar novidades');
+  if (!state.list.length && !state.history.length) {
+    showToast('Adicione itens na lista ou salve uma compra no histórico');
     return;
   }
+  if (badge) badge.textContent = 'Analisando...';
 
-  state.newsSnapshots = state.newsSnapshots || {};
-  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-  if (badge) badge.textContent = 'Buscando...';
-  const collected = [];
-  const errors = [];
-  let updatedSites = 0;
-  let unchangedSites = 0;
+  const totalEst = state.list.reduce((a, i) => a + (i.qty * i.price), 0);
+  const byCat = {};
+  state.list.forEach(i => {
+    const c = i.category || 'Outros';
+    byCat[c] = (byCat[c] || 0) + (i.qty * i.price);
+  });
 
-  let siteIdx = 0;
-  for (const site of state.newsSites) {
-    if (siteIdx > 0) await sleep(1500);
-    siteIdx++;
-    const prompt = `Pesquise as ofertas e promoções ATUAIS do mercado "${site.market}" na página ${site.url} (ou pesquisando "${site.market} ofertas encarte atual").
-Regras estritas:
-1) Extraia até 12 PRODUTOS REAIS em oferta que tenham NOME e PREÇO (price > 0). Nunca devolva apenas o título genérico do encarte.
-2) Se a página só tiver encartes em imagem ou PDF (sem produtos em texto HTML), NÃO invente preços: devolva 1 item com o URL direto da página ou do encarte em "url", price: 0 e promo_tag: "Abrir encarte".
-Responda APENAS com um array JSON válido (sem markdown):
-[{"name":"Nome do produto","price":0.00,"unit":"un","category":"Mercearia e Alimentos Secos","market":"${site.market}","promo_tag":"Oferta","url":"${site.url}"}]`;
+  const payloadResumo = {
+    metaDeGasto: state.budgetGoal || 0,
+    totalEstimadoLista: Number(totalEst.toFixed(2)),
+    totalItensLista: state.list.length,
+    gastoPorCategoria: byCat,
+    itensNaLista: state.list.slice(0, 40).map(i => ({ nome: i.name, qtd: i.qty, un: i.unit, preco: i.price, mercado: i.market || '' })),
+    ultimasComprasHistorico: state.history.slice(0, 8).map(h => ({ data: h.date, itens: h.count, total: h.total }))
+  };
 
-    const payloadCandidates = [
-      { model: 'gemini-3.5-flash-lite', tools: [{ google_search: {} }] },
-      { model: 'gemini-3.8-flash', tools: [{ google_search: {} }] }
-    ];
+  const prompt = `Você é um analista de economia doméstica no Brasil. Analise os dados JSON abaixo do app COMPARAAÍ e entregue um diagnóstico curto, direto e prático em português (use tópicos simples, sem markdown pesado):
+1. Onde está indo a maior parte do dinheiro na lista atual (com % aproximado).
+2. Avaliação frente à meta de gasto (se houver meta > 0).
+3. Comparação rápida com as últimas compras do histórico (se houver).
+4. 3 dicas práticas de economia ou substituição para essa lista.
 
-    let siteOk = false;
-    let siteItems = [];
-    let stopDueToQuota = false;
-    const siteErrors = [];
+Dados: ${JSON.stringify(payloadResumo)}`;
 
-    for (const cfg of payloadCandidates) {
-      const maxAttempts = 2;
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        try {
-          if (badge) {
-            badge.textContent = attempt > 1 ? `Tentando (${attempt})...` : 'Buscando...';
-          }
-          const bodyObj = {
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: cfg.tools ? undefined : { responseMimeType: 'application/json' }
-          };
-          if (cfg.tools) bodyObj.tools = cfg.tools;
-
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(bodyObj)
-            }
-          );
-
-          if (!res.ok) {
-            const errBody = await res.text();
-            let errMsg = errBody;
-            try {
-              const parsedErr = JSON.parse(errBody);
-              if (parsedErr?.error?.message) errMsg = parsedErr.error.message;
-            } catch (_) {}
-            const toolLabel = cfg.tools ? cfg.tools.map(t => Object.keys(t)[0]).join('+') : 'sem-tools';
-            siteErrors.push(`${cfg.model} [${toolLabel}] (HTTP ${res.status}): ${errMsg}`);
-            if (res.status === 429) {
-              siteErrors.push('Cota atingida (HTTP 429) — tentativas interrompidas para poupar limite.');
-              stopDueToQuota = true;
-              break;
-            }
-            if (res.status === 503 && attempt < maxAttempts) {
-              await sleep(1500 * attempt);
-              continue;
-            }
-            break;
-          }
-
-          const json = await res.json();
-          const txt = extractTextFromApiResponse(json);
-          const match = String(txt).match(/\[[\s\S]*\]/);
-          if (match) {
-            const arr = JSON.parse(match[0]);
-            if (Array.isArray(arr) && arr.length > 0) {
-              siteItems = arr
-                .filter(x => x && String(x.name || '').trim())
-                .map(x => ({
-                  name: String(x.name).trim(),
-                  price: Number(x.price) || 0,
-                  unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
-                  category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos',
-                  market: String(x.market || site.market).trim(),
-                  promo_tag: String(x.promo_tag || 'Oferta').trim(),
-                  url: String(x.url || site.url || '').trim()
-                }));
-              if (siteItems.length > 0) {
-                siteOk = true;
-                break;
-              }
-            }
-          }
-          const toolLabelEmpty = cfg.tools ? cfg.tools.map(t => Object.keys(t)[0]).join('+') : 'sem-tools';
-          siteErrors.push(`${cfg.model} [${toolLabelEmpty}]: resposta sem ofertas/encartes`);
-          break;
-        } catch (e) {
-          const toolLabelNet = cfg.tools ? cfg.tools.map(t => Object.keys(t)[0]).join('+') : 'sem-tools';
-          siteErrors.push(`${cfg.model} [${toolLabelNet}] (rede): ${e.message || e}`);
-          if (attempt < maxAttempts) {
-            await sleep(1000);
-            continue;
-          }
-          break;
-        }
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       }
-      if (siteOk || stopDueToQuota) break;
+    );
+    if (!res.ok) {
+      const errTxt = await res.text();
+      if (badge) badge.textContent = res.status === 429 ? 'Cota 429' : 'Erro';
+      if (lastEl) lastEl.textContent = `Erro HTTP ${res.status}: ${errTxt.slice(0, 140)}`;
+      return;
     }
-
-    const prevSnap = state.newsSnapshots[site.id] || null;
-    if (siteOk && siteItems.length) {
-      const prevPool = [
-        ...(prevSnap?.items || []),
-        ...(state.newsItems || []).filter(i => normalize(i.market) === normalize(site.market)),
-        ...(state.catalog || []),
-        ...(state.list || [])
-      ];
-      const annotated = annotateWithPriceDelta(siteItems, prevPool);
-      // Ordena: itens com mudança de preço ou novos primeiro
-      annotated.sort((a, b) => {
-        const aScore = (a.priceDelta && Math.abs(a.priceDelta) >= 0.005 ? 2 : 0) + (a.isNew ? 1 : 0);
-        const bScore = (b.priceDelta && Math.abs(b.priceDelta) >= 0.005 ? 2 : 0) + (b.isNew ? 1 : 0);
-        return bScore - aScore;
-      });
-      const newHash = buildSnapshotHash(siteItems);
-      if (prevSnap && prevSnap.hash === newHash) {
-        unchangedSites++;
-      } else {
-        updatedSites++;
-      }
-      state.newsSnapshots[site.id] = {
-        hash: newHash,
-        items: annotated,
-        fetchedAt: new Date().toLocaleString('pt-BR')
-      };
-      collected.push(...annotated);
-    } else if (prevSnap && Array.isArray(prevSnap.items) && prevSnap.items.length) {
-      // Preserva a última leitura válida em vez de apagar a tela
-      collected.push(...prevSnap.items);
-      if (siteErrors.length) errors.push(`${site.market} (mantida última leitura) → ${siteErrors.join(' | ')}`);
-    } else if (siteErrors.length) {
-      errors.push(`${site.market} → ${siteErrors.join(' | ')}`);
-    }
-  }
-
-  // Só substitui state.newsItems se houver itens coletados/preservados
-  if (collected.length > 0) {
-    state.newsItems = collected;
-  }
-  state.newsLastCheck = new Date().toLocaleString('pt-BR');
-  saveState();
-
-  const changedCount = state.newsItems.filter(i => i.isNew || (i.priceDelta && Math.abs(i.priceDelta) >= 0.005)).length;
-  if (badge) {
-    if (changedCount > 0 && updatedSites > 0) {
-      badge.textContent = `${changedCount} novidades`;
-    } else if (collected.length > 0 && unchangedSites > 0) {
-      badge.textContent = 'Sem alterações';
-    } else if (collected.length > 0) {
-      badge.textContent = `${collected.length} ofertas`;
-    } else {
-      badge.textContent = (errors.length && errors.every(e => e.includes('HTTP 429') || e.includes('Cota atingida')))
-        ? 'Nada novo'
-        : (errors.length ? 'Erro' : 'Sem ofertas');
-    }
-  }
-
-  renderNews();
-
-  const onlyQuotaErrors = errors.length > 0 && errors.every(e => e.includes('HTTP 429') || e.includes('Cota atingida'));
-  if (errors.length && lastEl) {
-    lastEl.textContent = onlyQuotaErrors
-      ? `Última verificação: ${state.newsLastCheck} · Nada novo no momento.`
-      : `Última tentativa: ${state.newsLastCheck} · ${errors.join(' | ')}`;
-  } else if (lastEl) {
-    lastEl.textContent = unchangedSites > 0 && updatedSites === 0
-      ? `Última verificação: ${state.newsLastCheck} · Mesmas ofertas da leitura anterior (mantidas na tela).`
-      : `Última verificação: ${state.newsLastCheck} · ${state.newsItems.length} oferta(s) exibida(s) (${changedCount} nova(s)/alterada(s)).`;
-  }
-
-  if (!isAuto) {
-    if (updatedSites > 0) {
-      showToast(`${state.newsItems.length} oferta(s) carregada(s) (${changedCount} nova(s)/alterada(s))`);
-    } else if (unchangedSites > 0 && collected.length > 0) {
-      showToast('Sem alterações desde a última leitura (itens mantidos)');
-    } else if (errors.length) {
-      showToast(onlyQuotaErrors ? 'Tudo em dia — nenhuma novidade agora' : 'Erro ao consultar site — veja o detalhe abaixo do botão');
-    } else {
-      showToast('Verificação concluída (0 ofertas encontradas)');
-    }
+    const json = await res.json();
+    const report = extractTextFromApiResponse(json);
+    state.analystReport = report;
+    state.newsLastCheck = new Date().toLocaleString('pt-BR');
+    saveState();
+    if (badge) badge.textContent = 'Concluído';
+    if (lastEl) lastEl.textContent = `Última análise: ${state.newsLastCheck}`;
+    renderNews();
+    showToast('Análise concluída!');
+  } catch (e) {
+    if (badge) badge.textContent = 'Erro';
+    if (lastEl) lastEl.textContent = `Erro de rede: ${e.message || e}`;
   }
 }
 
@@ -5036,27 +4826,9 @@ document.getElementById('btnToggleNewsConfig').onclick = () => {
   newsConfigManualOpen = !isOpen;
   updateNewsConfigVisibility();
 };
-document.getElementById('btnAddNewsSite').onclick = () => {
-  const market = document.getElementById('newsMarketInput').value.trim();
-  const url = document.getElementById('newsUrlInput').value.trim();
-  if (!market || !url) { showToast('Informe o mercado e a URL do site'); return; }
-  state.newsSites = state.newsSites || [];
-  state.newsSites.unshift({ id: crypto.randomUUID(), market, url });
-  saveState();
-  document.getElementById('newsMarketInput').value = '';
-  document.getElementById('newsUrlInput').value = '';
-  renderNews();
-  showToast(`Site de ${market} cadastrado!`);
-};
-document.getElementById('newsScheduleTime').onchange = (e) => {
-  state.newsScheduleTime = e.target.value || '08:00';
-  saveState();
-  renderNews();
-  showToast(`Horário automático salvo: ${state.newsScheduleTime}`);
-};
-document.getElementById('btnCheckNewsNow').onclick = () => checkNewsUpdates(false);
+document.getElementById('btnCheckNewsNow').onclick = runEconomyAnalyst;
 document.getElementById('btnClearNewsItems').onclick = () => {
-  state.newsItems = [];
+  state.analystReport = '';
   saveState();
   renderNews();
 };
@@ -5070,26 +4842,150 @@ if (_btnSaveNewsKey) {
     const k = (document.getElementById('newsGeminiApiKey').value || '').trim();
     if (k) {
       localStorage.setItem('comparaai_news_gemini_key', k);
-      showToast('Chave da API de Novidades salva neste aparelho');
+      showToast('Chave da API salva neste aparelho');
     } else {
       localStorage.removeItem('comparaai_news_gemini_key');
-      showToast('Chave da API de Novidades removida');
+      showToast('Chave da API removida');
     }
+    updateNewsConfigVisibility();
   };
 }
 
-function maybeAutoCheckNews() {
-  if (!(state.newsSites || []).length) return;
-  const now = new Date();
-  const [hh, mm] = (state.newsScheduleTime || '08:00').split(':').map(Number);
-  const scheduled = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh || 8, mm || 0);
-  if (now >= scheduled) {
-    const todayStr = now.toLocaleDateString('pt-BR');
-    if (!state.newsLastCheck || !state.newsLastCheck.startsWith(todayStr)) {
-      checkNewsUpdates(true);
+function renderPlanner() {
+  const card = document.getElementById('plannerResultsCard');
+  const listEl = document.getElementById('plannerItemsList');
+  if (!card || !listEl) return;
+  if (!plannerItems.length) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  listEl.innerHTML = plannerItems.map((it, idx) => `
+    <div class="news-card">
+      <div class="news-card-head">
+        <div style="min-width:0;flex:1;">
+          <div class="news-card-title">${escapeHtml(it.name)}</div>
+          <div class="tags" style="margin:6px 0 0;">
+            <span class="tag cat">${escapeHtml(it.category)}</span>
+            <span class="tag unit">${it.qty} ${escapeHtml(it.unit)}</span>
+          </div>
+        </div>
+        <button class="btn-primary" style="padding:7px 12px;font-size:0.8rem;flex-shrink:0;" onclick="addPlannedItem(${idx})">+ Lista</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.addPlannedItem = (idx) => {
+  const it = plannerItems[idx];
+  if (!it) return;
+  state.list.unshift({
+    id: crypto.randomUUID(),
+    name: it.name,
+    category: it.category || 'Mercearia e Alimentos Secos',
+    unit: it.unit || 'un',
+    market: '',
+    qty: Number(it.qty) || 1,
+    price: 0,
+    checked: false
+  });
+  saveState();
+  showToast(`${it.name} adicionado à lista`);
+};
+
+async function runPlanner() {
+  const promptText = (document.getElementById('plannerPromptInput')?.value || '').trim();
+  const badge = document.getElementById('plannerStatusBadge');
+  const msgEl = document.getElementById('plannerStatusMsg');
+  const apiKey = getSharedAiKey();
+  if (!apiKey) {
+    showToast('Salve sua chave da API em Analista de Economia');
+    navigateTo('news');
+    newsConfigManualOpen = true;
+    updateNewsConfigVisibility();
+    return;
+  }
+  if (!promptText) {
+    showToast('Descreva o que você quer planejar');
+    return;
+  }
+  if (badge) badge.textContent = 'Gerando...';
+  if (msgEl) msgEl.textContent = 'Montando sua lista...';
+
+  const prompt = `Você é um planejador de compras de supermercado no Brasil. Com base no pedido do usuário abaixo, gere de 6 a 18 itens práticos e comuns em mercados brasileiros.
+Pedido: "${promptText}"
+Categorias válidas: ${CATEGORY_ORDER.join(', ')}.
+Responda APENAS com um array JSON válido (sem markdown):
+[{"name":"Nome do item","qty":1,"unit":"un","category":"Mercearia e Alimentos Secos"}]`;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      }
+    );
+    if (!res.ok) {
+      const errTxt = await res.text();
+      if (badge) badge.textContent = res.status === 429 ? 'Cota 429' : 'Erro';
+      if (msgEl) msgEl.textContent = `Erro HTTP ${res.status}: ${errTxt.slice(0, 120)}`;
+      return;
     }
+    const json = await res.json();
+    const txt = extractTextFromApiResponse(json);
+    const match = String(txt).match(/\[[\s\S]*\]/);
+    if (!match) {
+      if (badge) badge.textContent = 'Erro';
+      if (msgEl) msgEl.textContent = 'A IA não retornou uma lista válida. Tente reformular o pedido.';
+      return;
+    }
+    const arr = JSON.parse(match[0]);
+    plannerItems = arr
+      .filter(x => x && String(x.name || '').trim())
+      .map(x => ({
+        name: String(x.name).trim(),
+        qty: Math.max(1, Number(x.qty) || 1),
+        unit: ['un', 'kg', 'L'].includes(x.unit) ? x.unit : 'un',
+        category: CATEGORY_ORDER.includes(x.category) ? x.category : 'Mercearia e Alimentos Secos'
+      }));
+    if (badge) badge.textContent = `${plannerItems.length} itens`;
+    if (msgEl) msgEl.textContent = 'Lista gerada! Toque em "+ Lista" ou "+ Adicionar tudo".';
+    renderPlanner();
+  } catch (e) {
+    if (badge) badge.textContent = 'Erro';
+    if (msgEl) msgEl.textContent = `Erro de rede: ${e.message || e}`;
   }
 }
+
+document.getElementById('btnGeneratePlan').onclick = runPlanner;
+document.getElementById('btnClearPlanned').onclick = () => {
+  plannerItems = [];
+  renderPlanner();
+};
+document.getElementById('btnAddAllPlanned').onclick = () => {
+  plannerItems.forEach(it => {
+    state.list.unshift({
+      id: crypto.randomUUID(),
+      name: it.name,
+      category: it.category || 'Mercearia e Alimentos Secos',
+      unit: it.unit || 'un',
+      market: '',
+      qty: Number(it.qty) || 1,
+      price: 0,
+      checked: false
+    });
+  });
+  saveState();
+  showToast(`${plannerItems.length} itens adicionados à lista!`);
+  navigateTo('list');
+};
+
+function maybeAutoCheckNews() {}
 
 /* ===== MERCADOS PRÓXIMOS ===== */
 let nearbyRadiusKm = 5;
