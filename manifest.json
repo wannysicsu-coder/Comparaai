@@ -1,22 +1,26 @@
 {
-  "name": "COMPARAÍ",
-  "short_name": "COMPARAÍ",
-  "description": "Lista de compras inteligente, comparação de preços e leitura de encartes de supermercados.",
+  "name": "COMPARAAÍ",
+  "short_name": "COMPARAAÍ",
+  "description": "Comparador de preços de supermercado, lista de compras e leitura de encartes com IA.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#081214",
-  "theme_color": "#10b981",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "pt-BR",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
