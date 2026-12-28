@@ -1085,20 +1085,31 @@
     </div>
   </section>
 
-  <!-- SCREEN: PLANEJADOR (OPÇÃO 2) -->
+  <!-- SCREEN: DICAS E RECEITAS (OPÇÃO 2) -->
   <section id="screen-planner" class="screen">
     <div class="card" style="padding:12px 14px;">
       <div class="row-between" style="margin-bottom:6px;flex-wrap:nowrap;">
-        <div class="card-title" style="margin:0;">Planejador de Lista</div>
+        <div class="card-title" style="margin:0;">Dicas e Receitas</div>
         <span class="badge-v" id="plannerStatusBadge">Pronto</span>
       </div>
-      <p class="card-sub" style="margin:0;">Descreva o que você precisa (ex.: "jantar para 4 pessoas" ou "lista econômica da semana") e a IA monta os itens para adicionar à lista.</p>
+      <p class="card-sub" style="margin:0;">Descreva uma receita, refeição ou lista da semana e a IA monta os itens (e, se quiser, o modo de preparo).</p>
     </div>
 
     <div class="card">
       <div class="field" style="margin-bottom:10px;">
-        <label>O que você quer planejar?</label>
-        <textarea id="plannerPromptInput" rows="3" placeholder="Ex.: Lista econômica para 4 pessoas por 7 dias, foco em café da manhã, almoço e janta..."></textarea>
+        <label>O que você precisa?</label>
+        <textarea id="plannerPromptInput" rows="3" placeholder="Ex.: Strogonoff de frango para 4 pessoas ou lista econômica da semana..."></textarea>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Incluir receita / modo de preparo?</label>
+        <div style="display:flex;gap:18px;align-items:center;margin-top:4px;">
+          <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0;cursor:pointer;">
+            <input type="radio" name="plannerIncludeRecipe" value="sim" checked /> Sim
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin:0;cursor:pointer;">
+            <input type="radio" name="plannerIncludeRecipe" value="nao" /> Não
+          </label>
+        </div>
       </div>
       <button class="btn-primary" id="btnGeneratePlan" type="button" style="width:100%;justify-content:center;">Gerar lista com IA</button>
       <div id="plannerStatusMsg" class="card-sub" style="margin-top:8px;"></div>
@@ -1112,6 +1123,7 @@
           <button class="btn-sm" id="btnClearPlanned" type="button">Limpar</button>
         </div>
       </div>
+      <div id="plannerRecipeBox" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.05);border:1px solid rgba(15,23,42,0.12);font-size:13px;line-height:1.5;white-space:pre-wrap;"></div>
       <div id="plannerItemsList"></div>
     </div>
   </section>
@@ -4711,6 +4723,7 @@ function buildSnapshotHash(items) {
 /* ===== ANALISTA DE ECONOMIA & PLANEJADOR (BETA) ===== */
 let newsConfigManualOpen = null;
 let plannerItems = [];
+let plannerRecipeText = "";
 
 function getSharedAiKey() {
   return (
@@ -4854,12 +4867,22 @@ if (_btnSaveNewsKey) {
 function renderPlanner() {
   const card = document.getElementById('plannerResultsCard');
   const listEl = document.getElementById('plannerItemsList');
+  const recipeEl = document.getElementById('plannerRecipeBox');
   if (!card || !listEl) return;
-  if (!plannerItems.length) {
+  if (!plannerItems.length && !plannerRecipeText) {
     card.style.display = 'none';
     return;
   }
   card.style.display = 'block';
+  if (recipeEl) {
+    if (plannerRecipeText) {
+      recipeEl.style.display = 'block';
+      recipeEl.innerHTML = '<strong>Modo de Preparo / Dicas:</strong>\n' + escapeHtml(plannerRecipeText);
+    } else {
+      recipeEl.style.display = 'none';
+      recipeEl.innerHTML = '';
+    }
+  }
   listEl.innerHTML = plannerItems.map((it, idx) => `
     <div class="news-card">
       <div class="news-card-head">
@@ -4912,11 +4935,18 @@ async function runPlanner() {
   if (badge) badge.textContent = 'Gerando...';
   if (msgEl) msgEl.textContent = 'Montando sua lista...';
 
-  const prompt = `Você é um planejador de compras de supermercado no Brasil. Com base no pedido do usuário abaixo, gere de 6 a 18 itens práticos e comuns em mercados brasileiros.
+  const includeRecipe = (document.querySelector('input[name="plannerIncludeRecipe"]:checked')?.value || 'sim') === 'sim';
+  const prompt = includeRecipe
+    ? `Você é um assistente de culinária e compras de supermercado no Brasil. Com base no pedido do usuário abaixo, gere uma lista de 6 a 18 itens práticos comuns em mercados brasileiros E um modo de preparo / dicas objetivo.
 Pedido: "${promptText}"
 Categorias válidas: ${CATEGORY_ORDER.join(', ')}.
-Responda APENAS com um array JSON válido (sem markdown):
-[{"name":"Nome do item","qty":1,"unit":"un","category":"Mercearia e Alimentos Secos"}]`;
+Responda APENAS com um objeto JSON válido (sem markdown):
+{"items":[{"name":"Nome do item","qty":1,"unit":"un","category":"Mercearia e Alimentos Secos"}],"recipe":"Modo de preparo e dicas passo a passo"}`
+    : `Você é um assistente de compras de supermercado no Brasil. Com base no pedido do usuário abaixo, gere de 6 a 18 itens práticos e comuns em mercados brasileiros.
+Pedido: "${promptText}"
+Categorias válidas: ${CATEGORY_ORDER.join(', ')}.
+Responda APENAS com um objeto JSON válido (sem markdown):
+{"items":[{"name":"Nome do item","qty":1,"unit":"un","category":"Mercearia e Alimentos Secos"}],"recipe":""}`;
 
   try {
     const res = await fetch(
@@ -4938,13 +4968,29 @@ Responda APENAS com um array JSON válido (sem markdown):
     }
     const json = await res.json();
     const txt = extractTextFromApiResponse(json);
-    const match = String(txt).match(/\[[\s\S]*\]/);
-    if (!match) {
+    let arr = [];
+    let recipeOut = '';
+    const cleanedTxt = String(txt).replace(/```json|```/gi, '').trim();
+    const objMatch = cleanedTxt.match(/\{[\s\S]*\}/);
+    const arrMatch = cleanedTxt.match(/\[[\s\S]*\]/);
+    if (objMatch) {
+      try {
+        const parsed = JSON.parse(objMatch[0]);
+        if (Array.isArray(parsed.items)) {
+          arr = parsed.items;
+          recipeOut = includeRecipe ? String(parsed.recipe || '').trim() : '';
+        }
+      } catch (e) {}
+    }
+    if (!arr.length && arrMatch) {
+      arr = JSON.parse(arrMatch[0]);
+    }
+    if (!arr.length) {
       if (badge) badge.textContent = 'Erro';
       if (msgEl) msgEl.textContent = 'A IA não retornou uma lista válida. Tente reformular o pedido.';
       return;
     }
-    const arr = JSON.parse(match[0]);
+    plannerRecipeText = recipeOut;
     plannerItems = arr
       .filter(x => x && String(x.name || '').trim())
       .map(x => ({
@@ -4965,6 +5011,7 @@ Responda APENAS com um array JSON válido (sem markdown):
 document.getElementById('btnGeneratePlan').onclick = runPlanner;
 document.getElementById('btnClearPlanned').onclick = () => {
   plannerItems = [];
+  plannerRecipeText = "";
   renderPlanner();
 };
 document.getElementById('btnAddAllPlanned').onclick = () => {
