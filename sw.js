@@ -1,4 +1,4 @@
-const CACHE_NAME = 'comparaai-v87-cache-v1';
+const CACHE_NAME = 'comparaai-v87-cache-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
