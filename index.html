@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>COMPARAAÍ · v87 BETA</title>
+<title>COMPARAAÍ · v89 BETA</title>
 <meta name="theme-color" content="#071117">
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -743,7 +743,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v87 BETA</span>
+      <span class="badge-v" data-version-badge>v89 BETA</span>
     </div>
   </div>
   <button class="btn-refresh" id="btnRefreshApp">
@@ -764,7 +764,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span>COMPARAAÍ</span>
-      <span class="badge-v" data-version-badge>v87 BETA</span>
+      <span class="badge-v" data-version-badge>v89 BETA</span>
     </div>
     <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
   </div>
@@ -772,6 +772,10 @@
     <button class="nav-item active" data-screen="list">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 12l2.5 2.5L16 9"/></svg>
       Lista de compras
+    </button>
+    <button class="nav-item" data-screen="register">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      Cadastro de produtos
     </button>
     <button class="nav-item" data-screen="quick">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -781,18 +785,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
       Catálogo de produtos
     </button>
-    <button class="nav-item" data-screen="register">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-      Cadastro de produtos
-    </button>
     <button class="nav-item" data-screen="flyers">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
       Leitura de encarte
-    </button>
-    <button class="nav-item" data-screen="news">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
-      Analista de Economia
-      <span class="tag cat" style="margin-left:auto;">Beta</span>
     </button>
     <button class="nav-item" data-screen="planner">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
@@ -808,12 +803,17 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
       Histórico de compras
     </button>
+    <button class="nav-item" data-screen="news">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+      Analista de Economia
+      <span class="tag cat" style="margin-left:auto;">Beta</span>
+    </button>
     <button class="nav-item" data-screen="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       Configuração
     </button>
   </nav>
-  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v87 BETA</div>
+  <div class="drawer-foot" id="drawerFoot">COMPARAAÍ · v89 BETA</div>
 </aside>
 
 <main>
@@ -1005,13 +1005,7 @@
         </label>
       </div>
 
-      <div id="apiKeyBox" class="field" style="display:flex;margin-top:12px;">
-        <label>Chave da API (salva apenas neste aparelho)</label>
-        <div style="display:flex;gap:8px;">
-          <input class="input" id="geminiApiKey" type="password" autocomplete="off" data-lpignore="true" placeholder="Cole sua chave da API Gemini">
-          <button class="btn-outline" id="btnSaveApiKey" type="button">Salvar</button>
-        </div>
-      </div>
+      
 
       <img id="flyerPreview" class="flyer-preview" alt="Prévia do encarte">
       <canvas id="flyerGridCanvas" class="flyer-canvas-preview"></canvas>
@@ -1061,17 +1055,7 @@
       <div id="newsLastCheck" class="card-sub" style="margin:0;">Analisa sua lista atual, histórico de compras e meta de gasto usando sua chave da API Gemini (sem busca web).</div>
     </div>
 
-    <div id="newsConfigPanel" style="display:none;">
-      <div class="card">
-        <p class="card-sub" style="margin-bottom:10px;">Usa a chave salva em <strong>comparaai_news_gemini_key</strong> (compartilhada com Dicas e Receitas).</p>
-        <div id="newsApiKeyBox" class="field" style="display:flex;margin-bottom:4px;">
-          <label>Chave da API (salva apenas neste aparelho)</label>
-          <div style="display:flex;gap:8px;">
-            <input class="input" id="newsGeminiApiKey" type="password" autocomplete="off" data-lpignore="true" placeholder="Cole a chave da API Gemini">
-            <button class="btn-outline" id="btnSaveNewsApiKey" type="button">Salvar</button>
-          </div>
-        </div>
-      </div>
+    
     </div>
 
     <div class="card" id="analystSummaryCard">
@@ -1153,13 +1137,7 @@
         <button class="btn-primary" id="btnSearchNearby" type="button">Buscar mercados</button>
       </div>
 
-      <div id="nearbyApiKeyBox" class="field" style="display:none;margin-bottom:10px;">
-        <label>Chave da API Gemini (opcional para enriquecer sites oficiais/encartes)</label>
-        <div style="display:flex;gap:8px;">
-          <input class="input" id="nearbyApiKeyInput" type="password" autocomplete="off" data-lpignore="true" placeholder="Usa a chave de Novidades ou cole aqui">
-          <button class="btn-outline" id="btnSaveNearbyApiKey" type="button">Salvar</button>
-        </div>
-      </div>
+      
 
       <div class="field" style="margin-bottom:0;">
         <label>Localização de referência (ou use GPS)</label>
@@ -1189,6 +1167,36 @@
       <div class="card-title">Configuração</div>
       <p class="card-sub">Gerencie o backup local das suas chaves de API, sites monitorados, lista e histórico.</p>
     </div>
+      
+    <div class="card" id="settingsApiKeysCard">
+      <div class="card-title" style="font-size:0.95rem;margin-bottom:4px;">Chaves de API (Gemini)</div>
+      <p class="card-sub" style="margin-bottom:12px;">Todas as chaves ficam salvas apenas neste aparelho (localStorage).</p>
+
+      <div class="field">
+        <label for="geminiApiKey">Leitura de encarte (comparaai_gemini_key)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="geminiApiKey" type="password" autocomplete="off" data-lpignore="true" placeholder="Cole sua chave da API Gemini">
+          <button class="btn-outline" id="btnSaveApiKey" type="button">Salvar</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="newsGeminiApiKey">Analista de Economia e Dicas/Receitas (comparaai_news_gemini_key)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="newsGeminiApiKey" type="password" autocomplete="off" data-lpignore="true" placeholder="Cole a chave da API Gemini">
+          <button class="btn-outline" id="btnSaveNewsApiKey" type="button">Salvar</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <label for="nearbyApiKeyInput">Mercados Próximos (opcional · comparaai_nearby_gemini_key)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="nearbyApiKeyInput" type="password" autocomplete="off" data-lpignore="true" placeholder="Usa a chave de Economia ou cole aqui">
+          <button class="btn-outline" id="btnSaveNearbyApiKey" type="button">Salvar</button>
+        </div>
+      </div>
+    </div>
+
       <div class="card" id="comparaai-backup-box" style="margin-top:12px;">
         <div class="card-title" style="font-size:0.95rem;margin-bottom:4px;">Backup local (chaves + dados)</div>
         <p class="card-sub" style="margin-bottom:10px;">Exporte suas chaves de API, sites monitorados, lista e histórico para não perder nada se limpar o armazenamento.</p>
@@ -1324,7 +1332,7 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'v87 BETA';
+const APP_VERSION = 'v89 BETA';
 const STORAGE_KEY = 'comparaai_state_v87';
 
 const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`;
@@ -5518,6 +5526,19 @@ if ('serviceWorker' in navigator) {
     }).catch(err => console.warn('SW registration failed:', err));
   });
 }
+
+// v89: Chaves de API centralizadas em Configuração
+(function() {
+  const goToSettings = () => {
+    navigateTo('settings');
+    const el = document.getElementById('settingsApiKeysCard');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  ['btnToggleFlyerConfig', 'btnToggleNewsConfig', 'btnToggleNearbyConfig'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.onclick = goToSettings;
+  });
+})();
 </script>
 </body>
 </html>
